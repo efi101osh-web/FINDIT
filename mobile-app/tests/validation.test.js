@@ -1,5 +1,6 @@
 import {
   validateName, validateEmail, validateNewPassword, validateExistingPassword, validateLogin, validateRegister,
+  validatePhone, validateProfile, validateChangePassword, buildProfileChanges,
 } from '../src/utils/validation';
 import { describeWithBackend, fromBackend } from './helpers/backend';
 
@@ -103,5 +104,62 @@ describeWithBackend('the app never blocks something the SERVER would accept (and
       if (server) expect([value, validateName(value)]).toEqual([value, null]);
     }
     for (const bad of ['A', 'x'.repeat(81), '']) expect([bad, validateName(bad) === null]).toEqual([bad, false]);
+  });
+});
+
+describe('the profile', () => {
+  test('a phone number is optional, but must look like one', () => {
+    expect(validatePhone('')).toBeNull();
+    expect(validatePhone('   ')).toBeNull();
+    expect(validatePhone('+234 801 234 5678')).toBeNull();
+    expect(validatePhone('(0801) 234-5678')).toBeNull();
+    for (const bad of ['abc', '12345', '1'.repeat(21), '0801 234 5678 ext 5']) expect([bad, validatePhone(bad)]).toEqual([bad, 'Enter a phone number of 7 to 20 digits (you may use + - ( ) and spaces).']);
+  });
+  test('the profile form checks the name and the phone number', () => {
+    expect(validateProfile({ fullName: 'Amina Yusuf', phoneNumber: '' })).toEqual({});
+    expect(validateProfile({ fullName: 'A', phoneNumber: 'abc' })).toEqual({ fullName: 'Name must be at least 2 characters.', phoneNumber: 'Enter a phone number of 7 to 20 digits (you may use + - ( ) and spaces).' });
+  });
+  test('changing the password: every mistake has its own message', () => {
+    expect(validateChangePassword({ currentPassword: 'Sunrise2026', newPassword: 'Moonrise2027', confirm: 'Moonrise2027' })).toEqual({});
+    expect(validateChangePassword({ currentPassword: '', newPassword: 'x', confirm: 'y' })).toEqual({ currentPassword: 'Enter your password.', newPassword: 'Password must be at least 8 characters.', confirm: 'The two new passwords do not match.' });
+    expect(validateChangePassword({ currentPassword: 'Sunrise2026', newPassword: 'Sunrise2026', confirm: 'Sunrise2026' })).toEqual({ newPassword: 'The new password must be different from the current one.' });
+  });
+  test('only what changed is sent, and an emptied phone number becomes null', () => {
+    const user = { fullName: 'Amina Yusuf', phoneNumber: '+234 801 234 5678', contactPreference: 'IN_APP' };
+    expect(buildProfileChanges(user, { fullName: 'Amina Yusuf', phoneNumber: '+234 801 234 5678', contactPreference: 'IN_APP' })).toEqual({});
+    expect(buildProfileChanges(user, { fullName: '  Amina Y ', phoneNumber: '+234 801 234 5678', contactPreference: 'IN_APP' })).toEqual({ fullName: 'Amina Y' });
+    expect(buildProfileChanges(user, { fullName: 'Amina Yusuf', phoneNumber: '', contactPreference: 'EMAIL' })).toEqual({ phoneNumber: null, contactPreference: 'EMAIL' });
+    expect(buildProfileChanges({ fullName: 'A B', phoneNumber: null, contactPreference: 'IN_APP' }, { fullName: 'A B', phoneNumber: '0801 234 5678', contactPreference: 'IN_APP' })).toEqual({ phoneNumber: '0801 234 5678' });
+  });
+});
+
+describeWithBackend('the profile and password rules agree with the SERVER', () => {
+  let schemas;
+  beforeAll(() => {
+    schemas = fromBackend('src/validators/userValidators.js');
+  });
+  test('names and phone numbers: the form never blocks what the server accepts, and agrees on obvious mistakes', () => {
+    const cases = [
+      { fullName: 'Amina Yusuf', phoneNumber: '+234 801 234 5678' }, { fullName: 'Al', phoneNumber: '' }, { fullName: 'A', phoneNumber: '' },
+      { fullName: 'x'.repeat(80), phoneNumber: '12345678' }, { fullName: 'x'.repeat(81), phoneNumber: '' }, { fullName: 'Amina', phoneNumber: 'abc' },
+      { fullName: 'Amina', phoneNumber: '123456' }, { fullName: 'Amina', phoneNumber: '1'.repeat(21) }, { fullName: 'Amina', phoneNumber: '(0801) 234-5678' },
+    ];
+    for (const form of cases) {
+      const body = { fullName: form.fullName, ...(form.phoneNumber.trim() ? { phoneNumber: form.phoneNumber } : {}) };
+      const server = schemas.updateProfileSchema.safeParse(body).success;
+      const app = Object.keys(validateProfile(form)).length === 0;
+      expect([JSON.stringify(form), app]).toEqual([JSON.stringify(form), server]);
+    }
+  });
+  test('changing the password: the form and the server give the same yes or no', () => {
+    const cases = [
+      ['Sunrise2026', 'Moonrise2027'], ['Sunrise2026', 'Sunrise2026'], ['Sunrise2026', 'short1'], ['Sunrise2026', '12345678'],
+      ['Sunrise2026', 'abcdefgh'], ['', 'Moonrise2027'], ['Sunrise2026', `a1${'x'.repeat(71)}`], ['Sunrise2026', `a1${'x'.repeat(70)}`],
+    ];
+    for (const [currentPassword, newPassword] of cases) {
+      const server = schemas.changePasswordSchema.safeParse({ currentPassword, newPassword }).success;
+      const app = Object.keys(validateChangePassword({ currentPassword, newPassword, confirm: newPassword })).length === 0;
+      expect([currentPassword, newPassword, app]).toEqual([currentPassword, newPassword, server]);
+    }
   });
 });

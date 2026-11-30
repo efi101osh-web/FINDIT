@@ -1,7 +1,7 @@
 import { ApiError } from '../src/api/ApiError';
 import { closeItem, createItem, getItem, listItems, listMine, updateItem } from '../src/api/itemsApi';
-import { allRecords, createRecord } from '../src/api/previewStore';
-import { sampleItems } from '../src/api/sampleData';
+import { allRecords, createRecord } from './fakes/store';
+import { sampleItems } from './fakes/sampleData';
 import { describeWithBackend, fromBackend } from './helpers/backend';
 
 const CARD_KEYS = ['category', 'colour', 'createdAt', 'dateOccurred', 'generalLocation', 'id', 'image', 'isMine', 'locationDetail', 'reportType', 'status', 'title'];
@@ -192,10 +192,11 @@ describe('the public list (browse and search follow the server\'s rules)', () =>
     expect(await ids({ reportType: 'FOUND', category: 'ELECTRONICS' })).toEqual(['s6']);
     expect(await ids({ reportType: 'LOST', colour: 'GREY' })).toEqual(['s4']);
   });
-  test('a status can be asked for; RETURNED shows only when asked for', async () => {
+  test('a status can be asked for; RETURNED shows only when asked for; CLOSED is refused (400)', async () => {
     expect(await ids({ status: 'UNDER_VERIFICATION' })).toEqual(['s5']);
     expect(await ids({ status: 'RETURNED' })).toEqual([]);
-    expect(await ids({ status: 'CLOSED' })).toEqual([]);
+    const error = await rejects(listItems({ status: 'CLOSED' }), 400);
+    expect(error.details[0].field).toBe('status');
   });
   test('date range, inclusive at both ends', async () => {
     const day = (id) => sampleItems.find((card) => card.id === id).dateOccurred.slice(0, 10);

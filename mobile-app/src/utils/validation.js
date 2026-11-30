@@ -51,3 +51,34 @@ export const validateLogin = ({ email, password }) =>
 
 export const validateRegister = ({ fullName, email, password }) =>
   collect({ fullName: validateName(fullName), email: validateEmail(email), password: validateNewPassword(password) });
+
+// ---- the profile (same rules as backend/src/validators/fields.js and userValidators.js) ----------
+
+const PHONE_PATTERN = /^[0-9+()\-\s]{7,20}$/;
+
+/** A phone number is optional; if given it must look like one. */
+export function validatePhone(value) {
+  const phone = String(value || '').trim();
+  if (phone.length === 0) return null;
+  return PHONE_PATTERN.test(phone) ? null : 'Enter a phone number of 7 to 20 digits (you may use + - ( ) and spaces).';
+}
+
+export const validateProfile = ({ fullName, phoneNumber }) => collect({ fullName: validateName(fullName), phoneNumber: validatePhone(phoneNumber) });
+
+export function validateChangePassword({ currentPassword, newPassword, confirm }) {
+  return collect({
+    currentPassword: validateExistingPassword(currentPassword),
+    newPassword: validateNewPassword(newPassword) || (newPassword === currentPassword ? 'The new password must be different from the current one.' : null),
+    confirm: newPassword === confirm ? null : 'The two new passwords do not match.',
+  });
+}
+
+/** The body for PATCH /users/me: only what changed. An emptied phone number is sent as null ("remove it"). */
+export function buildProfileChanges(user, { fullName, phoneNumber, contactPreference }) {
+  const changes = {};
+  if (String(fullName || '').trim() !== String(user.fullName || '').trim()) changes.fullName = String(fullName).trim();
+  const phone = String(phoneNumber || '').trim();
+  if (phone !== String(user.phoneNumber || '').trim()) changes.phoneNumber = phone || null;
+  if (contactPreference !== user.contactPreference) changes.contactPreference = contactPreference;
+  return changes;
+}

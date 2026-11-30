@@ -1,8 +1,7 @@
-// PREVIEW VERSION. Stage 8 calls GET /meta/options, which needs no login.
-import { delay } from './delay';
-import { sampleOptions } from './sampleData';
+import { get } from './client';
 
+// The allowed values the server knows (places, categories, colours, ...). No login needed.
 export async function getOptions() {
-  await delay(150);
-  return sampleOptions;
+  const { data } = await get('/meta/options', { auth: false });
+  return data;
 }

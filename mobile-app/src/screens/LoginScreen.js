@@ -40,7 +40,6 @@ export default function LoginScreen({ navigation }) {
     <Screen scroll edges={['left', 'right']}>
       <Text style={styles.heading}>Welcome back</Text>
       <Text style={styles.lead}>Log in to see and report lost and found items.</Text>
-      <Notice message="Preview: there is no server yet, so any valid-looking email and password will open the sample app." />
       {problem ? <Notice tone="error" message={problem} /> : null}
       <TextField
         label="Email"

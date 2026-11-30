@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Screen from '../components/Screen';
 import ReportForm from '../components/ReportForm';
-import Notice from '../components/Notice';
 import { ErrorView, LoadingView } from '../components/StateViews';
 import { useOptions } from '../hooks/useOptions';
 import { useReportForm } from '../hooks/useReportForm';
@@ -12,7 +11,7 @@ import { colors, spacing, typography } from '../theme';
 
 /** The "Report" tab: a lost or found report. On success it opens the new report. */
 export default function ReportScreen({ navigation, route }) {
-  const { options, zones, loading, error } = useOptions();
+  const { options, zones, loading, error, retry } = useOptions();
   const form = useReportForm(emptyValues(route && route.params && route.params.reportType === 'FOUND' ? 'FOUND' : 'LOST'));
   const [submitting, setSubmitting] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -49,13 +48,12 @@ export default function ReportScreen({ navigation, route }) {
   }
 
   if (loading) return <Screen><LoadingView message="Getting the form ready…" /></Screen>;
-  if (error) return <Screen><ErrorView message={error.message} /></Screen>;
+  if (error) return <Screen><ErrorView message={error.message} onRetry={retry} /></Screen>;
 
   return (
     <Screen scroll>
       <Text style={styles.heading}>Report an item</Text>
       <Text style={styles.lead}>The more clearly you describe it, the easier it is to match.</Text>
-      <Notice message="Preview: reports you make now are kept on this phone only until the app is closed. Saving to the server comes in the next stage." />
       <ReportForm mode="create" values={form.values} errors={form.errors} setField={form.setField} zones={zones} options={options} onSubmit={submit} submitting={submitting} problem={problem} />
     </Screen>
   );

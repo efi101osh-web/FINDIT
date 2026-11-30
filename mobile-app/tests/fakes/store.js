@@ -1,8 +1,8 @@
-// PREVIEW VERSION of the server's report storage: reports live in the phone's memory and are
-// forgotten when the app closes. It follows the server's rules (who may see, edit and close what;
-// documentation/API_CONTRACT.md section 8) so the screens already behave correctly. Deleted in Stage 8.
+// THE PRETEND SERVER'S REPORT STORAGE, used only by the tests (it was the app's preview code until Stage 8).
+// It follows the real server's rules (who may see, edit and close what; documentation/API_CONTRACT.md
+// section 8), so tests of the real app code run against realistic behaviour.
 
-import { ApiError } from './ApiError';
+import { ApiError } from './httpFail';
 import { sampleDetails } from './sampleData';
 
 const PRIVATE_KEYS = ['privateDetails', 'privateStorageLocation', 'closedAt', 'closeReason'];

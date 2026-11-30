@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as defaultAuthApi from '../api/authApi';
+import { setUnauthorizedHandler } from '../api/client';
 
 // Who is logged in. This is the only truly global state in the app (D-012: Context, no Redux).
 //   status: 'loading'   -> looking for a saved login when the app opens
 //           'signedOut' -> show Welcome / Login / Register
 //           'signedIn'  -> show the app
+// When the server says the saved login is no longer valid (it expired, or the account was suspended),
+// ANY request that hits that answer signs the person out, back to the Welcome screen.
 // `api` can be replaced in tests.
 
 const AuthContext = createContext(null);
@@ -28,6 +31,14 @@ export function AuthProvider({ children, api = defaultAuthApi }) {
     };
   }, [api]);
 
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      Promise.resolve(api.logout()).catch(() => {});
+      setState({ status: 'signedOut', user: null, token: null });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [api]);
+
   const signIn = useCallback(
     async (credentials) => {
       const { user, token } = await api.login(credentials);
@@ -49,7 +60,10 @@ export function AuthProvider({ children, api = defaultAuthApi }) {
     setState({ status: 'signedOut', user: null, token: null });
   }, [api]);
 
-  const value = useMemo(() => ({ ...state, signIn, signUp, signOut }), [state, signIn, signUp, signOut]);
+  /** After editing the profile: show the new details everywhere. */
+  const updateUser = useCallback((user) => setState((current) => ({ ...current, user })), []);
+
+  const value = useMemo(() => ({ ...state, signIn, signUp, signOut, updateUser }), [state, signIn, signUp, signOut, updateUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

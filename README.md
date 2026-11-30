@@ -7,12 +7,12 @@ FINDIT is a connected system that helps campus users report lost and found items
 | Part | Technology | State |
 |---|---|---|
 | **Backend API** | Node.js, Express, MongoDB, JWT | Foundation, database, accounts and login, lost and found reporting, and browse and search (see below) |
-| **Mobile app** | React Native, Expo Go | Stage 7: Welcome, Login, Register, Home, Search, report details, report and edit forms, My reports and Profile, on preview data. Not connected to the server yet (Stage 8) |
+| **Mobile app** | React Native, Expo Go | Stages 7 and 8: Welcome, Login, Register, Home, Search, report details, report and edit forms, My reports, Profile, Edit profile and Change password, talking to the real server (built and tested in the cloud; not yet tried on the owner's phone) |
 | **Admin dashboard** | React, Vite | Not started (Stage 12) |
 
 ## Current status
 
-**Stages 1 to 6 of 20 are complete and verified. Stage 7 (the mobile app) is under way: checkpoint 7a has been opened on the owner's phone in Expo Go; checkpoint 7b (search, report details, report forms, My reports) is built and tested in the cloud, and waiting to be opened on the phone.**
+**Stages 1 to 6 of 20 are complete and verified. Stage 7 (the mobile app) is under way: checkpoint 7a has been opened on the owner's phone in Expo Go. Checkpoint 7b (search, report details, report forms, My reports) and Stage 8 (the app talks to the real server) are built and tested in the cloud, and waiting to be tried on the owner's laptop and phone.**
 
 What exists and is tested:
 - The backend connects to MongoDB and answers `GET /api/v1/health` (including whether the database is connected).
@@ -25,7 +25,7 @@ What exists and is tested:
 - **Lost and found reports (Stage 5):** report a lost or found item (the campus place is chosen as a zone plus a detail, such as which hall); see your own reports; edit and close them. Private details are visible only to the reporter and to administrators.
 - **Browse and search (Stage 6):** a public list of everyone's active reports with keyword search (partial words work), filters, sorting and paging. Closed reports and private details never appear, and search text is treated as plain text, never as a pattern.
 
-Everything else (claims, recovery, notifications, photos, matching, connecting the app to the server, the admin dashboard) is **planned, not built**. The honest, always-current record is [documentation/IMPLEMENTATION_STATUS.md](documentation/IMPLEMENTATION_STATUS.md).
+Everything else (claims, recovery, notifications, photos, matching, the admin dashboard) is **planned, not built**. The honest, always-current record is [documentation/IMPLEMENTATION_STATUS.md](documentation/IMPLEMENTATION_STATUS.md).
 
 ## Repository layout
 
@@ -58,7 +58,7 @@ Run the tests with `npm test`.
 
 ## Run the mobile app
 
-See [documentation/SETUP_GUIDE.md](documentation/SETUP_GUIDE.md) Part 8. In short (inside `mobile-app/`): `npm ci`, then `npx expo start`, then scan the QR code with Expo Go on an Android phone. At this stage the app needs no server.
+See [documentation/SETUP_GUIDE.md](documentation/SETUP_GUIDE.md) Part 8. In short (inside `mobile-app/`): `npm ci`, then `npx expo start`, then scan the QR code with Expo Go on an Android phone. From Stage 8 the app needs the server running (Part 9 of the guide).
 
 ## Documentation
 

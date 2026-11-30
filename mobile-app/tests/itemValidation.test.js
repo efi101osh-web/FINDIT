@@ -1,5 +1,5 @@
 import { buildCreateBody, buildUpdateBody, daysBeforeIso, emptyValues, localIsoDate, valuesFromItem, validateReport } from '../src/utils/itemValidation';
-import { previewZones } from '../src/api/previewZones';
+import { previewZones } from './fakes/zones';
 import { describeWithBackend, fromBackend } from './helpers/backend';
 
 const ZONES = previewZones;

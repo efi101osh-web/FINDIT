@@ -6,8 +6,8 @@ import DateField from '../src/components/DateField';
 import SwitchRow from '../src/components/SwitchRow';
 import ReportForm from '../src/components/ReportForm';
 import { useReportForm } from '../src/hooks/useReportForm';
-import { sampleOptions } from '../src/api/sampleData';
-import { previewZones } from '../src/api/previewZones';
+import { sampleOptions } from './fakes/sampleData';
+import { previewZones } from './fakes/zones';
 import { daysBeforeIso, emptyValues } from '../src/utils/itemValidation';
 
 const FRUIT = [

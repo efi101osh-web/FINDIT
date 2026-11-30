@@ -40,7 +40,6 @@ export default function RegisterScreen({ navigation }) {
     <Screen scroll edges={['left', 'right']}>
       <Text style={styles.heading}>Create your account</Text>
       <Text style={styles.lead}>It takes a minute. Everyone who signs up is a regular user.</Text>
-      <Notice message="Preview: there is no server yet, so no account is really created." />
       {problem ? <Notice tone="error" message={problem} /> : null}
       <TextField
         label="Full name"

@@ -3,7 +3,7 @@ import { AuthProvider } from '../src/context/AuthContext';
 import HomeScreen from '../src/screens/HomeScreen';
 import { fire, makeNavigation } from './helpers/navigation';
 import { listItems } from '../src/api/itemsApi';
-import { sampleItems } from '../src/api/sampleData';
+import { sampleItems } from './fakes/sampleData';
 import { signedInApi } from './helpers/authApi';
 
 jest.mock('../src/api/itemsApi', () => ({ listItems: jest.fn() }));
@@ -127,10 +127,11 @@ test('the two big buttons and the search box lead to the right tabs', async () =
   expect(navigation.navigate).toHaveBeenLastCalledWith('Search');
 });
 
-test('says plainly that the reports are a preview', async () => {
+test('no longer says the reports are a preview: they come from the server', async () => {
   listItems.mockResolvedValue(reply([]));
   await showHome();
-  expect(screen.getByText(/Preview: these are sample reports/)).toBeOnTheScreen();
+  await waitFor(() => expect(screen.getByText('Nothing here yet')).toBeOnTheScreen());
+  expect(screen.queryByText(/Preview/)).toBeNull();
 });
 
 test('tapping a report opens it', async () => {
