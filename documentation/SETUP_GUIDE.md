@@ -770,7 +770,7 @@ $env:FINDIT_LIVE_API="http://localhost:4000/api/v1"
 npm run test:live
 ```
 
-**Success looks like:** `Tests: 22 passed, 22 total`. It creates fake accounts (`@example.com`) and reports in your Atlas database.
+**Success looks like:** `Tests: 22 passed, 22 total`. It creates fake accounts (`@example.com`) and reports in your Atlas database. Each run uses **3 of the 20 sign-ups the server allows per hour**; if you run it more than about 6 times in an hour you will see a `Too many attempts` failure. That is the server's limit working, not a fault: wait, or restart the server (`Ctrl+C`, then `npm start`) to reset it.
 
 ### 9.8 What to tell the assistant
 
