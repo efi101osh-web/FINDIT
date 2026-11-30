@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
 import Button from '../components/Button';
 import Chip from '../components/Chip';
-import Notice from '../components/Notice';
 import ItemCard from '../components/ItemCard';
 import { EmptyState, ErrorView, LoadingView } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
@@ -72,8 +71,6 @@ export default function HomeScreen({ navigation }) {
         <Ionicons name="search-outline" size={22} color={colors.muted} />
         <Text style={styles.searchText}>Search lost and found items</Text>
       </Pressable>
-
-      <Notice message="Preview: these are sample reports. The real list appears when the app connects to the server." />
 
       <View style={styles.sectionRow}>
         <Text style={styles.section}>Recent reports</Text>

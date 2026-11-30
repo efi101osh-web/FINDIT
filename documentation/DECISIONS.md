@@ -256,6 +256,22 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 - **Private fields have their own white box** that says who can see them. They are never part of a card, a search, or the public report view.
 - **Closing asks first.** Closing hides the report from everyone else, so the app asks "Close this report?" before doing it. The closing reason (optional on the server) is not asked for yet.
 
+## D-041: How the app talks to the server
+**Status:** Accepted (Stage 8)
+**Decisions:**
+- **One small client** (`mobile-app/src/api/client.js`) does every request (D-012: `fetch`, no Axios). It adds the login token, reads the server's standard reply, and turns every failure into an `ApiError` with a readable message: no connection or server off (`NETWORK`), no answer within 15 seconds (`TIMEOUT`), the server's own refusal (its status, code, message and the fields it names), a reply that is not FINDIT's (`BAD_RESPONSE`), and a "wait this long" (`429`) with the time worked out. Every screen therefore handles failure the same way, and the loading, empty and error states already built in 7a and 7b show real failures.
+- **The login token** is kept in the phone's secure storage (`expo-secure-store`, which uses Android's protected storage) and in memory, nowhere else. It is sent only to the server, only as an `Authorization: Bearer` header, never in an address, and never logged. Requests that do not need a login (sign-in, sign-up, the lists of options, the health check) do not send it.
+- **An expired login signs the person out.** If the server answers `401 UNAUTHENTICATED` to a request that carried a token (it expired, or the account was suspended), the app forgets the token and returns to Welcome. A wrong password at login is a different answer (`INVALID_CREDENTIALS`) and does not trigger this.
+- **Opening the app** reads the saved token and asks the server who it belongs to. If the token is no longer valid it is forgotten. If the server cannot be reached the app shows Welcome (it never sits on a loading screen) but **keeps** the saved login, so the next start can restore it.
+- **No server-side logout:** logging out only makes the app forget its copy (tokens cannot be revoked early; accepted limitation, [SECURITY_PLAN.md](SECURITY_PLAN.md) risk 1).
+- **The server's facts are never copied into the app.** The places, categories and colours come from `GET /meta/options`. The preview code of Stage 7 was moved to `mobile-app/tests/fakes/` and became a pretend server, so the tests run the app's real client and screens against realistic server behaviour; a live test checks that the pretend replies have exactly the same shapes as the real server's.
+- **Profile:** the Edit profile screen sends only what changed (an emptied phone number as `null`), and Change password asks for the current password. The phone number and contact preference are described on screen as visible to administrators only.
+
+## D-042: Where the app finds the server
+**Status:** Accepted (Stage 8)
+**Decision:** the server address comes from, in this order: (1) `EXPO_PUBLIC_API_URL` in `mobile-app/.env.local` if set; (2) the address of the computer that serves the app to Expo Go (your laptop), with port 4000, where the backend listens; (3) `localhost`. The second rule means that in the normal set-up (backend and Expo on the same laptop) there is nothing to configure. It does **not** work in `--tunnel` mode (the tunnel's address cannot reach port 4000), so the Profile screen says so and the setup guide explains `EXPO_PUBLIC_API_URL`. The Profile screen also shows the address in use and has a **Check connection** button that calls `GET /health`, so a person can see in one tap whether the phone can reach the server.
+**Why:** the owner's laptop is on changing networks, and every earlier problem was "the phone cannot reach the laptop". Making that visible and testable on the phone itself saves a lot of guessing.
+
 ---
 
 ## How to add a decision

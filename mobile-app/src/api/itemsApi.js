@@ -1,40 +1,39 @@
-// PREVIEW VERSION: works on the phone's memory (previewStore). Stage 8 replaces the bodies with
-// real calls (GET /items, GET /items/mine, GET /items/:id, POST /items, PATCH /items/:id,
-// PATCH /items/:id/close). The names, inputs and replies stay the same.
+import { get, patch, post } from './client';
 
-import { delay } from './delay';
-import { previewZones } from './previewZones';
-import { browse, mine } from './previewSearch';
-import { allRecords, closeRecord, createRecord, getRecord, updateRecord } from './previewStore';
+// Lost and found reports (documentation/API_CONTRACT.md section 8). Each function returns what the
+// screens use: the cards and paging for lists, or one report.
 
-/** Everyone's active reports. Reply: { items: [cards], meta }. */
+const id = (value) => encodeURIComponent(String(value));
+
+/** Everyone's active reports. Query: q, reportType, category, colour, location, status, dateFrom, dateTo, sort, page, limit. */
 export async function listItems(query = {}) {
-  await delay(500);
-  return browse(allRecords(), previewZones, query);
+  const { data, meta } = await get('/items', { query });
+  return { items: data, meta };
 }
 
-/** My reports, closed ones included. */
+/** My reports, closed ones included. Query: reportType, status, page, limit. */
 export async function listMine(query = {}) {
-  await delay(400);
-  return mine(allRecords(), query);
+  const { data, meta } = await get('/items/mine', { query });
+  return { items: data, meta };
 }
 
-export async function getItem(id) {
-  await delay(300);
-  return getRecord(id);
+export async function getItem(itemId) {
+  const { data } = await get(`/items/${id(itemId)}`);
+  return data.item;
 }
 
 export async function createItem(body) {
-  await delay(600);
-  return createRecord(body);
+  const { data } = await post('/items', body);
+  return data.item;
 }
 
-export async function updateItem(id, changes) {
-  await delay(500);
-  return updateRecord(id, changes);
+/** Only the fields that changed. */
+export async function updateItem(itemId, changes) {
+  const { data } = await patch(`/items/${id(itemId)}`, changes);
+  return data.item;
 }
 
-export async function closeItem(id, { reason } = {}) {
-  await delay(500);
-  return closeRecord(id, reason);
+export async function closeItem(itemId, { reason } = {}) {
+  const { data } = await patch(`/items/${id(itemId)}/close`, reason ? { reason } : {});
+  return data.item;
 }

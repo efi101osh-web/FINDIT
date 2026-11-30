@@ -44,6 +44,8 @@ export const TIME_BAND_LABELS = Object.freeze({
   UNKNOWN: 'Not sure',
 });
 
+export const CONTACT_PREFERENCE_LABELS = Object.freeze({ IN_APP: 'In the app', EMAIL: 'Email', PHONE: 'Phone' });
+
 export const STATUS_LABELS = Object.freeze({
   OPEN: 'Open',
   POTENTIAL_MATCH: 'Possible match',

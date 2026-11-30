@@ -1,4 +1,4 @@
-import { sampleItems, sampleOptions, sampleUserFor } from '../src/api/sampleData';
+import { sampleItems, sampleOptions, sampleUserFor } from './fakes/sampleData';
 import { describeWithBackend, fromBackend } from './helpers/backend';
 import { zoneLabel } from '../src/utils/place';
 

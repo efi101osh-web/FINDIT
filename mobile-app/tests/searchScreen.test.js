@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import SearchScreen, { PAGE_SIZE } from '../src/screens/SearchScreen';
 import MyReportsScreen from '../src/screens/MyReportsScreen';
 import * as itemsApi from '../src/api/itemsApi';
-import { createRecord } from '../src/api/previewStore';
+import { createRecord } from './fakes/store';
 import { fire, makeNavigation } from './helpers/navigation';
 
 const showSearch = async () => {

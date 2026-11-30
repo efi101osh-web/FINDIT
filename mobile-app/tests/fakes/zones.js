@@ -1,6 +1,5 @@
-// PREVIEW COPY of the campus places, used only until the app reads them from the server (Stage 8).
+// A COPY of the campus places for the pretend server (the real app reads them from GET /meta/options).
 // Generated from backend/src/config/campusLocations.js; tests/sampleData.test.js fails if the two differ.
-// This file is deleted in Stage 8, when GET /meta/options supplies the list.
 
 export const previewZones = Object.freeze([
   {

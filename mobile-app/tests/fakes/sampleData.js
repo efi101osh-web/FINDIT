@@ -1,9 +1,9 @@
-// PREVIEW DATA, used only until the app is connected to the server (Stage 8).
+// SAMPLE DATA for the pretend server used by the tests (it was the app's preview data until Stage 8).
 // Everything here has the exact shape of the real API replies (documentation/API_CONTRACT.md),
 // and tests/sampleData.test.js checks it against the backend so the two cannot drift apart.
 
-import { previewZones } from './previewZones';
-import { CATEGORY_LABELS, COLOUR_LABELS, REPORT_TYPE_LABELS, STATUS_LABELS, TIME_BAND_LABELS } from '../utils/labels';
+import { previewZones } from './zones';
+import { CATEGORY_LABELS, COLOUR_LABELS, REPORT_TYPE_LABELS, STATUS_LABELS, TIME_BAND_LABELS } from '../../src/utils/labels';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (days) => {

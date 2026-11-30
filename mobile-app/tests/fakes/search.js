@@ -1,8 +1,7 @@
-// PREVIEW VERSION of browse and search. It follows the server's rules (backend/src/services/
-// itemSearch.js, documentation/API_CONTRACT.md section 8.2) so the screens behave the same way
-// when they are connected in Stage 8: every word must match, partial words work, letter case is
-// ignored, only PUBLIC fields are searched, closed reports are never listed, and four sorts.
-// Deleted in Stage 8, when the server does this.
+// THE PRETEND SERVER'S BROWSE AND SEARCH, used only by the tests. It follows the real server's rules
+// (backend/src/services/itemSearch.js, documentation/API_CONTRACT.md section 8.2): every word must match,
+// partial words work, letter case is ignored, only PUBLIC fields are searched, closed reports are never
+// listed, and there are four sorts.
 
 const ACTIVE = ['OPEN', 'POTENTIAL_MATCH', 'UNDER_VERIFICATION', 'APPROVED_FOR_RETURN'];
 const BROWSABLE = [...ACTIVE, 'RETURNED'];

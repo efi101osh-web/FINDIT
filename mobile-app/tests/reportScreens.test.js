@@ -3,7 +3,7 @@ import ReportScreen from '../src/screens/ReportScreen';
 import EditReportScreen from '../src/screens/EditReportScreen';
 import * as itemsApi from '../src/api/itemsApi';
 import { ApiError } from '../src/api/ApiError';
-import { allRecords } from '../src/api/previewStore';
+import { allRecords } from './fakes/store';
 import { daysBeforeIso } from '../src/utils/itemValidation';
 import { makeNavigation } from './helpers/navigation';
 
@@ -32,9 +32,10 @@ const showReport = async (params) => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('Report screen: making a report', () => {
-  test('says that this is a preview, and that the report is kept on the phone only', async () => {
+  test('says nothing about a preview any more: the report is saved on the server', async () => {
     await showReport();
-    expect(screen.getByText(/Preview: reports you make now are kept on this phone only/)).toBeOnTheScreen();
+    expect(screen.queryByText(/Preview/)).toBeNull();
+    expect(screen.queryByText(/kept on this phone only/)).toBeNull();
   });
 
   test('a complete lost report is saved with the cleaned-up values, then opened', async () => {

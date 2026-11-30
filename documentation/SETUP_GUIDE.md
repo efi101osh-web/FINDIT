@@ -1,8 +1,8 @@
 # FINDIT: Setup Guide
 
-> **Status: PARTIAL.** Part 1 (getting your laptop ready), Part 2 (install and test the backend), Part 3 (create the database and run the server), Part 4 (first administrator), Part 5 (try the API with Postman), Part 6 (report lost and found items) Part 7 (browse and search reports) and Part 8 (run the mobile app in Expo Go) are written. Each later part is added **in the stage that creates the thing it sets up**, after being tested. The headings of those future parts are listed at the end so you know what is coming. They contain no instructions yet.
+> **Status: PARTIAL.** Part 1 (getting your laptop ready), Part 2 (install and test the backend), Part 3 (create the database and run the server), Part 4 (first administrator), Part 5 (try the API with Postman), Part 6 (report lost and found items) Part 7 (browse and search reports) Part 8 (run the mobile app in Expo Go) and Part 9 (connect the app to the server) are written. Each later part is added **in the stage that creates the thing it sets up**, after being tested. The headings of those future parts are listed at the end so you know what is coming. They contain no instructions yet.
 >
-> **Verification status:** Part 2 was tested in a Linux cloud container (Node 22) and on the owner's Windows laptop (PowerShell, Node 24.20.0) as of Stage 2. **Part 3 was tested in the container against a real local MongoDB, and on 2026-11-23 on the owner's Windows laptop against a real MongoDB Atlas free cluster** (connection check and health page both succeeded). **Parts 4 and 5 were tested in the container (a live server, a real database and the Postman collection run with Newman: 11 requests, 19 checks, 0 failed) and then on the owner's Windows laptop against Atlas (first administrator created; every Postman request gave its expected result).** **Part 6 was tested in the container (a live server, a real database and the Postman collection run with Newman: 26 requests, 0 failed) and then on the owner's Windows laptop against Atlas (owner-reported: the new requests and all 12 refusals gave their expected results). Part 7 was tested in the container, and then on the owner's laptop against Atlas as PowerShell requests (the same checks, run by a Claude Code session in VS Code; the Postman clicks themselves were not repeated there). Part 8 was tested only as far as the cloud container allows (the app's tests, an Android bundle and Expo's development server answering); it was then opened on the owner's Android phone in Expo Go (owner-reported: it worked, and logging in and out worked).** If your result differs, copy the whole terminal text and send it to the assistant.
+> **Verification status:** Part 2 was tested in a Linux cloud container (Node 22) and on the owner's Windows laptop (PowerShell, Node 24.20.0) as of Stage 2. **Part 3 was tested in the container against a real local MongoDB, and on 2026-11-23 on the owner's Windows laptop against a real MongoDB Atlas free cluster** (connection check and health page both succeeded). **Parts 4 and 5 were tested in the container (a live server, a real database and the Postman collection run with Newman: 11 requests, 19 checks, 0 failed) and then on the owner's Windows laptop against Atlas (first administrator created; every Postman request gave its expected result).** **Part 6 was tested in the container (a live server, a real database and the Postman collection run with Newman: 26 requests, 0 failed) and then on the owner's Windows laptop against Atlas (owner-reported: the new requests and all 12 refusals gave their expected results). Part 7 was tested in the container, and then on the owner's laptop against Atlas as PowerShell requests (the same checks, run by a Claude Code session in VS Code; the Postman clicks themselves were not repeated there). Part 8 was tested only as far as the cloud container allows (the app's tests, an Android bundle and Expo's development server answering); it was then opened on the owner's Android phone in Expo Go (owner-reported: it worked, and logging in and out worked). **Part 9 was tested in the container only (the app's real code against a real backend and MongoDB); it has not been run on the owner's laptop or phone.** If your result differs, copy the whole terminal text and send it to the assistant.
 
 You will run FINDIT on **your own laptop**. The coding assistant writes code in the cloud and saves it to GitHub. You download it with Git, and then everything runs locally.
 
@@ -577,6 +577,8 @@ Please tell it: (1) the `npm test` result line, and (2) whether requests 13 to 1
 
 ## Part 8. Run the mobile app in Expo Go (Stage 7)
 
+> **Since Stage 8 the app also needs the server running: see Part 9.** This part still shows how to start Expo and open the app. The notes below about "preview", "sample data" and "no server needed" describe Stage 7 and no longer apply.
+
 **Goal:** see FINDIT on your phone for the first time. This step **needs no server and no Atlas**. The app runs on its own and shows clearly-labelled *preview* reports. Connecting it to the real server is Stage 8.
 
 **You need:** your Android phone with **Expo Go** installed (the one that supports SDK 58), and the laptop and phone on the **same Wi-Fi**.
@@ -603,7 +605,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 293 passed, 293 total` and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
+**Success looks like:** `Tests: 387 passed, 387 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
 
 ### 8.2 Start the app
 
@@ -662,11 +664,124 @@ Reports you make are kept on the phone only until you close the app completely. 
 
 ---
 
+## Part 9. Connect the app to the server (Stage 8)
+
+**Goal:** the app stops showing sample reports and uses your real server and your real Atlas database. Accounts, reports and edits are now saved for real.
+
+**You need:** the backend running on the laptop (Part 3), Expo running on the laptop (Part 8), and your phone able to reach **both**. That is the important part: Expo uses one "door" on the laptop (port 8081, which the QR code uses) and the server uses another (port 4000). The QR code working does **not** prove the server door is open, so there is a test for it below.
+
+### 9.1 Get the latest code
+
+In the inner project folder (prompt ending `...\FINDIT\FINDIT>`), run these one at a time:
+
+```bash
+git pull
+```
+
+```bash
+cd mobile-app
+```
+
+```bash
+npm ci
+```
+
+This time a library was added (`expo-constants`), so `npm ci` is needed. Then:
+
+```bash
+npm test
+```
+
+**Success looks like:** `Tests: 387 passed, 387 total` and **0 failed** (the very first run can be slow; later runs take seconds).
+
+### 9.2 Start the server
+
+Open a **second** terminal (Terminal, New Terminal), go to the backend folder and start it:
+
+```bash
+cd ..\backend
+```
+
+```bash
+npm start
+```
+
+**Success looks like:** `Connected to MongoDB (database "findit").` and `FINDIT API is running`. Leave it open. If it cannot reach Atlas, see Part 3.9 (use your phone's hotspot, check Atlas Network Access).
+
+### 9.3 Check that your phone can reach the server (the key test)
+
+1. On the laptop, find its Wi-Fi address: in PowerShell run `ipconfig` and look under **Wireless LAN adapter Wi-Fi** for **IPv4 Address** (for example `192.168.0.197`).
+2. On your **phone**, open **Chrome** and type this address, using your own number:
+
+```text
+http://192.168.0.197:4000/api/v1/health
+```
+
+**Success looks like:** a short line of text that includes `"status":"ok"` and `"database":"connected"`.
+
+**If it does not load:**
+- The phone and laptop must be on the **same Wi-Fi** (not mobile data, and not a guest network).
+- **Windows Firewall** may be blocking port 4000. When you started the server Windows may have asked to allow **Node.js**: choose **Private networks**. If it did not ask, open **Windows Security, Firewall & network protection, Allow an app through firewall**, find **Node.js JavaScript Runtime**, and tick **Private**.
+- If this is your **home** Wi-Fi and Windows calls it **Public**, change it to **Private** (Settings, Network & internet, Wi-Fi, your network, Network profile type). Do not do this on a public or campus Wi-Fi.
+- Still stuck: use your phone's **hotspot** for the laptop, as in Part 3.9, and use the laptop's address on that network.
+
+### 9.4 Start the app
+
+In the first terminal (inside `mobile-app`):
+
+```bash
+npx expo start
+```
+
+Scan the QR code with Expo Go as before.
+
+### 9.5 Try it for real
+
+1. **Profile tab, Connection card:** it shows the server address the app is using (it should be your laptop's address with `:4000`). Tap **Check connection**. **Success looks like:** *Connected. The server is running and its database is connected.*
+2. **Create an account** with a new email and a password (the sample account from the preview does not exist in the real database). Look in Atlas, **Browse Collections**, database `findit`, collection `users`: your account is there.
+3. **Report something lost** (Report tab). It opens. Look in Atlas under `items`: it is there too.
+4. **Search** for it with part of a word. **Edit** it, then **Close** it. The report leaves Home and Search but stays in **My reports** marked Closed.
+5. **Profile, Edit profile:** add a phone number. **Change password**, then log out and log in with the new one.
+6. **Close the app completely** (swipe it away) and open it again from Expo Go: you should still be logged in (the saved login).
+7. Turn off the server window (`Ctrl+C`), then pull down to refresh Home: the app should say it could not reach the server, with a **Try again** button, and not crash. Start the server again and press **Try again**.
+
+All the accounts and reports you make are fake test data in your Atlas database. You can delete them later in Atlas under **Browse Collections**.
+
+### 9.6 If something goes wrong
+
+| What you see | Meaning and fix |
+|---|---|
+| *Could not reach the server...* | The phone cannot reach port 4000 on the laptop. Redo 9.3 |
+| *The server sent a reply the app could not read... Is this the FINDIT server?* | The app is talking to something that is not FINDIT. Look at the address on the Profile card, or in the login screen's error, and compare it with the laptop's address |
+| The Connection card shows a strange address, or Expo was started with `--tunnel` | The app works out the server's address from Expo's. A tunnel hides it. Create a file `mobile-app/.env.local` containing one line, `EXPO_PUBLIC_API_URL=http://YOUR-LAPTOP-ADDRESS:4000/api/v1`, then restart Expo with `npx expo start --clear` (`mobile-app/.env.example` explains it) |
+| *Too many attempts. Please wait about N minutes* | Too many failed logins. Wait the time shown, or restart the server (the counters live in memory) |
+| *Incorrect email or password* | Check the email and password. The preview's sample account does not exist in the real database; use **Create an account** |
+| The server window shows an error when you use the app | Copy the text (with any email or token replaced by `***`) and send it to the assistant |
+
+### 9.7 Optional: check the app's code against your real server
+
+With the backend running, in the `mobile-app` folder (PowerShell):
+
+```bash
+$env:FINDIT_LIVE_API="http://localhost:4000/api/v1"
+```
+
+```bash
+npm run test:live
+```
+
+**Success looks like:** `Tests: 22 passed, 22 total`. It creates fake accounts (`@example.com`) and reports in your Atlas database.
+
+### 9.8 What to tell the assistant
+
+(1) The `npm test` result line. (2) Whether the phone browser test in 9.3 worked. (3) What the Connection card showed after **Check connection**. (4) Which of the steps in 9.5 worked, and which did not (with the message shown).
+
+---
+
 ## Future parts (headings only; nothing written yet)
 
 | Part | Written in |
 |---|---|
-| 9. Connect your phone to the backend (finding your laptop's IP address, Wi-Fi and firewall troubleshooting) | Stage 8 |
 | 10. Set up Cloudinary | Stage 9 |
 | 11. Run the admin dashboard | Stage 12 |
 | 12. Troubleshooting guide | Grows throughout; finalised in Stage 19 |

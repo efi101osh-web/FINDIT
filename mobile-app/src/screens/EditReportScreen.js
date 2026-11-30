@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Screen from '../components/Screen';
 import ReportForm from '../components/ReportForm';
-import Notice from '../components/Notice';
 import { ErrorView, LoadingView } from '../components/StateViews';
 import { useOptions } from '../hooks/useOptions';
 import { useReportForm } from '../hooks/useReportForm';
@@ -11,7 +10,7 @@ import { buildUpdateBody, valuesFromItem } from '../utils/itemValidation';
 /** Edit one of your own reports. Only the boxes you changed are sent. */
 export default function EditReportScreen({ navigation, route }) {
   const { id } = route.params;
-  const { options, zones, loading: optionsLoading, error: optionsError } = useOptions();
+  const { options, zones, loading: optionsLoading, error: optionsError, retry: retryOptions } = useOptions();
   const form = useReportForm();
   const [item, setItem] = useState(null);
   const [phase, setPhase] = useState('loading');
@@ -66,11 +65,10 @@ export default function EditReportScreen({ navigation, route }) {
   }
 
   if (phase === 'loading' || optionsLoading) return <Screen edges={['left', 'right']}><LoadingView message="Loading your report…" /></Screen>;
-  if (phase === 'error' || optionsError) return <Screen edges={['left', 'right']}><ErrorView message={message || (optionsError && optionsError.message)} onRetry={load} /></Screen>;
+  if (phase === 'error' || optionsError) return <Screen edges={['left', 'right']}><ErrorView message={message || (optionsError && optionsError.message)} onRetry={() => { if (optionsError) retryOptions(); if (phase === 'error') load(); }} /></Screen>;
 
   return (
     <Screen scroll edges={['left', 'right']}>
-      <Notice message="Preview: changes are kept on this phone only until the app is closed." />
       <ReportForm mode="edit" values={form.values} errors={form.errors} setField={form.setField} zones={zones} options={options} onSubmit={submit} submitting={submitting} problem={problem} />
     </Screen>
   );
