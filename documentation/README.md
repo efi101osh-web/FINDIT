@@ -19,6 +19,7 @@ Start with [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). To see what is actually b
 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | What exists and what is verified | Living |
 | [SETUP_GUIDE.md](SETUP_GUIDE.md) | How to set up and run the project | Partial (laptop setup, database, first administrator, Postman, reporting items, browse and search, running the mobile app) |
 | [USER_GUIDE.md](USER_GUIDE.md) | How to use the finished app | Outline only (written in Stage 19) |
+| [LAPTOP_SESSION_PROMPT.md](LAPTOP_SESSION_PROMPT.md) | The standing instructions the owner pastes into Claude Code in VS Code on the laptop, so that session verifies Stage 8 and then builds stages in order with little input | Living |
 | [TEAM_RESPONSIBILITIES.md](TEAM_RESPONSIBILITIES.md) | Who does what (non-coding roles for the team) | Draft. Names needed |
 | [postman/](postman/) | Postman collection for trying the API by clicking (35 requests with built-in checks) | Living (extended each stage) |
 | [diagrams/](diagrams/) | Mermaid diagrams (GitHub draws them automatically) | Complete (Stage 1) |
