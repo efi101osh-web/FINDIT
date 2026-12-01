@@ -272,6 +272,12 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Decision:** the server address comes from, in this order: (1) `EXPO_PUBLIC_API_URL` in `mobile-app/.env.local` if set; (2) the address of the computer that serves the app to Expo Go (your laptop), with port 4000, where the backend listens; (3) `localhost`. The second rule means that in the normal set-up (backend and Expo on the same laptop) there is nothing to configure. It does **not** work in `--tunnel` mode (the tunnel's address cannot reach port 4000), so the Profile screen says so and the setup guide explains `EXPO_PUBLIC_API_URL`. The Profile screen also shows the address in use and has a **Check connection** button that calls `GET /health`, so a person can see in one tap whether the phone can reach the server.
 **Why:** the owner's laptop is on changing networks, and every earlier problem was "the phone cannot reach the laptop". Making that visible and testable on the phone itself saves a lot of guessing.
 
+## D-043: An optional web preview of the mobile app
+**Status:** Accepted (2026-12-01, at the owner's request while the phone was unavailable)
+**Decision:** `react-native-web` and `@expo/metro-runtime` were added (SDK-matched, through `npx expo install`), so `npx expo start` can also show the app in the laptop's browser at `http://localhost:8081`. **No app code was changed for it.** It is a **preview for looking at the screens, never a check of the phone app**: the phone (Expo Go) remains the only target, and nothing becomes phone-verified because it worked in a browser. To log in through it, the owner adds `http://localhost:8081` to `CORS_ORIGINS` in `backend/.env` (the server's existing allow-list for websites, S-16; `*` stays forbidden).
+**Accepted differences, documented and not fixed:** `Alert.alert` does nothing on the web, so Close report and the Change password confirmation do not work there; `expo-secure-store` does not exist in a browser, so the login is forgotten on reload; the CORS line above is needed. Fixing these would add web-only code to a phone app, which is not the goal.
+**Note:** `react-dom` (which the web needs) stays where it was, a development dependency pinned to React's version (D-039). `npm ci` installs it, so the preview works; it would only matter for a production web build, which FINDIT does not make.
+
 ---
 
 ## How to add a decision

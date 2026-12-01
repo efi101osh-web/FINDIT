@@ -776,6 +776,35 @@ npm run test:live
 
 (1) The `npm test` result line. (2) Whether the phone browser test in 9.3 worked. (3) What the Connection card showed after **Check connection**. (4) Which of the steps in 9.5 worked, and which did not (with the message shown).
 
+### 9.9 Optional: web preview in your laptop's browser
+
+**This is a preview, not a check of the phone app.** It lets you look at the screens on the laptop when the phone is not available. Anything that matters on the phone (Expo Go, the saved login, the keyboard, the screen edges, the phone reaching the laptop) is **not** tested by it. Only the phone checks in 9.5 count.
+
+**Once:** the server must allow the preview's address. In `backend/.env`, find the existing line that starts with `CORS_ORIGINS=` and replace the **whole line** with:
+
+```text
+CORS_ORIGINS=http://localhost:5173,http://localhost:8081
+```
+
+No spaces, and the label appears only once in the file. (If there is no such line, add this one.) Save, then restart the server (`Ctrl+C`, then `npm start` in `backend`).
+
+**Each time:** start the server (`npm start` in `backend`) and Expo (`npx expo start` in `mobile-app`), then press `w` in the Expo window, or open this in the laptop's browser:
+
+```text
+http://localhost:8081
+```
+
+Use `localhost`, not the `192.168...` address: only `http://localhost:8081` is on the allowed list. The same `npx expo start` serves the phone and the browser, so **run only one Expo at a time**.
+
+**Known differences on the web (expected, not bugs in the phone app):**
+
+| On the web | Why |
+|---|---|
+| **Close report** does nothing | The "Close this report?" question uses the phone's pop-up (`Alert.alert`), which a browser does not show. Close reports on the phone |
+| After **Change password**, no message appears and the screen stays | Same reason. The password **is** changed; go back by hand |
+| Reloading the page logs you out | The phone's secure storage (`expo-secure-store`) does not exist in a browser, so the login is not remembered |
+| *Could not reach the server... your phone is on the same Wi-Fi* | On the web this usually means the `CORS_ORIGINS` line above was not changed, or the server was not restarted. The browser's console (`F12`) then says *blocked by CORS policy* |
+
 ---
 
 ## Future parts (headings only; nothing written yet)
