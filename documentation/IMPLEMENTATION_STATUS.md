@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-01 (Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending)
+**Last updated:** 2026-12-01 (Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending; an optional web preview was added, which is not a phone check)
 
 This file is the **single source of truth for what actually exists and has been verified**. Other documents describe the *design*. Only this one says what is *done*. Nothing is marked done until it has been run or tested, or its verification limitation is stated.
 
@@ -369,6 +369,20 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 | `npm run test:live` against the real server **and Atlas** | ✅ **22 of 22 pass** (50 s). This is the first run against Atlas. It created **3 fake `@example.com` accounts and their fake reports in the owner's Atlas database** |
 | The phone | ⏳ **Pending**: the phone checklist (health page in the phone's browser, the app in Expo Go, sign-up, Check connection, report, search, edit, close, My reports, staying logged in, log out) was given to the owner on 2026-12-01 |
 
+### Optional web preview of the mobile app, 2026-12-01
+**A preview for looking at the screens in the laptop's browser while the phone is unavailable. It is not a check of the phone app** and nothing in this file counts as phone-verified because of it ([DECISIONS.md](DECISIONS.md) D-043, [SETUP_GUIDE.md](SETUP_GUIDE.md) 9.9).
+
+| Check | Result |
+|---|---|
+| Added | `react-native-web` `^0.21.4` and `@expo/metro-runtime` `~58.0.17`, chosen by `npx expo install` for SDK 58 (it works on the laptop). `react-dom` 19.3.0 was already installed. **No app code changed** |
+| `npm test` in `mobile-app` | ✅ **387 of 387 pass** (23 suites) |
+| `npx expo export --platform android` | ✅ Still bundles: 2.5 MB, the same as before |
+| `npx expo export --platform web` | ✅ Bundles: 1.4 MB, 654 modules |
+| The page in a real browser | ✅ `npx expo start`, then `http://localhost:8081` opened in a headless Chromium (Playwright): the Welcome screen draws with the FINDIT look and icons, no console errors; Log in opens. On the web the app uses `http://localhost:4000/api/v1` |
+| CORS | ✅ Confirmed that the server **refuses** the preview until `CORS_ORIGINS` includes `http://localhost:8081`: a browser-style preflight from `http://localhost:8081` gets no permission header (from `http://localhost:5173` it does), and a login in the preview was blocked by the browser (*blocked by CORS policy*; the app showed "Could not reach the server"). The owner changes that line in `backend/.env` themselves. **Logging in through the preview has not been tried yet** |
+
+**Known web differences, documented and not fixed:** `Alert.alert` does nothing on the web, so **Close report** (the confirmation in `ItemDetailsScreen.js`) does nothing and **Change password** (`ChangePasswordScreen.js`) changes the password but shows no message and stays on the screen; `expo-secure-store` does not work in a browser (`tokenStore.js` already catches that), so the login is not remembered after a reload; and the backend's `CORS_ORIGINS` must include the web address.
+
 ## 5. Known issues and open decisions
 
 | ID | Item | Decide / fix at |
@@ -379,7 +393,7 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 | Spam | Any logged-in user can create unlimited reports; only the general per-address limit applies ([SECURITY_PLAN.md](SECURITY_PLAN.md) risk 14) | Stage 12 or 16 |
 | D-019 | Expo SDK 58 was chosen from the owner's report that their Expo Go supports it ([DECISIONS.md](DECISIONS.md) D-019). **Confirmed** on 2026-11-25: the app opened in the owner's Expo Go (owner-reported) | Closed |
 | Phone to laptop (Stages 7 and 8) | **Not working on 28 November**: Expo Go showed `Failed to download remote update` (the phone could not fetch the app from the laptop; cause not yet found). It worked for the Expo connection in 7a (owner-reported). Stage 8 adds a second door, the server on port 4000, so Part 9.3 has a test for it. The laptop's Wi-Fi is classed **Public** and has a campus-style address (`10.128.1.226`, a wide `/23` network). Windows may block the phone, and some campus Wi-Fi stops devices talking to each other. Fallbacks, in order: allow Node through the firewall, use the phone's hotspot, or Expo's tunnel mode. **Checked on 2026-12-01:** the firewall is **not** the blocker (Node is already allowed in on Private and Public networks). On the owner's own MTN MiFi (`192.168.0.197/24`) both doors answer on the Wi-Fi address from the laptop; whether the phone reaches them is the pending phone check | Part 8 of the setup guide; Stage 8 |
-| Audit | **Backend:** 18 moderate advisories in Jest's dev-only dependency chain (production dependencies: 0). **Mobile app:** `npm audit --omit=dev` lists 4: `react-server-dom-webpack@19.3.0` (critical, React Server Components servers; an unused test-time companion of `jest-expo`, not in the app, and Expo SDK 58 pins React so 19.3.1 cannot be used) and `minimatch` (3 moderate, in Expo's command-line tools; the offered fix downgrades Expo to 52 and was refused). On the laptop, `npm ci` printed 23 vulnerabilities (22 moderate, 1 critical), which counts the same findings plus Jest's test tooling. See [DECISIONS.md](DECISIONS.md) D-039 | Stage 16 |
+| Audit | **Backend:** 18 moderate advisories in Jest's dev-only dependency chain (production dependencies: 0). **Mobile app:** `npm audit --omit=dev` lists 4: `react-server-dom-webpack@19.3.0` (critical, React Server Components servers; an unused test-time companion of `jest-expo`, not in the app, and Expo SDK 58 pins React so 19.3.1 cannot be used) and `minimatch` (3 moderate, in Expo's command-line tools; the offered fix downgrades Expo to 52 and was refused). On the laptop, `npm ci` printed 23 vulnerabilities (22 moderate, 1 critical), which counts the same findings plus Jest's test tooling. See [DECISIONS.md](DECISIONS.md) D-039. **New on 2026-12-01:** `npm audit` in `mobile-app` now also lists **`cross-spawn` 7.0.6 as critical** (command injection on Windows when starting batch files; affected `>=7.0.0 <7.1.0`). It was already in the lock file before the web preview was added (Expo's command-line tools and Jest use it; the backend has it through Jest), so the advisory is newly published, not caused by that change. Both are development tools only, not part of the app. After adding the web preview the count is 22 (20 moderate, 2 critical) | Stage 16 |
 | Risks 10 to 12 | Rate-limit counters in memory; no per-account lock-out across addresses; hosting behind a proxy needs `trust proxy` ([SECURITY_PLAN.md](SECURITY_PLAN.md) section 4) | Stages 16 and 17 |
 | Atlas user | Narrow the `findit_app` role from "read and write to any database" to the `findit` database only | Stage 16 |
 
