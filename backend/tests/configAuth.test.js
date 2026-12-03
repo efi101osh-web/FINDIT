@@ -1,19 +1,26 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // Tests for the authentication-related settings (token key, token lifetime, password
 // hashing strength, allowed email domains).
 
+// Load Node's utility tools.
 const util = require('util');
+// Load the settings reader.
 const { loadConfig } = require('../src/config/env');
 
+// A long fake signing key.
 const SECRET = 'k3y-'.repeat(12); // 48 characters
 
+// Tests for the token signing key.
 describe('JWT_SECRET (a secret)', () => {
+  // Check that it is optional to load and readable when set.
   test('is optional to load (the server itself refuses to start without it) and readable when set', () => {
     expect(loadConfig({}).jwtSecret).toBeUndefined();
     expect(loadConfig({ JWT_SECRET: SECRET }).jwtSecret).toBe(SECRET);
   });
 
+  // Check that a short key is refused without showing it.
   test('refuses a short secret, with a message that points to the generator and never shows the value', () => {
     let message = '';
     try {
@@ -26,22 +33,26 @@ describe('JWT_SECRET (a secret)', () => {
     expect(message).not.toContain('short-secret-value');
   });
 
+  // Check that a placeholder from the instructions is refused.
   test('refuses a placeholder left in from the instructions (spaces or < > make it obviously not a real key)', () => {
     for (const value of ['<paste the 96-character key here>', 'paste the generated key here and nothing else!', `${SECRET}<`, `${SECRET} extra`]) {
       expect(() => loadConfig({ JWT_SECRET: value })).toThrow(/placeholder was probably left in/);
     }
   });
 
+  // Check that a generated key is accepted.
   test('accepts the exact kind of key that npm run make:secret produces', () => {
     const generated = require('crypto').randomBytes(48).toString('hex');
     expect(loadConfig({ JWT_SECRET: generated }).jwtSecret).toBe(generated);
   });
 
+  // Check that obvious placeholders are refused.
   test('refuses obvious placeholders even when long enough', () => {
     expect(() => loadConfig({ JWT_SECRET: 'changeme'.padEnd(40, 'x') })).toThrow(/placeholder/);
     expect(() => loadConfig({ JWT_SECRET: 'your-secret-goes-here-and-it-is-long' })).toThrow(/placeholder/);
   });
 
+  // Check that printing the settings never leaks the key.
   test('cannot leak by printing or serialising the whole config', () => {
     const cfg = loadConfig({ JWT_SECRET: SECRET });
     expect(JSON.stringify(cfg)).not.toContain(SECRET);
@@ -50,22 +61,28 @@ describe('JWT_SECRET (a secret)', () => {
   });
 });
 
+// Tests for the token lifetime.
 describe('JWT_EXPIRES_IN', () => {
+  // Check the default and the accepted units.
   test('defaults to 7d and accepts minutes, hours and days', () => {
     expect(loadConfig({}).jwtExpiresIn).toBe('7d');
     for (const v of ['15m', '12h', '30d']) expect(loadConfig({ JWT_EXPIRES_IN: v }).jwtExpiresIn).toBe(v);
   });
 
+  // Check that bad values are refused.
   test.each(['31d', '0d', '7', 'abc', '1w', '999999d', '720h1', '44641m'])('refuses "%s"', (v) => {
     expect(() => loadConfig({ JWT_EXPIRES_IN: v })).toThrow(/JWT_EXPIRES_IN/);
   });
 });
 
+// Tests for the password scrambling strength.
 describe('BCRYPT_ROUNDS', () => {
+  // Check the default.
   test('defaults to 12', () => {
     expect(loadConfig({}).bcryptRounds).toBe(12);
   });
 
+  // Check the accepted range.
   test('accepts 4 to 15, refuses anything else', () => {
     expect(loadConfig({ BCRYPT_ROUNDS: '4' }).bcryptRounds).toBe(4);
     expect(loadConfig({ BCRYPT_ROUNDS: '15' }).bcryptRounds).toBe(15);
@@ -74,6 +91,7 @@ describe('BCRYPT_ROUNDS', () => {
     }
   });
 
+  // Check that production refuses a weak setting.
   test('production refuses a weak setting but development and test allow it', () => {
     expect(() => loadConfig({ NODE_ENV: 'production', BCRYPT_ROUNDS: '9' })).toThrow(/too weak for production/);
     expect(loadConfig({ NODE_ENV: 'production', BCRYPT_ROUNDS: '10' }).bcryptRounds).toBe(10);
@@ -81,11 +99,14 @@ describe('BCRYPT_ROUNDS', () => {
   });
 });
 
+// Tests for the allowed email domains.
 describe('ALLOWED_EMAIL_DOMAINS', () => {
+  // Check that the default lets anyone register.
   test('defaults to "anyone may register" (an empty list)', () => {
     expect(loadConfig({}).allowedEmailDomains).toEqual([]);
   });
 
+  // Check that the list is parsed and tidied.
   test('parses a list, trims, lower-cases and forgives a leading @', () => {
     expect(loadConfig({ ALLOWED_EMAIL_DOMAINS: ' @University.edu, mail.example.org ,, ' }).allowedEmailDomains).toEqual([
       'university.edu',
@@ -93,22 +114,27 @@ describe('ALLOWED_EMAIL_DOMAINS', () => {
     ]);
   });
 
+  // Check that bad domains are refused.
   test.each(['not a domain', 'localhost', 'a..b.com', '-bad.com', 'university'])('refuses "%s"', (v) => {
     expect(() => loadConfig({ ALLOWED_EMAIL_DOMAINS: v })).toThrow(/ALLOWED_EMAIL_DOMAINS/);
   });
 });
 
+// Tests for the rate-limit settings.
 describe('rate limit settings', () => {
+  // Check that they are optional.
   test('are optional: nothing set means "use the built-in defaults"', () => {
     expect(loadConfig({}).rateLimits).toEqual({});
   });
 
+  // Check that they can be tuned.
   test('can be tuned from the environment', () => {
     expect(
       loadConfig({ RATE_LIMIT_GLOBAL_MAX: '900', RATE_LIMIT_LOGIN_FAILURES: '5', RATE_LIMIT_REGISTER_MAX: ' 50 ' }).rateLimits
     ).toEqual({ globalMax: 900, loginFailuresMax: 5, registerMax: 50 });
   });
 
+  // Check that bad values are refused.
   test.each([
     ['RATE_LIMIT_GLOBAL_MAX', '0'],
     ['RATE_LIMIT_LOGIN_FAILURES', 'many'],
@@ -119,6 +145,7 @@ describe('rate limit settings', () => {
     expect(() => loadConfig({ [name]: value })).toThrow(new RegExp(name));
   });
 
+  // Check that the settings cannot be changed afterwards.
   test('the settings object cannot be changed afterwards', () => {
     expect(Object.isFrozen(loadConfig({ RATE_LIMIT_GLOBAL_MAX: '5' }).rateLimits)).toBe(true);
   });

@@ -1,18 +1,28 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // Rate limiting rules that need real accounts (against a REAL MongoDB).
 
+// Load the library that sends fake web requests to the app.
 const request = require('supertest');
+// Load the test app builder.
 const { makeTestApp } = require('./helpers/testConfig');
+// Load the database test helpers.
 const { describeWithDatabase, connectTestDatabase, cleanUpTestDatabase } = require('./helpers/database');
+// Load the user helpers.
 const { PASSWORD, registerViaApi } = require('./helpers/users');
 
+// Limits so high that they never interfere.
 const RELAXED = { globalMax: 1000000, loginFailuresMax: 1000000, registerMax: 1000000 };
 
+// Tests that the log-in limit counts only failed attempts.
 describeWithDatabase('login limit counts only FAILED attempts', () => {
+  // Connect to the test database first.
   beforeAll(connectTestDatabase);
+  // Delete the test database at the end.
   afterAll(cleanUpTestDatabase);
 
+  // Check that correct log-ins never use up the budget but wrong passwords do.
   test('many correct logins never use up the budget, but wrong passwords do', async () => {
     const app = makeTestApp({}, { rateLimits: { ...RELAXED, loginFailuresMax: 2 } });
     const { body } = await registerViaApi(app);
@@ -28,6 +38,7 @@ describeWithDatabase('login limit counts only FAILED attempts', () => {
     expect((await login(PASSWORD)).status).toBe(429);
   });
 
+  // Check that locking out one account does not affect another account on the same address.
   test('a lock-out of one account does not affect another account on the same address', async () => {
     const app = makeTestApp({}, { rateLimits: { ...RELAXED, loginFailuresMax: 1 } });
     const a = await registerViaApi(app);
