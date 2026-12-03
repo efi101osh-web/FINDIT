@@ -278,6 +278,15 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Accepted differences, documented and not fixed:** `Alert.alert` does nothing on the web, so Close report and the Change password confirmation do not work there; `expo-secure-store` does not exist in a browser, so the login is forgotten on reload; the CORS line above is needed. Fixing these would add web-only code to a phone app, which is not the goal.
 **Note:** `react-dom` (which the web needs) stays where it was, a development dependency pinned to React's version (D-039). `npm ci` installs it, so the preview works; it would only matter for a production web build, which FINDIT does not make.
 
+## D-044: Every statement in the code has a plain-English comment
+**Status:** Accepted (2026-12-03, at the owner's request)
+**Decision:** every JavaScript and JSX file in `backend/` (source, scripts, tests) and `mobile-app/` (`App.js`, `index.js`, `src/`, `tests/`, including the pretend server and the live test) has a short comment above each statement saying what it does. Tests have one comment per import, per setup block and per test, plus the key steps. New code is written the same way, and existing comments are kept. JSON, Markdown, lock files, images and every `.env` file are not touched.
+**Why:** the owner is the only developer and is still learning, and needs to be able to read and explain every line in the project (including at the final presentation).
+**How it was done safely:** the comments were added by a throwaway script (not part of the repository) that only inserts new comment lines and never edits an existing line. Every changed file was then checked by parsing it before and after, removing the comments, and comparing the two syntax trees: they were identical in all 165 files, so no behaviour can have changed. The test suites were re-run: 425 of 425 backend tests (`npm run test:db`, real MongoDB) and 387 of 387 mobile tests, and the Android and web bundles still build.
+**Rules that came out of it:** (1) a comment in `mobile-app/src` must never contain `icon:`, `icon=` or `<Ionicons`, because a test (`labels.test.js`) scans the source lines for those patterns; (2) a comment must not be placed between an `// eslint-disable-next-line` line and the line it covers; (3) a comment inside JSX is written as `{/* ... */}` and is not placed inside `<Text>` children, where extra whitespace would change what the screen shows.
+**Counts:** 165 files and 4,858 comment lines in total (backend source and scripts 47 files / 1,207 lines; backend tests 29 / 717; mobile app code 54 / 1,798; mobile tests 35 / 1,136). The commit message of `b955dcb` says "987" lines for the backend tests; the true figure is 717 (the message was not rewritten, because history is not rewritten).
+**Limit:** the comments were written without running the app on a phone; a comment can be wrong even though the code is right. If the owner finds one that is unclear or wrong, tell the assistant and it will be fixed (a comment can never break the app).
+
 ---
 
 ## How to add a decision

@@ -24,6 +24,7 @@ This file is read automatically at the start of every session. It carries the pr
 3. A stage is complete only when it has been run or tested, or its verification limitation is stated. **Never claim something was tested when it was not.** Label checks that could not run here as "needs your laptop".
 4. Debug the real error. Do not rewrite working code to fix a guess.
 5. The design documents are the plan. If the implementation must differ, update the document in the same change. **Only `IMPLEMENTATION_STATUS.md` says what is done.** Never describe an unbuilt feature as complete.
+6. **Comment the code in plain English (D-044).** The owner is still learning, so every statement in the JavaScript and JSX source and test files gets a short comment above it saying what it does (tests: one comment per import, setup block and test, plus the key steps). Write new code the same way and keep the existing comments. Comments are plain English, not code. Never put `icon:`, `icon=` or `<Ionicons` in a comment in `mobile-app/src` (a test scans for them), and never put a comment between an `// eslint-disable-next-line` line and the line it covers. A change that only adds comments must be proven to change no behaviour (compare each file's syntax tree before and after, with comments removed) and the tests re-run.
 
 ## Security rules (non-negotiable)
 
