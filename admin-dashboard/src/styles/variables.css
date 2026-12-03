@@ -1,0 +1,31 @@
+/* The FINDIT colours and sizes, in one place. They are the same tokens the mobile app uses
+   (documentation/ARCHITECTURE.md section 12), so both look like one product. */
+:root {
+  /* Brand colours. */
+  --primary: #51258a;
+  --secondary: #7652a8;
+  --primary-light: #f1ebf8;
+  /* Page and card backgrounds. */
+  --background: #faf9fc;
+  --surface: #ffffff;
+  /* Text colours. */
+  --text: #24212a;
+  --muted: #706b78;
+  /* Status colours: fills, and the darker text that is readable on their light tints. */
+  --success: #258653;
+  --success-tint: #e4f3eb;
+  --success-text: #1f6f45;
+  --warning: #d89527;
+  --warning-tint: #fbf0da;
+  --error: #c74747;
+  --error-tint: #fbeaea;
+  --error-text: #b03b3b;
+  --neutral-tint: #eceaf0;
+  /* The outline of form boxes (dark enough to see clearly). */
+  --input-border: #8f899a;
+  /* Soft grey line between table rows and around cards. */
+  --line: #e4e0ea;
+  /* Rounded corners and the text font. */
+  --radius: 12px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}

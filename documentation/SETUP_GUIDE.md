@@ -860,9 +860,69 @@ Then, in the app on your phone: **Report** → **I lost something** → under **
 
 ---
 
+## Part 11. Run the admin dashboard (Stage 12)
+
+> **Verification status:** the dashboard ran in a real browser (headless Chromium) against the real backend and a real throwaway MongoDB in the container, and its 41 tests pass there. **It has not yet been opened on your laptop**: label that as "needs your laptop" until you report it.
+
+The dashboard is a small website for administrators. It does **not** use your phone. It runs in a browser on your laptop and talks to the same backend as the app.
+
+### 11.1 What you need first
+
+- The backend must be running (Part 3: `npm start` inside `backend`, and wait for `FINDIT API is running`).
+- You need an administrator account. You made one in Part 4. Use the email and password you chose there.
+- In `backend/.env`, the line `CORS_ORIGINS=http://localhost:5173` must be there (it is in `.env.example`). It tells the backend that the dashboard is allowed to talk to it. **If you add or change it, stop the backend (Ctrl+C) and start it again.**
+
+### 11.2 Install and start
+
+Open a **second** terminal (leave the backend running in the first). Go to the dashboard folder:
+
+```powershell
+cd C:\Users\User\Downloads\FINDIT\FINDIT\admin-dashboard
+```
+
+Install what it needs (use `npm ci`, not `npm install`):
+
+```powershell
+npm ci
+```
+
+Start it:
+
+```powershell
+npm run dev
+```
+
+**Success looks like:** a line `Local: http://localhost:5173/`. Open that address in Chrome or Edge.
+
+### 11.3 Try it
+
+1. **Sign in** with your administrator email and password. **Success looks like:** the Overview opens with four numbers, two charts and the newest reports. (A normal user's login is refused with "This account is not an administrator".)
+2. **Reports:** you see every report, including closed ones. Click a title to see everything about it, including the private details and the reporter's contact details (only administrators see those). Press **Close**, write a reason, confirm. **Success looks like:** the status becomes Closed and the button becomes **Reopen**. On the phone app, that report is now gone from the search; **Reopen** brings it back.
+3. **Users:** you see every account. Press **Suspend** on a test account and confirm. **Success looks like:** that person is signed out on their next action in the app and cannot log in until you press **Reactivate**. Your own row has no buttons.
+
+To run the dashboard's own tests (no database needed):
+
+```powershell
+npm test
+```
+
+**Success looks like:** `Tests  41 passed (41)`.
+
+### 11.4 If something goes wrong
+
+| What you see | What it means and what to do |
+|---|---|
+| `Could not reach the server. Check that the backend is running.` | The backend is not running, or is not on port 4000. Start it (Part 3). If you changed `PORT` in `backend/.env`, create `admin-dashboard/.env` with `VITE_API_URL=http://localhost:YOUR_PORT/api/v1` and restart `npm run dev` |
+| The same message, and the browser's console (F12) mentions **CORS** | `CORS_ORIGINS` in `backend/.env` is missing or wrong. It must be exactly `http://localhost:5173`. Restart the backend after fixing it |
+| `Port 5173 is already in use` | Another copy of the dashboard is running. Close that terminal. The dashboard refuses to move to another port, because the backend only allows 5173 |
+| `Incorrect email or password.` | Use the administrator email and password from Part 4 (`npm run seed:admin`) |
+| `This account is not an administrator` | That account is a normal user. Sign in with the administrator account |
+| You are suddenly back at the sign-in form | Your login expired, or an administrator suspended the account. Sign in again |
+
+---
+
 ## Future parts (headings only; nothing written yet)
 
 | Part | Written in |
 |---|---|
-| 11. Run the admin dashboard | Stage 12 |
 | 12. Troubleshooting guide | Grows throughout; finalised in Stage 19 |

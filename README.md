@@ -25,7 +25,9 @@ What exists and is tested:
 - **Lost and found reports (Stage 5):** report a lost or found item (the campus place is chosen as a zone plus a detail, such as which hall); see your own reports; edit and close them. Private details are visible only to the reporter and to administrators.
 - **Browse and search (Stage 6):** a public list of everyone's active reports with keyword search (partial words work), filters, sorting and paging. Closed reports and private details never appear, and search text is treated as plain text, never as a pattern.
 
-Everything else (claims, recovery, notifications, photos, matching, the admin dashboard) is **planned, not built**. The honest, always-current record is [documentation/IMPLEMENTATION_STATUS.md](documentation/IMPLEMENTATION_STATUS.md).
+- **Photos (Stage 9) and the small admin dashboard (Stage 12):** built and tested in the cloud, **not yet tried on the owner's laptop or phone** (the dashboard: sign in as an administrator, see the numbers, close or reopen a report, suspend or reactivate an account).
+
+Everything else (claims, recovery, notifications, matching) is **planned, not built**. The honest, always-current record is [documentation/IMPLEMENTATION_STATUS.md](documentation/IMPLEMENTATION_STATUS.md).
 
 ## Repository layout
 
@@ -33,12 +35,13 @@ Everything else (claims, recovery, notifications, photos, matching, the admin da
 FINDIT/
 ├── backend/          Node + Express API (started in Stage 2)
 ├── mobile-app/       React Native + Expo Go app (started in Stage 7)
+├── admin-dashboard/  React + Vite website for administrators (Stage 12)
 ├── documentation/    Requirements, architecture, API contract, security plan, test plan...
 ├── README.md
 └── .gitignore
 ```
 
-`mobile-app/` (started in Stage 7) is created by Expo's tool; `admin-dashboard/` is added in Stage 12 by Vite.
+`mobile-app/` (started in Stage 7) was created by Expo's tool; `admin-dashboard/` (Stage 12) is a small React + Vite website, run as described in [documentation/SETUP_GUIDE.md](documentation/SETUP_GUIDE.md) Part 11.
 
 ## Run the backend
 
