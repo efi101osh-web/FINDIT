@@ -130,5 +130,21 @@ function toItemDetail(item, viewerId, { includePrivate = false, reporter = null 
   return detail;
 }
 
-// Make the three shapes available to other files.
-module.exports = { toUserView, toItemCard, toItemDetail };
+// One row of the administrator's report list: the public card plus who wrote it (name only, no
+// contact details; those are in the full view that an administrator opens on one report).
+function toAdminItemRow(item, viewerId, reporter) {
+  // Hand back the card with the extra management details.
+  return {
+    // Everything that is on the card.
+    ...toItemCard(item, viewerId),
+    // The writer's id and name, or null if that account no longer exists.
+    reporter: reporter ? { id: String(reporter._id), fullName: reporter.fullName } : null,
+    // Found reports say whether the item was handed to an office; lost reports have no such thing.
+    handedToOffice: item.reportType === 'FOUND' ? Boolean(item.handedToOffice) : null,
+    // When the report was last changed.
+    updatedAt: iso(item.updatedAt),
+  };
+}
+
+// Make the shapes available to other files.
+module.exports = { toUserView, toItemCard, toItemDetail, toAdminItemRow };

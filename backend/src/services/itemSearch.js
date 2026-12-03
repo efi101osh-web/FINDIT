@@ -98,6 +98,24 @@ function buildBrowseFilter({ q, reportType, category, colour, location, status, 
   return filter;
 }
 
+// Turns the administrator's report-list request into a database filter. Unlike the public browse
+// list it may show ANY status, CLOSED included, because administrators manage every report. The
+// search text still goes through the same escaping and only searches the public fields.
+function buildAdminFilter({ q, reportType, status } = {}) {
+  // Start with no conditions, so every report matches.
+  const filter = {};
+  // Only lost or only found, when chosen.
+  if (reportType) filter.reportType = reportType;
+  // Only this status, when chosen.
+  if (status) filter.status = status;
+  // Build the word conditions when there is search text.
+  const text = q ? buildTextFilter(q) : [];
+  // Every word condition must hold.
+  if (text.length > 0) filter.$and = text;
+  // Hand back the finished filter.
+  return filter;
+}
+
 // The id is the final tie-breaker so that paging never repeats or skips a report.
 const SORT_ORDERS = Object.freeze({
   // Newest reports first.
@@ -114,4 +132,4 @@ const SORT_ORDERS = Object.freeze({
 const sortFor = (sort) => SORT_ORDERS[sort] || SORT_ORDERS.newest;
 
 // Make these available to other files.
-module.exports = { escapeRegex, splitWords, zoneCodesMatching, buildBrowseFilter, sortFor, MAX_WORDS };
+module.exports = { escapeRegex, splitWords, zoneCodesMatching, buildBrowseFilter, buildAdminFilter, sortFor, MAX_WORDS };
