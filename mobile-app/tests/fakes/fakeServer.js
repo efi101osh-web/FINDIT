@@ -53,6 +53,8 @@ export function createFakeServer() {
   const tokens = new Map([['test-token', 'u1']]);
   // A record of every request received.
   const requests = [];
+  // How many photos have been pretend-stored.
+  let uploads = 0;
   // Switches that tests can use to make the server misbehave.
   const behaviour = { hang: false, offline: false, rawReply: null };
 
@@ -164,6 +166,15 @@ export function createFakeServer() {
       // Reply with the cards and the paging details.
       return ok(result.items, { meta: result.meta });
     }
+    // Upload a photo: pretend to store it and give back an address.
+    if (method === 'POST' && path === '/uploads/images') {
+      // The photo must be in the form.
+      if (!body.get || !body.get('image')) return fail(400, 'VALIDATION_ERROR', 'Some fields are invalid.', [{ field: 'image', message: 'Choose a photo to upload.' }]);
+      // Count another stored photo.
+      uploads += 1;
+      // Reply the way the real server does.
+      return ok({ url: `https://res.cloudinary.com/demo/image/upload/v1/findit/items/fake${uploads}.jpg`, publicId: `findit/items/fake${uploads}`, width: 800, height: 600 }, { status: 201 });
+    }
     // Create a report.
     if (method === 'POST' && path === '/items') return ok({ item: createRecord(body) }, { status: 201 });
     // Match item paths such as /items/ID and /items/ID/close.
@@ -189,7 +200,10 @@ export function createFakeServer() {
     // Read the headers.
     const headers = init.headers || {};
     // Read the JSON body.
-    const body = init.body ? JSON.parse(init.body) : {};
+    // A photo upload sends a form instead of JSON.
+    const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData;
+    // Read the body: the form itself, the JSON, or nothing.
+    const body = isForm ? init.body : init.body ? JSON.parse(init.body) : {};
     // Record the request so that tests can look at it.
     requests.push({ method: init.method || 'GET', path, query: parseQuery(queryText), headers: { ...headers }, body: init.body ? body : undefined, url: text });
 

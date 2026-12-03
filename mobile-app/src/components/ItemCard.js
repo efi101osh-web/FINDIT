@@ -1,5 +1,5 @@
 // Load React Native's building blocks.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 // Load Ionicons, the free set of small pictures that ships with Expo.
 import { Ionicons } from '@expo/vector-icons';
 // Load the colours, sizes and text styles.
@@ -47,8 +47,12 @@ export default function ItemCard({ item, zones, onPress, now }) {
     <Wrapper style={styles.card} accessible accessibilityLabel={summary} {...wrapperProps}>
       {/* The picture tile on the left. */}
       <View style={styles.tile}>
-        {/* The category's picture. */}
-        <Ionicons name={CATEGORY_ICONS[item.category] || 'cube-outline'} size={28} color={colors.primary} />
+        {/* The report's photo when it has one, otherwise the category's picture. */}
+        {item.image && item.image.url ? (
+          <Image testID="card-photo" source={{ uri: item.image.url }} style={styles.photo} accessibilityIgnoresInvertColors />
+        ) : (
+          <Ionicons name={CATEGORY_ICONS[item.category] || 'cube-outline'} size={28} color={colors.primary} />
+        )}
       </View>
       {/* The text column on the right. */}
       <View style={styles.body}>
@@ -114,6 +118,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.md,
   },
   // body: the text column fills the remaining width.
+  photo: { width: 56, height: 56, borderRadius: radius.md },
   body: { flex: 1 },
   // badges: tags side by side.
   badges: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs, flexWrap: 'wrap' },

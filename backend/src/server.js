@@ -92,6 +92,8 @@ async function main() {
     console.log(`FINDIT API is running (${config.nodeEnv} mode).`);
     // Show where to check that it is alive.
     console.log(`Health check: http://localhost:${config.port}/api/v1/health`);
+    // Say whether photo upload is switched on (it needs the CLOUDINARY_ settings in backend/.env).
+    console.log(config.cloudName ? `Photo upload: on (Cloudinary cloud "${config.cloudName}").` : 'Photo upload: off (no CLOUDINARY_ settings in backend/.env).');
     // Say how to stop it.
     console.log('Press Ctrl+C to stop.');
   });

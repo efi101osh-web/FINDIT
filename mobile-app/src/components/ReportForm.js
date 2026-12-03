@@ -14,6 +14,7 @@ import SwitchRow from './SwitchRow';
 import Button from './Button';
 // Load the message box.
 import Notice from './Notice';
+import PhotoField from './PhotoField';
 // Load the plain-English names.
 import { CATEGORY_LABELS, COLOUR_LABELS, TIME_BAND_LABELS, labelFor } from '../utils/labels';
 // Load the helper that finds the place-detail rule for a zone.
@@ -72,6 +73,8 @@ export default function ReportForm({ mode = 'create', values, errors, setField, 
       <SelectField label="Category" value={values.category} options={asOptions(options && options.categories, CATEGORY_LABELS)} onChange={(code) => setField('category', code)} error={errors.category} />
       {/* Pick-list for the colour. */}
       <SelectField label="Colour" value={values.colour} options={asOptions(options && options.colours, COLOUR_LABELS)} onChange={(code) => setField('colour', code)} error={errors.colour} />
+      {/* Photos: take one with the camera or choose from the gallery. */}
+      <PhotoField photos={values.images || []} onChange={(list) => setField('images', list)} />
       {/* Box for the description (several lines). */}
       <TextField
         // The box's label.

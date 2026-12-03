@@ -35,7 +35,7 @@ You will be guided through each one at the stage that needs it:
 | Account | Needed at | Cost |
 |---|---|---|
 | MongoDB Atlas | Stage 3 | Free |
-| Cloudinary | Stage 9 | Free |
+| Cloudinary | Stage 9 | Free ([Part 10](#part-10-photos-set-up-cloudinary-stage-9)) |
 
 ### 1.4 Get the code
 
@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       156 skipped, 269 passed, 425 total
+Tests:       173 skipped, 288 passed, 461 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 425 passed, 425 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 461 passed, 461 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 156 skipped, 269 passed, 425 total` and **0 failed**.
+**Success looks like:** `Tests: 173 skipped, 288 passed, 461 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -605,7 +605,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 387 passed, 387 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
+**Success looks like:** `Tests: 402 passed, 402 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
 
 ### 8.2 Start the app
 
@@ -692,7 +692,7 @@ This time a library was added (`expo-constants`), so `npm ci` is needed. Then:
 npm test
 ```
 
-**Success looks like:** `Tests: 387 passed, 387 total` and **0 failed** (the very first run can be slow; later runs take seconds).
+**Success looks like:** `Tests: 402 passed, 402 total` and **0 failed** (the very first run can be slow; later runs take seconds).
 
 ### 9.2 Start the server
 
@@ -807,10 +807,62 @@ Use `localhost`, not the `192.168...` address: only `http://localhost:8081` is o
 
 ---
 
+## Part 10. Photos: set up Cloudinary (Stage 9)
+
+**Goal:** the app can take or choose a photo for a report, and everyone can see it. The photos are kept by Cloudinary (free plan, no card needed). Your server sends each photo there; the app never holds a secret.
+
+**You do this part yourself, because it needs your own account.** The three values at the end are secrets (the API key and secret). Never paste them into a chat, a message or a file that is committed. If you ever do, make a new secret on the Cloudinary dashboard.
+
+### 10.1 Create the free account
+
+1. In your browser go to **cloudinary.com** and choose **Sign up for free**. Use your email (or Google). A card is not needed.
+2. Confirm your email if it asks, and sign in. If it asks what you will use it for, any answer is fine (for example "developer, building an app").
+3. Open the **Dashboard** (the home page after signing in). Find the three values below. Cloudinary changes the menu names from time to time; if you cannot see them, look for **API Keys** or **Go to API Keys**.
+   - **Cloud name** (a short name, not a secret)
+   - **API Key** (a number)
+   - **API Secret** (a long mix of letters and digits; click the eye icon to show it)
+
+### 10.2 Put them in your private settings file
+
+Open `backend\.env` in VS Code (it is the private file you already use; it is never uploaded). Add these three lines at the end, **each label only once**, and **replace the whole placeholder, including the < and > signs**, with your own value. No spaces, no quotes:
+
+```text
+CLOUDINARY_CLOUD_NAME=<your cloud name>
+CLOUDINARY_API_KEY=<your api key>
+CLOUDINARY_API_SECRET=<your api secret>
+```
+
+Save the file.
+
+### 10.3 Check that Cloudinary accepts them
+
+```bash
+cd backend
+```
+
+```bash
+npm run check:photos
+```
+
+**Success looks like:** `Cloudinary accepted the settings. Photo upload is ready.` If it says it did not accept the settings, check each value against the dashboard (a missing or extra character is the usual cause). If it says it could not reach Cloudinary, check your internet connection.
+
+### 10.4 Start the server and try a photo in the app
+
+```bash
+npm start
+```
+
+**Success looks like:** the line `Photo upload: on (Cloudinary cloud "your-cloud-name").` appears with the others. If it says `Photo upload: off`, the three lines are missing or in the wrong file.
+
+Then, in the app on your phone: **Report** → **I lost something** → under **Photos**, tap **Take photo** (allow the camera when asked) → the picture appears as a small square → fill in the rest and **Submit report**. **Success looks like:** the photo is shown at the top of the report, and a small copy shows on the report's card in the list and in Search. On a second phone, search for the item: the photo is there too.
+
+**If something goes wrong:** `Photo upload is not set up on this server` in the app means the server was started without the three lines (restart it after saving the file). `The photo could not be saved` means Cloudinary refused the upload (run `npm run check:photos`).
+
+---
+
 ## Future parts (headings only; nothing written yet)
 
 | Part | Written in |
 |---|---|
-| 10. Set up Cloudinary | Stage 9 |
 | 11. Run the admin dashboard | Stage 12 |
 | 12. Troubleshooting guide | Grows throughout; finalised in Stage 19 |

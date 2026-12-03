@@ -95,7 +95,7 @@ All enumerations (categories, colours, locations, statuses, …) are defined in 
 | All endpoints, per IP address | 600 requests / 15 minutes *(implemented)* |
 | `POST /auth/login`, per IP address **and** email | 10 **failed** attempts / 15 minutes *(implemented)*. Correct logins are never counted. While locked out, even the correct password is refused, so guessing cannot continue |
 | `POST /auth/register`, per IP address | 20 requests / hour *(implemented)* |
-| `POST /uploads/images`, per user | 20 / hour *(later, Stage 9)* |
+| `POST /uploads/images`, per user | 20 / hour *(implemented)* |
 | `POST /claims`, per user | 10 / day *(later, Stage 11)* |
 
 When a limit is exceeded the reply is `429 RATE_LIMITED` with a `Retry-After` header (seconds to wait). Replies also carry `RateLimit` headers that say how much budget is left. The numbers can be changed in `backend/.env` (`RATE_LIMIT_GLOBAL_MAX`, `RATE_LIMIT_LOGIN_FAILURES`, `RATE_LIMIT_REGISTER_MAX`).
@@ -145,13 +145,13 @@ These are the objects returned inside `data`. **Fields marked 🔒 are private**
   "locationDetail": "Main library, second floor",
   "dateOccurred": "2026-11-14T00:00:00.000Z",
   "status": "OPEN",
-  "image": null,
+  "image": { "url": "https://res.cloudinary.com/<cloud>/image/upload/w_480,c_limit,q_auto,f_auto/v1/findit/items/abc123.jpg" },
   "isMine": false,
   "createdAt": "2026-11-14T10:05:00.000Z"
 }
 ```
 
-`generalLocation` is a **zone code** from `GET /meta/options` (`campusLocations`), and `locationDetail` is the extra detail for that zone (which hall, which library, which class), or `null`. It is only a hint about where the item was last seen or found, because items get moved. `image` is the first photo's URL, or `null`; **photos arrive in Stage 9, so it is always `null` for now**. `isMine` tells the app whether to show edit buttons. The reporter's identity is **never** included.
+`generalLocation` is a **zone code** from `GET /meta/options` (`campusLocations`), and `locationDetail` is the extra detail for that zone (which hall, which library, which class), or `null`. It is only a hint about where the item was last seen or found, because items get moved. `image` is `{ "url" }` for the first photo, as a small copy (480 pixels wide) so lists load quickly, or `null` when the report has no photos. `isMine` tells the app whether to show edit buttons. The reporter's identity is **never** included.
 
 ### 2.3 `ItemDetail`
 
@@ -160,7 +160,7 @@ Everything in `ItemCard`, plus:
 | Field | Notes |
 |---|---|
 | `description`, `brand`, `approximateTime`, `updatedAt` | Public. `brand` is `null` when not given |
-| `images` | `[{ "url", "publicId" }]`. **Always `[]` until Stage 9** |
+| `images` | `[{ "url", "publicId" }]`, up to 3, full size. `[]` when the report has no photos |
 | `handedToOffice` | FOUND reports only (absent on LOST reports) |
 | `privateDetails` 🔒 | Reporter and administrators only. `null` when none |
 | `privateStorageLocation` 🔒 | FOUND only. Reporter and administrators only |
@@ -434,12 +434,13 @@ curl -X PATCH "$API/users/me/password" -H "Authorization: Bearer $TOKEN" -H "Con
 
 ### 7.1 `POST /uploads/images`
 
-- **Purpose:** Upload one photo. The backend checks it and stores it in Cloudinary. The app then attaches the returned `url` and `publicId` to an item or profile. (Cloudinary secrets never reach the app.)
+- **Purpose:** Upload one photo. The backend checks it and stores it in Cloudinary. The app then attaches the returned `url` and `publicId` to a report in `images`. (Cloudinary secrets never reach the app.) *Implemented in Stage 9, tested with a pretend Cloudinary; the real Cloudinary upload is checked on the owner's laptop (`npm run check:photos`).*
 - **Auth:** required. **Role:** any.
-- **Request:** `multipart/form-data` with fields `image` (the file) and `purpose` (`ITEM` or `PROFILE`).
+- **Request:** `multipart/form-data` with fields `image` (the file) and `purpose`. **Only `ITEM` is accepted for now**; profile pictures are not part of the prototype (`PROFILE` is refused with `400`).
 - **Checks:** at most 5 MB; must really be JPEG, PNG or WebP (verified from the file's first bytes, not its name or claimed type).
 - **Response `201`:** `data` = `{ "url": "https://res.cloudinary.com/...", "publicId": "findit/items/abc123", "width": 1200, "height": 900 }`
-- **Errors:** `400 VALIDATION_ERROR` (no file, bad `purpose`) · `413 PAYLOAD_TOO_LARGE` · `415 UNSUPPORTED_MEDIA_TYPE` · `429 RATE_LIMITED`
+- **Errors:** `400 VALIDATION_ERROR` (no file, bad `purpose`) · `413 PAYLOAD_TOO_LARGE` · `415 UNSUPPORTED_MEDIA_TYPE` · `429 RATE_LIMITED` · `502 UPLOAD_FAILED` (Cloudinary refused or could not be reached; the reply never contains Cloudinary's details) · `503 UPLOADS_UNAVAILABLE` (the server has no `CLOUDINARY_` settings, so photos are switched off)
+- **Where it goes:** into the Cloudinary folder `findit/items`, signed by the backend with plain HTTPS (no Cloudinary SDK). Each person may upload 20 photos an hour.
 - **Example:**
 
 ```bash
@@ -480,8 +481,8 @@ Required: `reportType`, `title` (3 to 80 characters), `category`, `description` 
 Rules, all enforced by the backend:
 - **Date:** `dateOccurred` is `YYYY-MM-DD`, must be a real calendar date, **not more than one day in the future** (one day of slack because a phone in Nigeria can already be on tomorrow's date while the server clock is still on today's) and **not more than 365 days ago**.
 - **Place:** `generalLocation` must be a zone code, and `locationDetail` must satisfy that zone's rule (a hall must come from the zone's list; the library needs a short description).
-- **Unknown fields are refused**, not ignored. A request containing `status`, `reporterId`, `images`, `isMine`, `closedAt` and so on is a `400`, so a client cannot choose them.
-- **Photos are not accepted yet** (Stage 9); `images` is refused for now.
+- **Unknown fields are refused**, not ignored. A request containing `status`, `reporterId`, `isMine`, `closedAt` and so on is a `400`, so a client cannot choose them.
+- **Photos:** `images` is optional, a list of up to 3 `{ "url", "publicId" }` pairs that were first uploaded with `POST /uploads/images`. Only photos from **our own** Cloudinary account (address starting `https://res.cloudinary.com/<our cloud>/image/upload/`, id starting `findit/items/`) are accepted; anything else is `400` naming `images.N.url`. If the server has no Cloudinary settings, any photo is refused.
 
 - **Response `201`:** `data` = `{ "item": <ItemDetail> }` (owner view, so private fields are included)
 - **Errors:** `400 VALIDATION_ERROR` (missing field, value not in list, wrong place detail, future or too-old date, FOUND-only field on a LOST report, unknown field) · `401 UNAUTHENTICATED`
@@ -543,7 +544,7 @@ curl "$API/items?dateFrom=2026-11-01&dateTo=2026-11-30&limit=10" -H "Authorizati
 
 - **Purpose:** Edit a report.
 - **Auth:** required. **Role:** the reporter only. *(Administrator editing is designed but deliberately left to Stage 12, because every administrator action must be written to the audit log, which does not exist yet. For now an administrator gets `403`, like any other non-owner.)*
-- **Editable fields** (send only what changes; at least one is required): `title`, `category`, `description`, `colour`, `brand`, `generalLocation`, `locationDetail`, `dateOccurred`, `approximateTime`, `privateDetails`, and (FOUND only) `handedToOffice`, `privateStorageLocation`. **Not editable, and refused with `400` if sent:** `reportType`, `reporterId`, `status`, `images` and anything else not listed.
+- **Editable fields** (send only what changes; at least one is required): `title`, `category`, `description`, `colour`, `brand`, `generalLocation`, `locationDetail`, `dateOccurred`, `approximateTime`, `privateDetails`, `images` (the full new list; `[]` removes every photo; the old photos stay in Cloudinary), and (FOUND only) `handedToOffice`, `privateStorageLocation`. **Not editable, and refused with `400` if sent:** `reportType`, `reporterId`, `status` and anything else not listed.
 - **Clearing a field:** send `null` for `brand`, `privateDetails`, `locationDetail` or `privateStorageLocation`. Required fields cannot be cleared.
 - **Changing the place** is checked as a whole. If you change `generalLocation`, the old `locationDetail` is **not** carried over (a hall name means nothing in a different zone), so send a new detail where the new zone needs one. Changing only `locationDetail` is checked against the current zone's rule, and a detail that the zone requires cannot be cleared.
 - **Status rule:** the reporter may edit only while the status is `OPEN` or `POTENTIAL_MATCH`. In any other status the reply is `409`.
@@ -929,6 +930,7 @@ The numbers are an example of the shape only.
 | Date | Change |
 |---|---|
 | 2026-11-24 | Stage 6 implemented `GET /items` (browse and search). Changes from the design: several search words must **all** match (in any order); the zone's name is searched as well as the location detail; only the first 5 words are used; `status=CLOSED` is refused with `400` rather than silently ignored; date filters may be any real date; the report id is the sort tie-breaker so paging is stable |
+| 2026-12-03 | Stage 9 implemented `POST /uploads/images` and photos on reports (`images`, up to 3, on create and edit; `image` on cards). Changes from the design: only `purpose=ITEM` is accepted (no profile pictures), the backend talks to Cloudinary with plain signed HTTPS requests instead of its SDK, and new errors `502 UPLOAD_FAILED` and `503 UPLOADS_UNAVAILABLE`. |
 | 2026-11-24 | Stage 5 implemented `GET /meta/options` and 5 item endpoints (create, mine, get one, edit, close). Changes from the design: places are now **zones plus a detail** (`generalLocation` is a zone code, new field `locationDetail`; section 4.2); `images` and the `image` link are deferred to Stage 9; administrator edit and close are deferred to Stage 12 (audit log first); date rule is `YYYY-MM-DD`, at most one day ahead and 365 days back; `/meta/options` returns a smaller set of lists for now |
 | 2026-11-23 | Stage 4 implemented 6 endpoints (register, login, `/auth/me`, `/users/me`, profile update, password change). Changes from the design: rate limits redesigned (section 1.6: failed logins per address + email, register per address, general limit 600); section 1.7 added (token details); `profileImage` deferred to Stage 9; new password must differ from the current one |
 | 2026-11-22 | Initial design (Stage 1). 37 endpoints planned. Added beyond the original brief: `/health`, `/meta/options`, `PATCH /users/me/password`, `POST /uploads/images`, `GET /items/mine`, `POST /claims/:id/respond`, `PATCH /claims/:id/withdraw`, `GET /claims/mine`, `PATCH /notifications/read-all`, `PATCH /admin/items/:id/status`, `GET /admin/claims/:id`, `PATCH /admin/users/:id`, `GET /admin/audit-records`, `PATCH /admin/recovery-records/:id` |

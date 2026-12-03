@@ -109,6 +109,9 @@ const ACTIVE_ITEM_STATUSES = Object.freeze([
 const BROWSABLE_ITEM_STATUSES = Object.freeze([...ACTIVE_ITEM_STATUSES, ITEM_STATUSES.RETURNED]);
 
 // Make all the lists available to other files.
+// The most photos one report can have.
+const MAX_IMAGES_PER_ITEM = 3;
+
 module.exports = {
   REPORT_TYPES,
   CATEGORIES,
@@ -123,4 +126,5 @@ module.exports = {
   ACCOUNT_STATUSES,
   ACCOUNT_STATUS_LIST,
   CONTACT_PREFERENCES,
+  MAX_IMAGES_PER_ITEM,
 };

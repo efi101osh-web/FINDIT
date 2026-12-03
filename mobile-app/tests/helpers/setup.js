@@ -23,6 +23,23 @@ jest.mock('expo-secure-store', () => {
 });
 
 // Extra checks such as expect(element).toBeOnTheScreen() and .toHaveProp(...)
+// The camera and gallery picker does not exist in tests, so a pretend one is used.
+// A test sets what the person "picks" with __next(...) and can look at how it was called.
+jest.mock('expo-image-picker', () => {
+  // What the next pick returns.
+  let next = { canceled: true, assets: [] };
+  // What the camera permission answer is.
+  let cameraAllowed = true;
+  return {
+    // Tests use these to set the next pick and the permission answer.
+    __next: (result) => { next = result; },
+    __cameraAllowed: (allowed) => { cameraAllowed = allowed; },
+    requestCameraPermissionsAsync: jest.fn(async () => ({ granted: cameraAllowed })),
+    launchCameraAsync: jest.fn(async () => next),
+    launchImageLibraryAsync: jest.fn(async () => next),
+  };
+});
+
 expect.extend(require('@testing-library/react-native/matchers'));
 
 // Every test starts with the same sample reports, a fresh PRETEND SERVER that the app's real client
