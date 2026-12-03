@@ -16,6 +16,8 @@ const createUserRoutes = require('./userRoutes');
 const createItemRoutes = require('./itemRoutes');
 // Load the photo upload routes.
 const createUploadRoutes = require('./uploadRoutes');
+// Load the administrator route group.
+const createAdminRoutes = require('./adminRoutes');
 // Load the handler for the lists of allowed values.
 const { getOptions } = require('../controllers/metaController');
 // Load the sign-up and login handlers.
@@ -26,6 +28,8 @@ const createUserController = require('../controllers/userController');
 const createItemController = require('../controllers/itemController');
 // Load the photo upload handler.
 const createUploadController = require('../controllers/uploadController');
+// Load the administrator handlers.
+const createAdminController = require('../controllers/adminController');
 
 // Builds the single router that holds every API route.
 function createRoutes({ services, authenticate, limiters }) {
@@ -41,6 +45,8 @@ function createRoutes({ services, authenticate, limiters }) {
   router.use('/items', createItemRoutes({ controller: createItemController(services), authenticate }));
   // /uploads: photo upload (logged-in people only).
   router.use('/uploads', createUploadRoutes({ controller: createUploadController(services), images: services.images, authenticate, limiters }));
+  // /admin: numbers, every report and accounts (administrators only).
+  router.use('/admin', createAdminRoutes({ controller: createAdminController(services), authenticate }));
   // /meta/options: lists of allowed values (public).
   router.get('/meta/options', getOptions);
   // Hand the finished router back.

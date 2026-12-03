@@ -695,6 +695,8 @@ curl -X POST "$API/claims/665f3d1e9b1d4a0012ab3650/respond" -H "Authorization: B
 
 All `/admin/*` routes need a logged-in **staff** account. Each route states which roles. Using one with the wrong role returns `403 FORBIDDEN`.
 
+> **Prototype build ([DECISIONS.md](DECISIONS.md) D-047).** Only 11.1, 11.2, 11.3, 11.7 and 11.8 are built, in this reduced form: the overview has users and reports (no claims or recovery) plus `items.byStatus`, a count for every status; the report list (11.2) takes `q`, `reportType`, `status`, `page` and `limit` only (no `reporterId`, no sort); the status change (11.3) accepts only `CLOSED` (note required) and `OPEN`, and `APPROVED_FOR_RETURN` to `OPEN` also needs a note; 11.7 and 11.8 are as written. **No audit record is written** (D-045). Claims, recovery records, analytics and audit records (11.4 to 11.6, 11.9 to 11.13) are not built.
+
 ### 11.1 `GET /admin/overview`
 
 - **Purpose:** The dashboard's headline numbers and recent activity, all calculated from the database.

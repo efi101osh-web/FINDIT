@@ -285,5 +285,6 @@ const listItemsQuery = z
     when: (payload) => payload.issues.length === 0,
   });
 
-// Make these available to other files.
-module.exports = { createItemSchema, updateItemSchema, closeItemSchema, idParams, listMineQuery, listItemsQuery, SORTS };
+// Make these available to other files. The small building blocks at the end are shared with the
+// administrator validators, so both use exactly the same rules for text, paging and report type.
+module.exports = { createItemSchema, updateItemSchema, closeItemSchema, idParams, listMineQuery, listItemsQuery, SORTS, oneOf, text, reportType, page, limit };

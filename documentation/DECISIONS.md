@@ -304,6 +304,12 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Not done on purpose:** profile pictures; deleting a photo from Cloudinary when it is removed from a report (it just stays there: accepted limitation); image editing, cropping or several sizes stored by us.
 **Why simple:** the owner needs a demonstration that works and an explanation they can give for every part.
 
+## D-047: The admin dashboard (small version)
+**Status:** Accepted (2026-12-03). The backend is built and tested in the container; the dashboard screens are not built yet (this entry is updated when they are).
+**Decision:** (1) Five administrator endpoints from [API_CONTRACT.md](API_CONTRACT.md) section 11, all behind `authenticate` and `authorize('admin')` (the role is read from the database on every request): `GET /admin/overview`, `GET /admin/items`, `PATCH /admin/items/:id/status`, `GET /admin/users`, `PATCH /admin/users/:id`. (2) **No audit log** (D-045), so none of the contract's audit records exist, and claims and recovery numbers are left out of the overview because those stages are not built; it adds a count per status for a chart. (3) An administrator can **close** a report (with a note) or **reopen** a closed one, using the existing status table in `statusRules.js` with the actor `admin`; closing or reopening a report that the table does not allow is `409`. (4) An administrator can **suspend or reactivate** another account, or change its role. They **cannot change their own account**. (5) The report list reuses the public search's escaping and searches only public fields, but may show every status, closed included.
+**The "last administrator" rule:** the contract says the last active administrator can never be demoted or suspended. That follows from rule (4): only an active administrator can act (`authenticate` refuses suspended accounts) and they cannot touch themselves, so at least that person remains. No separate check was written because it could never run. **Accepted limitation:** two administrators suspending each other at exactly the same instant could leave none; the repair is to run `npm run seed:admin` with a different `SEED_ADMIN_EMAIL` ([SETUP_GUIDE.md](SETUP_GUIDE.md) Part 4.4).
+**Why simple:** the owner needs a dashboard that shows the numbers, lets an administrator remove a bad report and block a bad account, and can be explained line by line. Anything bigger (editing reports, an audit trail, analytics) is left for after the presentation.
+
 ---
 
 ## How to add a decision

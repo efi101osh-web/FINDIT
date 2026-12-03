@@ -13,6 +13,8 @@ const createAuthService = require('./authService');
 const createUserService = require('./userService');
 // Load the lost and found report service.
 const createItemService = require('./itemService');
+// Load the administrator service.
+const createAdminService = require('./adminService');
 const { createImageService } = require('./imageService');
 
 // Builds every service in one place.
@@ -23,6 +25,8 @@ function createServices(config, { fetchImpl } = {}) {
   const tokens = createTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn });
   // The photo service (Cloudinary). Tests pass a pretend fetch so nothing real is uploaded.
   const images = createImageService({ config, fetchImpl });
+  // The report service, built first because the administrator service shows reports through it.
+  const items = createItemService({ images });
   // Hand back every service by name.
   return {
     // Password scrambling and checking.
@@ -36,7 +40,9 @@ function createServices(config, { fetchImpl } = {}) {
     // Checking and storing photos.
     images,
     // Lost and found reports.
-    items: createItemService({ images }),
+    items,
+    // Administrator actions: numbers, every report, and accounts.
+    admin: createAdminService({ items }),
   };
 }
 

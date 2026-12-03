@@ -1,6 +1,6 @@
 # FINDIT: Test Plan
 
-> **Status:** The plan is written (103 backend cases). Automated tests began in Stage 2 and now number 461 Jest tests (288 run by default, 173 need a real database), covering 61 of the planned backend cases (one, T-ADM-01, only against a stand-in route until Stage 12). Everything not listed in the [results log](#8-results-log) is `Not run`. A test that could not be executed in the current environment is marked `Needs laptop`, never `Pass`.
+> **Status:** The plan is written (103 backend cases). Automated tests began in Stage 2 and now number 505 Jest tests (301 run by default, 204 need a real database), covering 64 of the planned backend cases (T-ADM-01 to T-ADM-04 against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype). Everything not listed in the [results log](#8-results-log) is `Not run`. A test that could not be executed in the current environment is marked `Needs laptop`, never `Pass`.
 
 ## 1. Strategy
 
@@ -150,13 +150,13 @@ Status for all: `Not run`.
 | T-IMG-02 | File over 5 MB | 413 |
 | T-IMG-03 | A non-image renamed to `.jpg` | 415 |
 | T-IMG-04 | Upload without a token | 401 |
-| T-ADM-01 | Every `/admin/*` route as a regular user | 403 |
+| T-ADM-01 | Every `/admin/*` route as a regular user | 403 (also no login 401 and a recovery officer 403) |
 | T-ADM-02 | Overview figures | Equal to counts taken directly from the database |
 | T-ADM-03 | Admin changes own role or status | 403 |
-| T-ADM-04 | Demote / suspend the last active admin | 403 |
-| T-ADM-05 | Claim review, status override, role change | Audit record written |
-| T-ADM-06 | Admin opens a claim's evidence | `EVIDENCE_VIEWED` audit record |
-| T-ADM-07 | Analytics ranges | Figures match the data; invalid range → 400 |
+| T-ADM-04 | Demote / suspend the last active admin | 403 (guaranteed by T-ADM-03: only an active administrator can act, and not on themselves) |
+| T-ADM-05 | Claim review, status override, role change | Audit record written (**not in the prototype**, D-045) |
+| T-ADM-06 | Admin opens a claim's evidence | `EVIDENCE_VIEWED` audit record (**not in the prototype**: no claims, no audit log) |
+| T-ADM-07 | Analytics ranges | Figures match the data; invalid range → 400 (**not in the prototype**) |
 
 ## 3. Mobile test checklist (Expo Go, physical Android phone)
 
@@ -222,3 +222,4 @@ Real results only, with the date and where they were run.
 | 2026-11-25 | Cloud container (no phone) | Stage 7b: the 293 mobile tests; the app bundled for Android; Expo's real development server asked for the manifest and bundle | ✅ **293 of 293 pass**; **48 deliberately planted bugs were each caught** (44 at the first attempt; 4 gaps were found and closed by adding tests). Android bundle built (2.5 MB); manifest says app `FINDIT`, `runtimeVersion exposdk:58.0.0`; bundle `200` (5.6 MB) with no errors | **Needs your phone** for every 7b screen |
 | 2026-11-30 | Cloud container (no phone, no Atlas), a real backend and a throwaway MongoDB | Stage 8: the 387 mobile tests; **22 live checks of the app's real API code against the real backend**; the Android bundle and Expo dev server | ✅ **387 of 387 pass; 22 of 22 live checks pass (twice)**; **44 deliberately planted bugs were each caught** (42 at the first attempt; 2 gaps found and closed by adding tests). Android bundle built; bundle `200` with no errors. Backend `test:db`: 425 of 425 | **Needs your laptop and phone** (Atlas, the phone reaching port 4000, the saved login, Check connection) |
 | 2026-11-23 and 2026-11-24 | **Owner's laptop** (Windows, Node 24.20.0) + MongoDB Atlas | Setup guide Parts 4 and 5: `npm test` (140 passed, 60 skipped, 0 failed on that commit); `npm run seed:admin`; the Postman collection: health, register, login, who am I, update profile, change password, the four refusals (T-AUTH-04, wrong password, no token, T-USR-02) and the administrator login | ✅ All as expected (owner-reported). The first administrator exists in Atlas. A first Register attempt failed once with `ECONNRESET` and succeeded on retry | The laptop could not reach Atlas on an MTN MiFi (see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) section 5), and worked on a phone hotspot |
+| 2026-12-03 | Cloud container, real MongoDB 8.0.17 | Stage 12 backend: T-ADM-01 to T-ADM-04 against the real admin routes (overview figures, every report, close and reopen, accounts, suspend and reactivate, own-account rule), plus the admin validators and the report filter | ✅ `test:db`: **505 of 505 pass** (44 new). Plain `npm test`: 301 passed, 204 skipped. The 402 mobile tests still pass. **13 deliberately planted bugs were each caught** (11 at the first attempt; 2 gaps found and closed by adding a test and a better plant). The dashboard screens are not built yet | Container only; nothing from the owner's laptop |
