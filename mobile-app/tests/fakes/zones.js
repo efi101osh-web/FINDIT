@@ -1,6 +1,7 @@
 // A COPY of the campus places for the pretend server (the real app reads them from GET /meta/options).
 // Generated from backend/src/config/campusLocations.js; tests/sampleData.test.js fails if the two differ.
 
+// The list of campus zones, frozen so that no test can change it by accident.
 export const previewZones = Object.freeze([
   {
     "code": "LIBRARY",
