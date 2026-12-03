@@ -1,3 +1,4 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // Builds the Express application: which middleware runs, and in what order.
@@ -5,14 +6,23 @@
 // connect to the database. Keeping those apart lets the automated tests build
 // an app with whatever settings they want, without a network port.
 
+// Load Express, the web framework.
 const express = require('express');
+// Load Helmet, which adds safety headers to every reply.
 const helmet = require('helmet');
+// Load the rule for which websites may call the API from a browser.
 const createCors = require('./middleware/cors');
+// Load the list of all API routes.
 const createRoutes = require('./routes');
+// Load the business-logic services.
 const createServices = require('./services');
+// Load the check that finds out who is logged in.
 const createAuthenticate = require('./middleware/authenticate');
+// Load the limits on how fast one address may send requests.
 const createRateLimiters = require('./middleware/rateLimiters');
+// Load the reply for URLs that do not exist.
 const notFound = require('./middleware/notFound');
+// Load the one place where every error becomes a tidy reply.
 const createErrorHandler = require('./middleware/errorHandler');
 
 /**
@@ -20,11 +30,16 @@ const createErrorHandler = require('./middleware/errorHandler');
  * The real server uses the defaults, or the values set in backend/.env.
  */
 function createApp(config, options = {}) {
+  // Refuse to build the app without a secret for signing login tokens.
   if (!config.jwtSecret) {
+    // Stop with a clear message that says how to fix it.
     throw new Error('JWT_SECRET is required to build the app. Generate one with: npm run make:secret');
   }
+  // Create the Express application object.
   const app = express();
+  // Build the services (the business logic) from the settings.
   const services = createServices(config);
+  // Build the request limiters; tests may override the limits.
   const limiters = createRateLimiters({ ...config.rateLimits, ...options.rateLimits });
 
   // Do not tell the world which framework we use.
@@ -47,9 +62,12 @@ function createApp(config, options = {}) {
 
   // Order matters: these two must come last.
   app.use(notFound);
+  // Any error from the routes ends up here and becomes a tidy reply.
   app.use(createErrorHandler(config));
 
+  // Hand the finished app to the caller (the server or a test).
   return app;
 }
 
+// Make createApp available to other files.
 module.exports = { createApp };

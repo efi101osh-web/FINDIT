@@ -1,26 +1,45 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // Collects every route group under one router. app.js mounts this at /api/v1, so a route
 // declared here as `/health` is reachable at /api/v1/health.
 
+// Load Express's router, which groups URLs together.
 const { Router } = require('express');
+// Load the health route group.
 const healthRoutes = require('./healthRoutes');
+// Load the sign-up and login route group.
 const createAuthRoutes = require('./authRoutes');
+// Load the profile route group.
 const createUserRoutes = require('./userRoutes');
+// Load the lost and found report route group.
 const createItemRoutes = require('./itemRoutes');
+// Load the handler for the lists of allowed values.
 const { getOptions } = require('../controllers/metaController');
+// Load the sign-up and login handlers.
 const createAuthController = require('../controllers/authController');
+// Load the profile handlers.
 const createUserController = require('../controllers/userController');
+// Load the report handlers.
 const createItemController = require('../controllers/itemController');
 
+// Builds the single router that holds every API route.
 function createRoutes({ services, authenticate, limiters }) {
+  // Create the main router.
   const router = Router();
+  // /health: server status.
   router.use('/health', healthRoutes);
+  // /auth: sign-up, login and who-am-I.
   router.use('/auth', createAuthRoutes({ controller: createAuthController(services), authenticate, limiters }));
+  // /users: the signed-in user's own profile.
   router.use('/users', createUserRoutes({ controller: createUserController(services), authenticate }));
+  // /items: lost and found reports.
   router.use('/items', createItemRoutes({ controller: createItemController(services), authenticate }));
+  // /meta/options: lists of allowed values (public).
   router.get('/meta/options', getOptions);
+  // Hand the finished router back.
   return router;
 }
 
+// Make this builder available to other files.
 module.exports = createRoutes;

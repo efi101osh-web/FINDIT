@@ -1,20 +1,30 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // Fixed lists of allowed values, defined once so every part of the backend agrees.
 // (See documentation/DATABASE_SCHEMA.md section 3. More lists are added as their
 // stages arrive.)
 
+// The roles an account can have.
 const ROLES = Object.freeze({
+  // A regular user.
   USER: 'user',
+  // An administrator.
   ADMIN: 'admin',
+  // A recovery officer.
   RECOVERY_OFFICER: 'recovery_officer',
 });
+// The same roles as a plain list.
 const ROLE_LIST = Object.freeze(Object.values(ROLES));
 
+// Whether an account may be used.
 const ACCOUNT_STATUSES = Object.freeze({
+  // In good standing.
   ACTIVE: 'ACTIVE',
+  // Blocked by an administrator.
   SUSPENDED: 'SUSPENDED',
 });
+// The account states as a plain list.
 const ACCOUNT_STATUS_LIST = Object.freeze(Object.values(ACCOUNT_STATUSES));
 
 // How staff should contact a user. This never exposes contact details to other users.
@@ -22,23 +32,37 @@ const CONTACT_PREFERENCES = Object.freeze(['IN_APP', 'EMAIL', 'PHONE']);
 
 // ---- Lost and found reports (Stage 5) -----------------------------------------------------
 
+// The two kinds of report.
 const REPORT_TYPES = Object.freeze(['LOST', 'FOUND']);
 
+// The kinds of item a report can describe.
 const CATEGORIES = Object.freeze([
+  // Electronic devices.
   'ELECTRONICS',
+  // Bags.
   'BAGS',
   'WALLETS_AND_CARDS', // includes student ID cards
+  // Keys.
   'KEYS',
+  // Clothing.
   'CLOTHING',
+  // Accessories.
   'ACCESSORIES',
+  // Documents.
   'DOCUMENTS',
+  // Books and stationery.
   'BOOKS_AND_STATIONERY',
+  // Sports equipment.
   'SPORTS_EQUIPMENT',
+  // Anything else.
   'OTHER',
 ]);
 
+// The colours a report can use.
 const COLOURS = Object.freeze([
+  // Black, white, grey, silver, red, orange, yellow and green.
   'BLACK', 'WHITE', 'GREY', 'SILVER', 'RED', 'ORANGE', 'YELLOW', 'GREEN',
+  // Blue, purple, pink, brown, beige, gold, multicolour and other.
   'BLUE', 'PURPLE', 'PINK', 'BROWN', 'BEIGE', 'GOLD', 'MULTICOLOUR', 'OTHER',
 ]);
 
@@ -48,28 +72,43 @@ const TIME_BANDS = Object.freeze([
   'AFTERNOON', // 12:00 to 17:00
   'EVENING', // 17:00 to 21:00
   'NIGHT', // 21:00 to 06:00
+  // The time is not known.
   'UNKNOWN',
 ]);
 
+// Where a report is in its life.
 const ITEM_STATUSES = Object.freeze({
+  // Newly reported; nothing has happened yet.
   OPEN: 'OPEN',
+  // A possible match was found.
   POTENTIAL_MATCH: 'POTENTIAL_MATCH',
+  // A claim is being checked.
   UNDER_VERIFICATION: 'UNDER_VERIFICATION',
+  // A claim was approved.
   APPROVED_FOR_RETURN: 'APPROVED_FOR_RETURN',
+  // The item went back to its owner.
   RETURNED: 'RETURNED',
+  // The report was closed.
   CLOSED: 'CLOSED',
 });
+// The statuses as a plain list.
 const ITEM_STATUS_LIST = Object.freeze(Object.values(ITEM_STATUSES));
 // What the public browse list may show. "Active" reports are shown by default; RETURNED may be
 // asked for. CLOSED reports are never in the public list (only their owner and administrators see them).
 const ACTIVE_ITEM_STATUSES = Object.freeze([
+  // Newly reported.
   ITEM_STATUSES.OPEN,
+  // A possible match was found.
   ITEM_STATUSES.POTENTIAL_MATCH,
+  // A claim is being checked.
   ITEM_STATUSES.UNDER_VERIFICATION,
+  // A claim was approved.
   ITEM_STATUSES.APPROVED_FOR_RETURN,
 ]);
+// Browsable reports: the active ones plus returned. Closed is never browsable.
 const BROWSABLE_ITEM_STATUSES = Object.freeze([...ACTIVE_ITEM_STATUSES, ITEM_STATUSES.RETURNED]);
 
+// Make all the lists available to other files.
 module.exports = {
   REPORT_TYPES,
   CATEGORIES,
