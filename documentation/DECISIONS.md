@@ -287,6 +287,15 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Counts:** 165 files and 4,858 comment lines in total (backend source and scripts 47 files / 1,207 lines; backend tests 29 / 717; mobile app code 54 / 1,798; mobile tests 35 / 1,136). The commit message of `b955dcb` says "987" lines for the backend tests; the true figure is 717 (the message was not rewritten, because history is not rewritten).
 **Limit:** the comments were written without running the app on a phone; a comment can be wrong even though the code is right. If the owner finds one that is unclear or wrong, tell the assistant and it will be fixed (a comment can never break the app).
 
+## D-045: A smaller prototype for the presentation
+**Status:** Proposed (2026-12-03). **Not accepted until the owner says yes.** Nothing in the stage table has been changed.
+**The demo that has to work:** on the owner's phone, sign in, take a photo of an item and report it as lost or found. On a friend's phone, sign in, type what they are looking for and see the matching reports with their photos, and open one.
+**Needed for that demo:** (1) the phone check of Stages 7b and 8, which is still pending; (2) Stage 9 (photos: the app picks or takes a picture, the backend sends it to Cloudinary, cards and details show it), which needs a free Cloudinary account that only the owner can create; (3) a way for two phones to reach the server (decide the demo network plan, see section 5 of IMPLEMENTATION_STATUS.md); (4) a few realistic example reports so the search shows results straight away; (5) a short two-phone rehearsal, which replaces most of Stage 17.
+**Optional extras, only if time is left:** Stage 10 (matching), kept simple (suggest reports with the same category, colour and place); a small version of Stage 11 (claims) behind the "Is this yours?" button, which today only says it arrives in a later update.
+**After the presentation (learning and CV):** Stage 12 (admin dashboard), Stage 15 (analytics, which needs the dashboard), Stage 13 (recovery workflow), Stage 14 (notifications), the full Stage 16 security review and the full Stage 17 test pass. **If the supervisor's brief makes an administrator side a marking requirement,** build only the smallest version (sign in, list reports, close or remove one, list users and suspend one).
+**Why:** the owner is the only developer and the presentation needs something that works in front of people, not the whole design. Remote push notifications do not work in Expo Go on Android from SDK 53 onward (Expo's own push FAQ), and the project rules forbid development builds, so Stage 14 could only ever be an in-app list.
+**What stays true:** everything deferred stays in the design documents as planned; none of it is described as built. The security controls that already exist stay.
+
 ---
 
 ## How to add a decision
