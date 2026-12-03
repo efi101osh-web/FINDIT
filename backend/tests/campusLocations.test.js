@@ -1,13 +1,19 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // The list of campus places and the rules that check a zone together with its detail.
 
+// Load the zone list and its helpers.
 const { LOCATION_ZONES, ZONE_CODES, NOT_SURE_WHICH, MAX_DETAIL_LENGTH, getZone, checkLocation } = require('../src/config/campusLocations');
 
+// A shortcut to a zone's list of places.
 const optionsOf = (code) => getZone(code).detail.options;
+// A shortcut that checks a zone and its detail.
 const problemsFor = (zone, detail) => checkLocation(zone, detail);
 
+// Tests for the list of zones.
 describe('the list of zones', () => {
+  // Check the codes, the labels and the way detail is asked for.
   test('has unique codes, labels and a valid way of asking for detail', () => {
     expect(new Set(ZONE_CODES).size).toBe(ZONE_CODES.length);
     expect(new Set(LOCATION_ZONES.map((z) => z.label)).size).toBe(LOCATION_ZONES.length);
@@ -19,6 +25,7 @@ describe('the list of zones', () => {
     }
   });
 
+  // Check that each pick-list has real, unique, short names and ends with "Not sure which".
   test('every zone that uses a list has real, unique, short names and ends with "Not sure which"', () => {
     for (const zone of LOCATION_ZONES.filter((z) => z.detail.mode === 'LIST')) {
       const options = zone.detail.options;
@@ -33,6 +40,7 @@ describe('the list of zones', () => {
     }
   });
 
+  // Check which zones are free text and which have lists.
   test('the zones that are free text have no list, and the ones with a list are exactly the expected ones', () => {
     expect(LOCATION_ZONES.filter((z) => z.detail.mode === 'LIST').map((z) => z.code).sort()).toEqual(
       ['AUDITORIUM', 'CHURCH', 'FEMALE_HALLS', 'MALE_HALLS'].sort()
@@ -40,12 +48,14 @@ describe('the list of zones', () => {
     for (const zone of LOCATION_ZONES.filter((z) => z.detail.mode !== 'LIST')) expect(zone.detail.options).toBeUndefined();
   });
 
+  // Check that no hall is in both the male and the female list.
   test('no hall appears in both the male and the female list', () => {
     const real = (code) => optionsOf(code).filter((n) => n !== NOT_SURE_WHICH);
     const male = new Set(real('MALE_HALLS'));
     for (const name of real('FEMALE_HALLS')) expect(male.has(name)).toBe(false);
   });
 
+  // Spot-check the places the owner supplied.
   test('contains the campus places the owner supplied (spot checks)', () => {
     expect(optionsOf('MALE_HALLS')).toEqual(expect.arrayContaining(['Winslow', 'Gideon Troopers', 'Neal Wilson', 'Welch', 'Bethel Splendor', 'Emerald Hall', 'Topaz Hall']));
     expect(optionsOf('FEMALE_HALLS')).toEqual(expect.arrayContaining(['Queen Esther', 'Crystal', 'Ameyo Adadevoh', 'Nyberg']));
@@ -55,13 +65,16 @@ describe('the list of zones', () => {
     expect(getZone('CLASSROOM').detail.mode).toBe('REQUIRED_TEXT');
   });
 
+  // Check that the list is frozen.
   test('is a frozen structure that cannot be changed by accident', () => {
     expect(Object.isFrozen(LOCATION_ZONES)).toBe(true);
     expect(Object.isFrozen(optionsOf('CHURCH'))).toBe(true);
   });
 });
 
+// Tests for the place check.
 describe('checkLocation', () => {
+  // Check the pick-list zones.
   test('LIST zones: a listed place is fine; missing or unlisted is refused on locationDetail', () => {
     expect(problemsFor('MALE_HALLS', 'Winslow')).toEqual([]);
     expect(problemsFor('MALE_HALLS', 'Not sure which')).toEqual([]);
@@ -71,10 +84,12 @@ describe('checkLocation', () => {
     }
   });
 
+  // Check that a listed place is trimmed before it is compared.
   test('a listed place is trimmed before it is compared', () => {
     expect(problemsFor('FEMALE_HALLS', '  Queen Esther  ')).toEqual([]);
   });
 
+  // Check the zones where a short description is required.
   test('REQUIRED_TEXT zones (library, classrooms): a short description is required', () => {
     expect(problemsFor('LIBRARY', 'Main library, 2nd floor')).toEqual([]);
     expect(problemsFor('CLASSROOM', 'BBS Class 102')).toEqual([]);
@@ -85,6 +100,7 @@ describe('checkLocation', () => {
     expect(problemsFor('LIBRARY', 12345)).toHaveLength(1);
   });
 
+  // Check the zones where the description is optional.
   test('OPTIONAL_TEXT zones: nothing is fine, but anything given must still be sensible', () => {
     for (const zone of ['CAFETERIA', 'SPORTS', 'HOSPITAL', 'ADMIN', 'SHOPS', 'GATES', 'IPERU', 'OFF_CAMPUS', 'NOT_SURE']) {
       expect([zone, problemsFor(zone)]).toEqual([zone, []]);
@@ -94,6 +110,7 @@ describe('checkLocation', () => {
     }
   });
 
+  // Check that an unknown zone is refused.
   test('an unknown zone is refused on generalLocation', () => {
     const problems = problemsFor('MARS', 'x');
     expect(problems).toHaveLength(1);

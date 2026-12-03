@@ -1,3 +1,4 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // The MongoDB release used for the throwaway test database (a stable release that has

@@ -1,24 +1,40 @@
+// Turn on JavaScript's strict mode, which catches common mistakes.
 'use strict';
 
 // The first-administrator seeding (against a REAL MongoDB).
 
+// Load the database library.
 const mongoose = require('mongoose');
+// Load the password scrambler.
 const bcrypt = require('bcryptjs');
+// Load the user model.
 const User = require('../src/models/User');
+// Load the password service.
 const createPasswordService = require('../src/services/passwordService');
+// Load the function that creates the administrator.
 const { seedAdmin } = require('../src/services/adminSeedService');
+// Load the test app builder.
 const { makeTestApp } = require('./helpers/testConfig');
+// Load the database test helpers.
 const { describeWithDatabase, connectTestDatabase, cleanUpTestDatabase } = require('./helpers/database');
+// Load the user helpers.
 const { uniqueEmail, createUserDirectly, loginViaApi } = require('./helpers/users');
 
+// A fast password service for tests.
 const passwords = createPasswordService({ rounds: 4 });
+// A test app.
 const app = makeTestApp();
+// Read users straight from the database, bypassing the model.
 const rawUsers = () => mongoose.connection.collection('users');
 
+// Run these tests only when the test database is available.
 describeWithDatabase('seedAdmin', () => {
+  // Connect to the test database first.
   beforeAll(connectTestDatabase);
+  // Delete the test database at the end.
   afterAll(cleanUpTestDatabase);
 
+  // Check that it creates an administrator who can log in.
   test('T-AUTH-13: creates an administrator who can log in, with a bcrypt hash and no password stored', async () => {
     const email = uniqueEmail('boss');
     const { status, user } = await seedAdmin({ email, password: 'BossPass2026', fullName: 'Boss Person', passwords });
@@ -36,6 +52,7 @@ describeWithDatabase('seedAdmin', () => {
     expect(login.body.data.user.role).toBe('admin');
   });
 
+  // Check that running it again changes nothing.
   test('running it again is safe: nothing changes, and a different password does NOT reset the real one', async () => {
     const email = uniqueEmail('boss');
     await seedAdmin({ email, password: 'FirstPass2026', passwords });
@@ -48,6 +65,7 @@ describeWithDatabase('seedAdmin', () => {
     expect(await User.countDocuments({ email })).toBe(1);
   });
 
+  // Check that a regular account is not touched without --promote.
   test('an existing REGULAR account is not touched unless --promote is given', async () => {
     const { email, password } = await createUserDirectly({ role: 'user' });
     const refused = await seedAdmin({ email, password: 'Whatever2026', passwords });
@@ -62,6 +80,7 @@ describeWithDatabase('seedAdmin', () => {
     expect(await bcrypt.compare('Whatever2026', (await rawUsers().findOne({ email })).passwordHash)).toBe(false);
   });
 
+  // Check that weak or invalid details are refused and nothing is created.
   test('refuses a weak password, a bad email and a bad name, and creates nothing', async () => {
     const email = uniqueEmail('weakboss');
     await expect(seedAdmin({ email, password: 'weak', passwords })).rejects.toThrow(/SEED_ADMIN_PASSWORD/);
@@ -70,6 +89,7 @@ describeWithDatabase('seedAdmin', () => {
     expect(await User.countDocuments({ email })).toBe(0);
   });
 
+  // Check that left-over placeholder text is refused.
   test('refuses placeholder text left over from the instructions, and creates nothing', async () => {
     const email = uniqueEmail('placeholder');
     await expect(
@@ -80,6 +100,7 @@ describeWithDatabase('seedAdmin', () => {
     expect(await User.countDocuments({ email })).toBe(0);
   });
 
+  // Check that the error never repeats the password.
   test('the error for a weak password does not repeat the password', async () => {
     let message = '';
     try {
