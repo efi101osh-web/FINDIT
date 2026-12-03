@@ -14,6 +14,8 @@ const createAuthRoutes = require('./authRoutes');
 const createUserRoutes = require('./userRoutes');
 // Load the lost and found report route group.
 const createItemRoutes = require('./itemRoutes');
+// Load the photo upload routes.
+const createUploadRoutes = require('./uploadRoutes');
 // Load the handler for the lists of allowed values.
 const { getOptions } = require('../controllers/metaController');
 // Load the sign-up and login handlers.
@@ -22,6 +24,8 @@ const createAuthController = require('../controllers/authController');
 const createUserController = require('../controllers/userController');
 // Load the report handlers.
 const createItemController = require('../controllers/itemController');
+// Load the photo upload handler.
+const createUploadController = require('../controllers/uploadController');
 
 // Builds the single router that holds every API route.
 function createRoutes({ services, authenticate, limiters }) {
@@ -35,6 +39,8 @@ function createRoutes({ services, authenticate, limiters }) {
   router.use('/users', createUserRoutes({ controller: createUserController(services), authenticate }));
   // /items: lost and found reports.
   router.use('/items', createItemRoutes({ controller: createItemController(services), authenticate }));
+  // /uploads: photo upload (logged-in people only).
+  router.use('/uploads', createUploadRoutes({ controller: createUploadController(services), images: services.images, authenticate, limiters }));
   // /meta/options: lists of allowed values (public).
   router.get('/meta/options', getOptions);
   // Hand the finished router back.

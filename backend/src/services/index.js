@@ -13,13 +13,16 @@ const createAuthService = require('./authService');
 const createUserService = require('./userService');
 // Load the lost and found report service.
 const createItemService = require('./itemService');
+const { createImageService } = require('./imageService');
 
 // Builds every service in one place.
-function createServices(config) {
+function createServices(config, { fetchImpl } = {}) {
   // Password scrambling and checking, at the configured cost.
   const passwords = createPasswordService({ rounds: config.bcryptRounds });
   // Making and checking login tokens, with the secret and lifetime.
   const tokens = createTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn });
+  // The photo service (Cloudinary). Tests pass a pretend fetch so nothing real is uploaded.
+  const images = createImageService({ config, fetchImpl });
   // Hand back every service by name.
   return {
     // Password scrambling and checking.
@@ -30,8 +33,10 @@ function createServices(config) {
     auth: createAuthService({ config, passwords, tokens }),
     // Profile changes and password changes.
     users: createUserService({ passwords }),
+    // Checking and storing photos.
+    images,
     // Lost and found reports.
-    items: createItemService(),
+    items: createItemService({ images }),
   };
 }
 

@@ -13,7 +13,7 @@ const TEST_JWT_SECRET = 'test-only-signing-key-'.repeat(3); // 66 characters, us
 
 // Limits so high that ordinary tests never meet the rate limiter.
 // (The rate-limit tests build their own app with small limits.)
-const RELAXED_LIMITS = { globalMax: 1000000, loginFailuresMax: 1000000, registerMax: 1000000 };
+const RELAXED_LIMITS = { globalMax: 1000000, loginFailuresMax: 1000000, registerMax: 1000000, uploadMax: 1000000 };
 
 // Build safe test settings; a test may override any of them.
 function makeTestConfig(overrides = {}) {

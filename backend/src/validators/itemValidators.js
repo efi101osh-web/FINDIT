@@ -11,6 +11,7 @@ const { z } = require('zod');
 const { REPORT_TYPES, CATEGORIES, COLOURS, TIME_BANDS, ITEM_STATUS_LIST, BROWSABLE_ITEM_STATUSES } = require('../config/constants');
 // Load the campus zone codes and the place checker.
 const { ZONE_CODES, checkLocation } = require('../config/campusLocations');
+const { MAX_IMAGES_PER_ITEM } = require('../services/imageService');
 
 // Builds a rule: the value must be one of the listed choices.
 const oneOf = (values, label) => z.enum(values, { error: `${label} must be one of: ${values.join(', ')}.` });
@@ -91,6 +92,16 @@ const approximateTime = oneOf(TIME_BANDS, 'Time of day');
 // Whether a found item was handed to an office.
 const handedToOffice = z.boolean({ error: 'handedToOffice must be true or false.' });
 // Where a found item is stored: 1 to 200 characters.
+// The photos on a report: up to three { url, publicId } pairs. Whether they are really OUR photos is checked by the image service.
+const images = z
+  .array(
+    z.strictObject({
+      url: z.url({ protocol: /^https$/, error: 'Photo address must be a secure web address.' }).max(500, 'Photo address is too long.'),
+      publicId: z.string({ error: 'Photo id must be text.' }).min(1).max(200, 'Photo id is too long.'),
+    }),
+    { error: 'Photos must be a list.' }
+  )
+  .max(MAX_IMAGES_PER_ITEM, `A report can have at most ${MAX_IMAGES_PER_ITEM} photos.`);
 const privateStorageLocation = text('Storage location', 1, 200);
 
 // Adds the location rules (which depend on the chosen zone) as problems on the right field.
@@ -132,6 +143,8 @@ const createItemSchema = z
     handedToOffice: handedToOffice.optional(),
     // Optional: where it is stored (found reports only).
     privateStorageLocation: privateStorageLocation.optional(),
+    // Optional: up to three photos that were uploaded first.
+    images: images.optional(),
   })
   // Extra checks that look at several fields together.
   .superRefine((value, ctx) => {
@@ -180,6 +193,8 @@ const updateItemSchema = z
     handedToOffice: handedToOffice.optional(),
     // Optional; null removes the storage location.
     privateStorageLocation: privateStorageLocation.nullable().optional(),
+    // Optional: the full new list of photos. An empty list removes every photo.
+    images: images.optional(),
   })
   // At least one field must be sent.
   .refine((value) => Object.keys(value).length > 0, {

@@ -150,3 +150,47 @@ describe('rate limit settings', () => {
     expect(Object.isFrozen(loadConfig({ RATE_LIMIT_GLOBAL_MAX: '5' }).rateLimits)).toBe(true);
   });
 });
+
+// Tests for the Cloudinary (photo) settings.
+describe('Cloudinary settings', () => {
+  // The three values that switch photos on.
+  const ALL = { CLOUDINARY_CLOUD_NAME: 'demo-cloud', CLOUDINARY_API_KEY: '111222333', CLOUDINARY_API_SECRET: 'super-secret-value' };
+
+  // Photos are optional, so a server with none of them still starts.
+  test('are optional: nothing set means photos are off', () => {
+    const cfg = loadConfig({});
+    expect(cfg.cloudName).toBeUndefined();
+    expect(cfg.cloudinaryApiKey).toBeUndefined();
+    expect(cfg.cloudinaryApiSecret).toBeUndefined();
+  });
+
+  // With all three, the values are available to the server.
+  test('are read when all three are set (and trimmed)', () => {
+    const cfg = loadConfig({ ...ALL, CLOUDINARY_CLOUD_NAME: '  demo-cloud ' });
+    expect(cfg.cloudName).toBe('demo-cloud');
+    expect(cfg.cloudinaryApiKey).toBe('111222333');
+    expect(cfg.cloudinaryApiSecret).toBe('super-secret-value');
+  });
+
+  // The key and the secret must never show up when the config is printed.
+  test('the key and the secret are hidden when the config is printed', () => {
+    const printed = JSON.stringify(loadConfig(ALL));
+    expect(printed).toContain('demo-cloud');
+    expect(printed).not.toContain('111222333');
+    expect(printed).not.toContain('super-secret-value');
+  });
+
+  // Half a setup is a mistake, and the message says which ones are missing.
+  test.each([
+    [{ CLOUDINARY_CLOUD_NAME: 'demo-cloud' }, /CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET/],
+    [{ CLOUDINARY_API_KEY: '1', CLOUDINARY_API_SECRET: '2' }, /CLOUDINARY_CLOUD_NAME/],
+  ])('refuses a partial setup %j', (partial, message) => {
+    expect(() => loadConfig(partial)).toThrow(message);
+  });
+
+  // A placeholder that was never replaced, or a strange cloud name, is refused.
+  test('refuses a left-over placeholder and an unsafe cloud name', () => {
+    expect(() => loadConfig({ ...ALL, CLOUDINARY_API_SECRET: '<your secret>' })).toThrow(/placeholder/);
+    expect(() => loadConfig({ ...ALL, CLOUDINARY_CLOUD_NAME: 'bad/name' })).toThrow(/CLOUDINARY_CLOUD_NAME/);
+  });
+});

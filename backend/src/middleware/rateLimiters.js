@@ -27,6 +27,7 @@ const DEFAULTS = {
   registerMax: 20, // sign-up requests per IP per hour
   // How long the sign-up counter lasts: one hour.
   registerWindowMs: 60 * 60 * 1000,
+  uploadMax: 20, // photo uploads per person per hour
 };
 
 /** The email typed into a login form, cleaned the same way the login itself cleans it. */
@@ -69,6 +70,13 @@ function createRateLimiters(overrides = {}) {
     }),
     // The limit on sign-up requests, per address, per hour.
     register: rateLimit({ ...common, windowMs: options.registerWindowMs, limit: options.registerMax }),
+    // Photo uploads: counted per logged-in person (the route runs after the login check).
+    upload: rateLimit({
+      ...common,
+      windowMs: options.registerWindowMs,
+      limit: options.uploadMax,
+      keyGenerator: (req) => (req.user ? String(req.user._id) : ipKeyGenerator(req.ip)),
+    }),
   };
 }
 

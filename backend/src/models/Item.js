@@ -22,6 +22,12 @@ const {
 // Load the valid campus zone codes and the longest place detail allowed.
 const { ZONE_CODES, MAX_DETAIL_LENGTH } = require('../config/campusLocations');
 
+// One photo: where it is on the web, and the id Cloudinary needs to find or delete it later.
+const imageSchema = new mongoose.Schema(
+  { url: { type: String, required: true }, publicId: { type: String, required: true } },
+  { _id: false }
+);
+
 // The shape of one lost or found report.
 const itemSchema = new mongoose.Schema(
   {
@@ -52,6 +58,8 @@ const itemSchema = new mongoose.Schema(
     status: { type: String, enum: ITEM_STATUS_LIST, default: ITEM_STATUSES.OPEN, required: true },
     // Who wrote the report; cannot be changed once saved.
     reporterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    // The report's photos (up to three). The server only saves addresses of its own Cloudinary photos.
+    images: { type: [imageSchema], default: [] },
     handedToOffice: { type: Boolean, default: false }, // FOUND reports only
     privateStorageLocation: { type: String, trim: true, maxlength: 200, select: false }, // FOUND only
     // When the report was closed.

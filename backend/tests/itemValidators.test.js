@@ -176,7 +176,7 @@ describe('createItemSchema: found-only fields and forbidden fields', () => {
   });
 
   // Check that fields the client must not control are refused.
-  test.each(['status', 'reporterId', 'images', '_id', 'id', 'createdAt', 'updatedAt', 'isMine', 'closedAt', 'closeReason', 'role'])(
+  test.each(['status', 'reporterId', '_id', 'id', 'createdAt', 'updatedAt', 'isMine', 'closedAt', 'closeReason', 'role'])(
     'T-ITM-10: the field %s is not accepted on a new report',
     (field) => {
       refused(createItemSchema, validLost({ [field]: 'anything' }), field);
@@ -205,7 +205,7 @@ describe('updateItemSchema', () => {
 
   // Check that protected fields are refused.
   test('T-ITM-10: reportType, status, reporterId and anything else not listed are refused', () => {
-    for (const field of ['reportType', 'status', 'reporterId', 'images', 'id', '_id', 'createdAt', 'isMine']) {
+    for (const field of ['reportType', 'status', 'reporterId', 'id', '_id', 'createdAt', 'isMine']) {
       refused(updateItemSchema, { title: 'A valid new title', [field]: 'LOST' }, field);
     }
   });
