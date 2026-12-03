@@ -161,6 +161,8 @@ admin-dashboard/
     └── styles/                 variables.css (design tokens), global.css, plus per-component CSS
 ```
 
+> **Prototype build ([DECISIONS.md](DECISIONS.md) D-047):** `admin-dashboard/` has only three screens, **Overview**, **Reports** and **Users** (`src/pages/`), switched by one piece of state instead of React Router; the Claims, Recovery, Analytics and Settings pages are not built. Besides what is listed above it has `components/` (the shared pieces), `utils/` (word helpers, the loading hook) and `tests/` (Vitest).
+
 Plain CSS with CSS variables (no Tailwind). React Router for pages, Chart.js for charts. **Reports** shows all reports; **Lost items** and **Found items** are filtered views of the same data. The dashboard accepts only accounts with the `admin` role (and `recovery_officer` for the recovery page only), and the backend enforces that regardless of what the screen shows.
 
 ---
