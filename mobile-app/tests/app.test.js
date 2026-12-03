@@ -1,9 +1,12 @@
+// Load the testing tools.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+// Load the whole app.
 import App from '../App';
 
 // The whole app, as a person uses it: Welcome -> Log in -> Home -> Profile -> Log out.
 // (It uses the built-in preview data, so no server is needed.)
 
+// Check the whole journey: Welcome, log in, see the reports, open the profile, log out.
 test('Welcome, log in, see the reports, open the profile, log out', async () => {
   await render(<App />);
 
@@ -34,6 +37,7 @@ test('Welcome, log in, see the reports, open the profile, log out', async () => 
   await waitFor(() => expect(screen.getByText('Find. Report. Reclaim.')).toBeOnTheScreen());
 });
 
+// Check that a form with mistakes does not log in.
 test('a form with mistakes does not log in: the person stays on the Login screen', async () => {
   await render(<App />);
   await waitFor(() => expect(screen.getByText('Find. Report. Reclaim.')).toBeOnTheScreen(), { timeout: 4000 });
@@ -46,6 +50,7 @@ test('a form with mistakes does not log in: the person stays on the Login screen
 
 // ---- journeys after logging in ---------------------------------------------------------------------
 
+// A helper that logs in through the real screens.
 async function logIn() {
   await render(<App />);
   await waitFor(() => expect(screen.getByText('Find. Report. Reclaim.')).toBeOnTheScreen());
@@ -57,12 +62,15 @@ async function logIn() {
   await waitFor(() => expect(screen.getByText('Hi, Amina')).toBeOnTheScreen());
   await waitFor(() => expect(screen.getByText('Black wireless headphones')).toBeOnTheScreen());
 }
+// A helper that taps a tab by its spoken name.
 const openTab = (spoken) => fireEvent.press(screen.getByLabelText(spoken));
+// A helper that chooses an option from a pick-list.
 const choose = async (selectName, optionName) => {
   await fireEvent.press(screen.getByRole('button', { name: selectName }));
   await fireEvent.press(screen.getByRole('button', { name: optionName }));
 };
 
+// Check that the Home button opens the form on Found, and that a complete report is saved and opened.
 test('the Home button "I found something" opens the form on Found; a complete report is saved and opened', async () => {
   await logIn();
   await fireEvent.press(screen.getByRole('button', { name: 'I found something' }));
@@ -86,6 +94,7 @@ test('the Home button "I found something" opens the form on Found; a complete re
   expect(screen.getByRole('button', { name: 'Edit report' })).toBeOnTheScreen();
 });
 
+// Check that searching by part of a word finds a report that shows only public facts.
 test('Search: find a report by part of a word, open it, and see only public facts', async () => {
   await logIn();
   await openTab('Search, tab, 2 of 5');
@@ -99,6 +108,7 @@ test('Search: find a report by part of a word, open it, and see only public fact
   expect(screen.getByText('Is this yours? Claiming a found item opens in a later update.')).toBeOnTheScreen();
 });
 
+// Check that My reports lists my reports and shows my private details.
 test('My reports lists my two reports; opening one shows my private details', async () => {
   await logIn();
   await openTab('My reports, tab, 4 of 5');
@@ -108,6 +118,7 @@ test('My reports lists my two reports; opening one shows my private details', as
   await waitFor(() => expect(screen.getByText('There is a small tear at the top left corner.')).toBeOnTheScreen());
 });
 
+// Check that tapping a report on Home opens it.
 test('Home: tapping a report opens it', async () => {
   await logIn();
   await fireEvent.press(screen.getByRole('button', { name: /Lost: Grey zip-up hoodie/ }));

@@ -4,13 +4,18 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 // The phone's secure storage, as a simple in-memory box.
 jest.mock('expo-secure-store', () => {
+  // The in-memory box.
   const box = new Map();
   return {
+    // Expose the box so that tests can look inside.
     __box: box,
+    // Read an item (nothing when it is missing).
     getItemAsync: jest.fn(async (key) => (box.has(key) ? box.get(key) : null)),
+    // Save an item.
     setItemAsync: jest.fn(async (key, value) => {
       box.set(key, value);
     }),
+    // Delete an item.
     deleteItemAsync: jest.fn(async (key) => {
       box.delete(key);
     }),
@@ -23,13 +28,22 @@ expect.extend(require('@testing-library/react-native/matchers'));
 // Every test starts with the same sample reports, a fresh PRETEND SERVER that the app's real client
 // talks to, an empty secure-storage box, a logged-in test token, and a fresh list of places.
 beforeEach(() => {
+  // Reset the sample reports.
   require('../fakes/store').resetPreviewStore();
+  // Empty the secure storage.
   require('expo-secure-store').__box.clear();
+  // Load the client.
   const client = require('../../src/api/client');
+  // Start a fresh pretend server.
   const server = require('../fakes/fakeServer').createFakeServer();
+  // Reset the client to its starting state.
   client.resetClient();
+  // Point the client at the pretend server.
   client.configure({ baseUrl: server.baseUrl, fetchImpl: server.fetch });
+  // Pretend that someone is logged in.
   client.setToken('test-token');
+  // Make the server available to the tests as a global.
   global.fakeServer = server;
+  // Forget the remembered allowed values.
   require('../../src/hooks/useOptions').resetOptionsCache();
 });
