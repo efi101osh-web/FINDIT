@@ -84,6 +84,7 @@ You do not need the owner's permission between stages. Finish a stage completely
 - **Never present a feature or a security control as done before it exists and is tested.** Only `IMPLEMENTATION_STATUS.md` says what is done.
 - **Debug the real error.** Do not rewrite working code on a guess. Do not weaken, skip or delete a test to get green.
 - If the implementation must differ from a design document, update the document in the same change.
+- **Comment every line of new code in plain English** (D-044 in `documentation/DECISIONS.md`): a short comment above each statement saying what it does; tests get one comment per import, setup block and test. Keep the comments that are already there. In `mobile-app/src` never write `icon:`, `icon=` or `<Ionicons` inside a comment, and never put a comment between an `// eslint-disable-next-line` line and the line it covers.
 - Do not push to any branch other than the one you started on. Do not open pull requests. Do not force-push or rewrite history.
 
 ## 4. When to stop and ask the owner

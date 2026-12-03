@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-01 (Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending; an optional web preview was added, which is not a phone check)
+**Last updated:** 2026-12-03 (plain-English comments added to every code file, no behaviour change, [DECISIONS.md](DECISIONS.md) D-044; Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending; an optional web preview was added, which is not a phone check)
 
 This file is the **single source of truth for what actually exists and has been verified**. Other documents describe the *design*. Only this one says what is *done*. Nothing is marked done until it has been run or tested, or its verification limitation is stated.
 
@@ -382,6 +382,19 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 | CORS | ✅ Confirmed that the server **refuses** the preview until `CORS_ORIGINS` includes `http://localhost:8081`: a browser-style preflight from `http://localhost:8081` gets no permission header (from `http://localhost:5173` it does), and a login in the preview was blocked by the browser (*blocked by CORS policy*; the app showed "Could not reach the server"). The owner changes that line in `backend/.env` themselves. **Logging in through the preview has not been tried yet** |
 
 **Known web differences, documented and not fixed:** `Alert.alert` does nothing on the web, so **Close report** (the confirmation in `ItemDetailsScreen.js`) does nothing and **Change password** (`ChangePasswordScreen.js`) changes the password but shows no message and stays on the screen; `expo-secure-store` does not work in a browser (`tokenStore.js` already catches that), so the login is not remembered after a reload; and the backend's `CORS_ORIGINS` must include the web address.
+
+### Plain-English comments on every code file, 2026-12-03
+**A change to the code files that adds comments only** ([DECISIONS.md](DECISIONS.md) D-044). No feature was added or changed, so no stage moved.
+
+| Check | Result |
+|---|---|
+| What was added | **165 files, 4,858 comment lines, 0 lines changed or removed** (`git diff --shortstat 045395e..HEAD`: 165 files changed, 4,858 insertions). Backend source and scripts: 47 files, 1,207 lines. Backend tests: 29 files, 717 lines. Mobile app code (`App.js`, `index.js`, `src/`): 54 files, 1,798 lines. Mobile tests, the pretend server and the live test: 35 files, 1,136 lines. The commit message of `b955dcb` says "987" for the backend tests; the true figure is **717** |
+| Comment-only proof | ✅ For every changed file, the syntax tree before and after (comments removed) was compared with a throwaway script (kept outside the repository): identical in all 165 files, 0 problems |
+| `npm run test:db` in `backend` | ✅ **425 of 425 pass** (real throwaway MongoDB), run after the backend comments were added |
+| `npm test` in `mobile-app` | ✅ **387 of 387 pass** (23 suites), run after the last batch |
+| `npx expo export --platform android` and `--platform web` | ✅ Both still bundle (run after the app and screen comments; the test files are not part of the bundle) |
+| `npm run test:live` (the live test) | ⏳ **Not re-run** after its comments were added (it needs a running backend and database). The syntax-tree check shows it is unchanged apart from comments |
+| The phone | ⏳ Still pending, as before |
 
 ## 5. Known issues and open decisions
 
