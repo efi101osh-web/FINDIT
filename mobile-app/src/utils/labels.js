@@ -1,8 +1,10 @@
 // Plain-English names for the codes the server sends ("WALLETS_AND_CARDS" -> "Wallets and cards").
 // tests/labels.test.js checks that every code the backend can send has a label here.
 
+// Names for the two report types.
 export const REPORT_TYPE_LABELS = Object.freeze({ LOST: 'Lost', FOUND: 'Found' });
 
+// Names for the item categories.
 export const CATEGORY_LABELS = Object.freeze({
   ELECTRONICS: 'Electronics',
   BAGS: 'Bags',
@@ -30,12 +32,14 @@ export const CATEGORY_ICONS = Object.freeze({
   OTHER: 'cube-outline',
 });
 
+// Names for the colours (some entries share a line).
 export const COLOUR_LABELS = Object.freeze({
   BLACK: 'Black', WHITE: 'White', GREY: 'Grey', SILVER: 'Silver', RED: 'Red', ORANGE: 'Orange', YELLOW: 'Yellow',
   GREEN: 'Green', BLUE: 'Blue', PURPLE: 'Purple', PINK: 'Pink', BROWN: 'Brown', BEIGE: 'Beige', GOLD: 'Gold',
   MULTICOLOUR: 'Multicolour', OTHER: 'Other colour',
 });
 
+// Names for the time-of-day bands.
 export const TIME_BAND_LABELS = Object.freeze({
   MORNING: 'Morning (6 am to 12 pm)',
   AFTERNOON: 'Afternoon (12 pm to 5 pm)',
@@ -44,8 +48,10 @@ export const TIME_BAND_LABELS = Object.freeze({
   UNKNOWN: 'Not sure',
 });
 
+// Names for how a person likes to be contacted.
 export const CONTACT_PREFERENCE_LABELS = Object.freeze({ IN_APP: 'In the app', EMAIL: 'Email', PHONE: 'Phone' });
 
+// Names for the report statuses.
 export const STATUS_LABELS = Object.freeze({
   OPEN: 'Open',
   POTENTIAL_MATCH: 'Possible match',
@@ -57,6 +63,8 @@ export const STATUS_LABELS = Object.freeze({
 
 /** Falls back to a tidied version of the code, so an unexpected code never shows as blank. */
 export function labelFor(map, code) {
+  // If the code has a name in the list, use it.
   if (code in map) return map[code];
+  // Otherwise tidy the code into readable words.
   return String(code || '').toLowerCase().replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }

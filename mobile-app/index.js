@@ -1,5 +1,7 @@
+// Load the function that registers the app with Expo.
 import { registerRootComponent } from 'expo';
 
+// Load the app's top-level component.
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
