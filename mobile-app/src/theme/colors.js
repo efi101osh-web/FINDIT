@@ -5,14 +5,19 @@
 //   * `warning` is a FILL only. Never use it as text colour on white (2.55:1).
 //   * On `primaryLight` backgrounds use `text`, not `muted` (4.42:1 is too low for small text).
 
+// The colour palette, frozen so no code can change it by accident.
 export const colors = Object.freeze({
+  // Brand purples: the main one, a second one and a pale tint.
   primary: '#51258A',
   secondary: '#7652A8',
   primaryLight: '#F1EBF8',
+  // Page background and card surface.
   background: '#FAF9FC',
   surface: '#FFFFFF',
+  // Normal text and softer grey text.
   text: '#24212A',
   muted: '#706B78',
+  // Signal colours: success (green), warning (amber, fill only) and error (red).
   success: '#258653',
   warning: '#D89527',
   error: '#C74747',
@@ -26,5 +31,6 @@ export const colors = Object.freeze({
   warningTint: '#FBF0DA',
   neutralTint: '#ECEAF0',
 
+  // Plain white.
   white: '#FFFFFF',
 });
