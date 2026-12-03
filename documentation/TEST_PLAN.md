@@ -1,6 +1,6 @@
 # FINDIT: Test Plan
 
-> **Status:** The plan is written (103 backend cases). Automated tests began in Stage 2 and now number 425 Jest tests (269 run by default, 156 need a real database), covering 61 of the planned backend cases (one, T-ADM-01, only against a stand-in route until Stage 12). Everything not listed in the [results log](#8-results-log) is `Not run`. A test that could not be executed in the current environment is marked `Needs laptop`, never `Pass`.
+> **Status:** The plan is written (103 backend cases). Automated tests began in Stage 2 and now number 461 Jest tests (288 run by default, 173 need a real database), covering 61 of the planned backend cases (one, T-ADM-01, only against a stand-in route until Stage 12). Everything not listed in the [results log](#8-results-log) is `Not run`. A test that could not be executed in the current environment is marked `Needs laptop`, never `Pass`.
 
 ## 1. Strategy
 

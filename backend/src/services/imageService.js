@@ -12,8 +12,6 @@ const ApiError = require('../utils/ApiError');
 
 // The biggest photo we accept: 5 MB.
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-// The most photos one report can have.
-const MAX_IMAGES_PER_ITEM = 3;
 // The Cloudinary folder every report photo goes into.
 const ITEM_FOLDER = 'findit/items';
 // How long to wait for Cloudinary before giving up, in milliseconds.
@@ -127,4 +125,4 @@ function createImageService({ config, fetchImpl = fetch }) {
 }
 
 // Share the service and the few constants the upload route needs.
-module.exports = { createImageService, detectImageType, MAX_IMAGE_BYTES, MAX_IMAGES_PER_ITEM };
+module.exports = { createImageService, detectImageType, MAX_IMAGE_BYTES };

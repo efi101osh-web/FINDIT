@@ -11,6 +11,7 @@
     "test": "jest",
     "test:db": "node scripts/testWithDatabase.js",
     "check:db": "node scripts/checkDatabase.js",
+    "check:photos": "node scripts/checkPhotos.js",
     "make:secret": "node scripts/generateSecret.js",
     "seed:admin": "node scripts/seedAdmin.js"
   },

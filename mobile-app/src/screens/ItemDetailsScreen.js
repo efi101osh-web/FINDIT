@@ -1,7 +1,7 @@
 // Load React's building blocks.
 import { useCallback, useEffect, useState } from 'react';
 // Load React Native's building blocks.
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 // Load Ionicons, the free set of small pictures that ships with Expo.
 import { Ionicons } from '@expo/vector-icons';
 // Load the safe-area view, which keeps content clear of notches.
@@ -24,6 +24,7 @@ import { CATEGORY_ICONS, CATEGORY_LABELS, COLOUR_LABELS, TIME_BAND_LABELS, label
 import { formatDate, formatRelativeDay } from '../utils/format';
 // Load the place-wording helpers.
 import { placeText, zoneLabel } from '../utils/place';
+import { resizedPhotoUrl } from '../utils/photos';
 // Load the colours, sizes and text styles.
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -150,10 +151,22 @@ export default function ItemDetailsScreen({ navigation, route }) {
     // A scrolling area.
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {/* The big picture tile. */}
-      <View style={styles.tile} accessible={false}>
-        {/* The category's picture. */}
-        <Ionicons name={CATEGORY_ICONS[item.category] || 'cube-outline'} size={44} color={colors.primary} />
-      </View>
+      {/* The report's photos, one under the other, or the category's picture when there are none. */}
+      {item.images && item.images.length > 0 ? (
+        item.images.map((photo, index) => (
+          <Image
+            key={photo.publicId}
+            source={{ uri: resizedPhotoUrl(photo.url, 900) }}
+            style={styles.photo}
+            accessible
+            accessibilityLabel={`Photo ${index + 1} of ${item.images.length}`}
+          />
+        ))
+      ) : (
+        <View style={styles.tile} accessible={false}>
+          <Ionicons name={CATEGORY_ICONS[item.category] || 'cube-outline'} size={44} color={colors.primary} />
+        </View>
+      )}
       {/* The tags row. */}
       <View style={styles.badges}>
         {/* The lost or found tag. */}
@@ -261,6 +274,7 @@ const styles = StyleSheet.create({
   // tile: the big picture tile, centred.
   tile: { width: 96, height: 96, borderRadius: radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: spacing.lg },
   // badges: the tags side by side.
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.primaryLight, marginBottom: spacing.md },
   badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', marginBottom: spacing.sm },
   // mine: the "Your report" text, pushed to the right.
   mine: { ...typography.caption, color: colors.primary, marginLeft: 'auto' },

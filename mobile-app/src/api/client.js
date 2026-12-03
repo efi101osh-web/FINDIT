@@ -80,12 +80,12 @@ async function readJson(response) {
 }
 
 /** Sends one request. Returns { data, meta } on success, or throws an ApiError. */
-export async function request(method, path, { query, body, auth = true } = {}) {
+export async function request(method, path, { query, body, form, auth = true, timeoutMs } = {}) {
   // Build the full web address: server address, path and options.
   const url = `${apiBaseUrl()}${path}${queryString(query)}`;
   // Say that we want JSON back.
   const headers = { Accept: 'application/json' };
-  // Say that we are sending JSON when there is a body.
+  // Say that we are sending JSON when there is a body. (A form with a file sets its own type.)
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   // Only use the saved token when this request needs a login.
   const sentToken = auth ? state.token : null;
@@ -102,7 +102,7 @@ export async function request(method, path, { query, body, auth = true } = {}) {
     timedOut = true;
     // Cancel the request.
     controller.abort();
-  }, state.timeoutMs);
+  }, timeoutMs || state.timeoutMs);
 
   // Will hold the server's reply.
   let response;
@@ -111,7 +111,7 @@ export async function request(method, path, { query, body, auth = true } = {}) {
   // Send the request and read the reply.
   try {
     // Send the request (a test may swap in a pretend fetch).
-    response = await (state.fetchImpl || fetch)(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: controller.signal });
+    response = await (state.fetchImpl || fetch)(url, { method, headers, body: form !== undefined ? form : body === undefined ? undefined : JSON.stringify(body), signal: controller.signal });
     // Read the reply body.
     payload = await readJson(response);
   } catch (error) {
@@ -153,5 +153,7 @@ export async function request(method, path, { query, body, auth = true } = {}) {
 export const get = (path, options = {}) => request('GET', path, options);
 // Shortcut for POST requests.
 export const post = (path, body, options = {}) => request('POST', path, { ...options, body });
+// Shortcut for sending a form with a file (a photo). Photos are big, so it waits longer.
+export const postForm = (path, form, options = {}) => request('POST', path, { timeoutMs: 60000, ...options, form });
 // Shortcut for PATCH requests.
 export const patch = (path, body, options = {}) => request('PATCH', path, { ...options, body });

@@ -292,3 +292,31 @@ describeWithBackend('the form and the SERVER give the same yes or no', () => {
     }
   });
 });
+
+// Photos travel through the form's body builders.
+describe('photos in the report body', () => {
+  // Two stored photos.
+  const photos = [
+    { url: 'https://res.cloudinary.com/demo/image/upload/v1/findit/items/p1.jpg', publicId: 'findit/items/p1', width: 800 },
+    { url: 'https://res.cloudinary.com/demo/image/upload/v1/findit/items/p2.jpg', publicId: 'findit/items/p2' },
+  ];
+  // A report with its fields filled in.
+  const filled = () => ({ ...emptyValues('LOST'), title: 'Red umbrella', category: 'OTHER', colour: 'RED', description: 'A red umbrella with a wooden handle.', generalLocation: 'LIBRARY', locationDetail: 'Main library', dateOccurred: daysBeforeIso(1) });
+
+  // New reports send only the address and id of each photo, and nothing when there are none.
+  test('buildCreateBody sends photos (url and id only) and leaves the field out when there are none', () => {
+    expect(buildCreateBody({ ...filled(), images: photos }).images).toEqual([{ url: photos[0].url, publicId: photos[0].publicId }, { url: photos[1].url, publicId: photos[1].publicId }]);
+    expect(buildCreateBody(filled())).not.toHaveProperty('images');
+  });
+
+  // Editing a report starts from its photos, and only a real change is sent.
+  test('buildUpdateBody sends the new list only when the photos changed', () => {
+    const item = { ...filled(), id: 'x', dateOccurred: `${filled().dateOccurred}T00:00:00.000Z`, approximateTime: 'UNKNOWN', images: photos };
+    const values = valuesFromItem(item);
+    expect(values.images.map((p) => p.publicId)).toEqual(['findit/items/p1', 'findit/items/p2']);
+    expect(buildUpdateBody(item, values)).toEqual({});
+    expect(buildUpdateBody(item, { ...values, images: [values.images[1]] })).toEqual({ images: [{ url: photos[1].url, publicId: photos[1].publicId }] });
+    expect(buildUpdateBody(item, { ...values, images: [] })).toEqual({ images: [] });
+    expect(buildUpdateBody({ ...item, images: [] }, { ...values, images: [photos[0]] }).images).toHaveLength(1);
+  });
+});

@@ -102,7 +102,7 @@ One document per lost or found report.
 | `title` | String | yes | public | 3–80 characters ("item name") |
 | `category` | String | yes | public | One of `CATEGORIES` |
 | `description` | String | yes | public | 10–1000 characters. UI warns: describe the item generally; put identifying marks in *private details* |
-| `images` | Array of `{ url, publicId }` | no | public | Max 3. URLs must belong to **our** Cloudinary account (checked on save). **Not in the model yet: added in Stage 9** |
+| `images` | Array of `{ url, publicId }` | no | public | Max 3. URLs must belong to **our** Cloudinary account (checked on save by the image service). Added in Stage 9. A photo that is removed from a report stays in Cloudinary (accepted limitation) |
 | `colour` | String | yes | public | One of `COLOURS` |
 | `brand` | String | no | public | Max 40 characters |
 | `privateDetails` | String | no | **private** | Max 1000. Lost: distinguishing characteristics. Found: identifying details used to verify a claimant. **`select: false`** |

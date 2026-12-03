@@ -8,10 +8,9 @@
 // Load Zod, the library that checks the shape of data.
 const { z } = require('zod');
 // Load the allowed values for report fields.
-const { REPORT_TYPES, CATEGORIES, COLOURS, TIME_BANDS, ITEM_STATUS_LIST, BROWSABLE_ITEM_STATUSES } = require('../config/constants');
+const { REPORT_TYPES, CATEGORIES, COLOURS, TIME_BANDS, ITEM_STATUS_LIST, BROWSABLE_ITEM_STATUSES, MAX_IMAGES_PER_ITEM } = require('../config/constants');
 // Load the campus zone codes and the place checker.
 const { ZONE_CODES, checkLocation } = require('../config/campusLocations');
-const { MAX_IMAGES_PER_ITEM } = require('../services/imageService');
 
 // Builds a rule: the value must be one of the listed choices.
 const oneOf = (values, label) => z.enum(values, { error: `${label} must be one of: ${values.join(', ')}.` });

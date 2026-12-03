@@ -90,8 +90,9 @@ export function createRecord(body) {
     approximateTime: body.approximateTime || 'UNKNOWN',
     // A new report is always open.
     status: 'OPEN',
-    image: null,
-    images: [],
+    // The first photo (as a small copy) is shown on the list card; every photo is shown on the details.
+    image: body.images && body.images.length > 0 ? { url: body.images[0].url } : null,
+    images: (body.images || []).map(({ url, publicId }) => ({ url, publicId })),
     // It belongs to the viewer.
     isMine: true,
     createdAt: now,
@@ -138,6 +139,12 @@ export function updateRecord(id, changes) {
       // refuse and name them.
       throw new ApiError('Some fields are invalid.', { status: 400, code: 'VALIDATION_ERROR', details: wrong.map((field) => ({ field, message: 'Only found reports can have this.' })) });
     }
+  }
+  // A new list of photos replaces the old one.
+  if (changes.images !== undefined) {
+    // Keep the card photo in step with the first photo.
+    record.images = changes.images.map(({ url, publicId }) => ({ url, publicId }));
+    record.image = record.images.length > 0 ? { url: record.images[0].url } : null;
   }
   // Copy each plain field that was sent.
   for (const field of PLAIN_FIELDS) if (changes[field] !== undefined) record[field] = changes[field];
