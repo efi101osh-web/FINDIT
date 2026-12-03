@@ -42,6 +42,9 @@ function toUserView(user) {
 // The reporter's id is NEVER sent. Other people only learn `isMine: false`.
 
 // Turns a date into standard text, or null when there is no date.
+// Cloudinary can resize a photo when asked in its address: 480 pixels wide is plenty for a list card.
+const cardPhotoUrl = (url) => url.replace('/image/upload/', '/image/upload/w_480,c_limit,q_auto,f_auto/');
+
 const iso = (date) => (date ? new Date(date).toISOString() : null);
 
 // Builds the small public version of a report, used in lists.
@@ -66,7 +69,7 @@ function toItemCard(item, viewerId) {
     dateOccurred: iso(item.dateOccurred),
     // Where the report is in its life.
     status: item.status,
-    image: null, // photos arrive with image upload (Stage 9)
+    image: item.images && item.images.length > 0 ? { url: cardPhotoUrl(item.images[0].url) } : null, // a small copy of the first photo
     // True only when the viewer wrote this report (the writer's id is never sent).
     isMine: String(item.reporterId) === String(viewerId),
     // When the report was created.
@@ -89,7 +92,7 @@ function toItemDetail(item, viewerId, { includePrivate = false, reporter = null 
     brand: item.brand || null,
     // The rough time of day.
     approximateTime: item.approximateTime,
-    images: [], // arrives with image upload (Stage 9)
+    images: (item.images || []).map((image) => ({ url: image.url, publicId: image.publicId })), // every photo, full size
     // When the report was last edited.
     updatedAt: iso(item.updatedAt),
   };

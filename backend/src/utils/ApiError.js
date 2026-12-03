@@ -63,6 +63,30 @@ class ApiError extends Error {
   }
 
   // 429: too many requests.
+  // The uploaded photo is bigger than the limit.
+  static payloadTooLarge(message = 'That photo is too large. Please choose one under 5 MB.') {
+    // 413 means "the request is too big".
+    return new ApiError(413, 'PAYLOAD_TOO_LARGE', message);
+  }
+
+  // The uploaded file is not a photo we accept.
+  static unsupportedMediaType(message = 'Please choose a JPEG, PNG or WebP photo.') {
+    // 415 means "we do not accept this kind of file".
+    return new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', message);
+  }
+
+  // The photo service (Cloudinary) is not set up, or did not accept the photo.
+  static uploadUnavailable(message = 'Photo upload is not set up on this server.') {
+    // 503 means "this service is not available right now".
+    return new ApiError(503, 'UPLOADS_UNAVAILABLE', message);
+  }
+
+  // Cloudinary answered with an error or could not be reached.
+  static uploadFailed(message = 'The photo could not be saved. Please try again.') {
+    // 502 means "a service we depend on failed".
+    return new ApiError(502, 'UPLOAD_FAILED', message);
+  }
+
   static rateLimited(message = 'Too many requests. Please wait a while and try again.') {
     return new ApiError(429, 'RATE_LIMITED', message);
   }

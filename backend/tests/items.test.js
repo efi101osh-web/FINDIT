@@ -164,7 +164,7 @@ describeWithDatabase('lost and found reports', () => {
     // Check that fields the client must not control are refused.
     test('T-ITM-10: status, reporterId and other fields the client must not control are refused, and nothing is saved', async () => {
       const before = await Item.countDocuments();
-      for (const extra of [{ status: 'RETURNED' }, { reporterId: other.id }, { images: [] }, { isMine: false }, { closedAt: '2026-01-01' }]) {
+      for (const extra of [{ status: 'RETURNED' }, { reporterId: other.id }, { isMine: false }, { closedAt: '2026-01-01' }]) {
         const res = await createItem(app, owner.token, validLost(extra));
         expect([JSON.stringify(extra), res.status]).toEqual([JSON.stringify(extra), 400]);
       }
@@ -422,7 +422,7 @@ describeWithDatabase('lost and found reports', () => {
 
     // Check that protected fields are refused.
     test('T-ITM-10: reportType, status, reporterId and other protected fields are refused, and nothing changes', async () => {
-      for (const extra of [{ reportType: 'FOUND' }, { status: 'RETURNED' }, { reporterId: other.id }, { images: [] }, { id: 'x' }, { isMine: false }]) {
+      for (const extra of [{ reportType: 'FOUND' }, { status: 'RETURNED' }, { reporterId: other.id }, { id: 'x' }, { isMine: false }]) {
         const res = await edit(mine.id, owner.token, { title: 'A perfectly valid title', ...extra });
         expect([JSON.stringify(extra), res.status]).toEqual([JSON.stringify(extra), 400]);
       }

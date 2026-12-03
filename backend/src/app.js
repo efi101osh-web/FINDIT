@@ -38,7 +38,7 @@ function createApp(config, options = {}) {
   // Create the Express application object.
   const app = express();
   // Build the services (the business logic) from the settings.
-  const services = createServices(config);
+  const services = createServices(config, { fetchImpl: options.fetchImpl });
   // Build the request limiters; tests may override the limits.
   const limiters = createRateLimiters({ ...config.rateLimits, ...options.rateLimits });
 

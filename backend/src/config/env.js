@@ -286,6 +286,39 @@ function parseRateLimits(env) {
 }
 
 /**
+ * Cloudinary stores the photos. The three settings are optional: with none of them the server
+ * still runs, it just cannot take photos. Setting only some of them is a mistake, so say so.
+ */
+function parseCloudinary(env) {
+  // Read the three settings as trimmed text.
+  const cloudName = String(env.CLOUDINARY_CLOUD_NAME || '').trim();
+  const apiKey = String(env.CLOUDINARY_API_KEY || '').trim();
+  const apiSecret = String(env.CLOUDINARY_API_SECRET || '').trim();
+  // None set: photos are simply switched off.
+  if (!cloudName && !apiKey && !apiSecret) return undefined;
+  // Some set but not all: tell the owner which ones are missing.
+  const missing = [
+    ['CLOUDINARY_CLOUD_NAME', cloudName],
+    ['CLOUDINARY_API_KEY', apiKey],
+    ['CLOUDINARY_API_SECRET', apiSecret],
+  ].filter(([, value]) => !value).map(([name]) => name);
+  // Say which ones are missing.
+  if (missing.length > 0) {
+    throw new Error(`Cloudinary is only partly set up. Also set: ${missing.join(', ')}.`);
+  }
+  // A leftover < > placeholder means the real value was never pasted in.
+  if (/[<>\s]/.test(cloudName + apiKey + apiSecret)) {
+    throw new Error('A CLOUDINARY_ setting contains spaces or < > signs. Replace the whole placeholder, including the < and > signs, with the real value.');
+  }
+  // The cloud name goes into web addresses, so allow only safe characters.
+  if (!/^[A-Za-z0-9_-]{2,60}$/.test(cloudName)) {
+    throw new Error('Invalid CLOUDINARY_CLOUD_NAME. Use the "Cloud name" shown on your Cloudinary dashboard (letters, digits, - and _).');
+  }
+  // Hand back the three values.
+  return { cloudName, apiKey, apiSecret };
+}
+
+/**
  * Turns raw environment values into a validated config object.
  * Takes `env` as a parameter so tests can try different values without
  * touching the real environment.
@@ -354,6 +387,15 @@ function loadConfig(env = process.env) {
     // Hidden from printing.
     enumerable: false,
   });
+
+  // Photo storage (optional). The cloud name is not secret, so it may be printed.
+  const cloudinary = parseCloudinary(env);
+  // Without Cloudinary settings this is undefined, and photo upload is switched off.
+  config.cloudName = cloudinary ? cloudinary.cloudName : undefined;
+  // The Cloudinary key and secret are hidden from printing, like the other secrets.
+  Object.defineProperty(config, 'cloudinaryApiKey', { value: cloudinary && cloudinary.apiKey, enumerable: false });
+  // The same for the secret that signs uploads.
+  Object.defineProperty(config, 'cloudinaryApiSecret', { value: cloudinary && cloudinary.apiSecret, enumerable: false });
 
   // Hand back the settings, locked so they cannot be changed.
   return Object.freeze(config);

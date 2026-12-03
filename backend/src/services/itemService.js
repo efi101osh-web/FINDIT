@@ -47,7 +47,7 @@ const isAdmin = (user) => user.role === ROLES.ADMIN;
 const notFound = () => ApiError.notFound('Report not found.');
 
 // Builds the report logic.
-function createItemService() {
+function createItemService({ images }) {
   /** Loads a report, or throws 404. */
   async function loadOrFail(id, select) {
     // Prepare to look the report up by its id.
@@ -73,6 +73,9 @@ function createItemService() {
     // Create a report for this user.
     async create(user, data) {
       // Save it with this user as the writer and the status open, never taken from the request.
+      // Only photos uploaded through this server (to our Cloudinary account) may be attached.
+      images.checkOwnImages(data.images);
+      // Save the report under the person who sent it.
       const item = await Item.create({ ...data, reporterId: user._id, status: ITEM_STATUSES.OPEN });
       // Reply with the report, private fields included, since its writer may see them.
       return toItemDetail(item, user._id, { includePrivate: true });
@@ -196,6 +199,13 @@ function createItemService() {
       }
 
       // Go through the other fields an owner may change.
+      // A new photo list replaces the old one (an empty list removes every photo).
+      if (changes.images !== undefined) {
+        // Same check as when creating.
+        images.checkOwnImages(changes.images);
+        // Swap in the new list.
+        item.images = changes.images;
+      }
       for (const field of EDITABLE_FIELDS) {
         // Skip fields that were not sent.
         if (changes[field] === undefined) continue;
