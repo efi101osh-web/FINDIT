@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       204 skipped, 304 passed, 508 total
+Tests:       211 skipped, 309 passed, 520 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 508 passed, 508 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 520 passed, 520 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 204 skipped, 304 passed, 508 total` and **0 failed**.
+**Success looks like:** `Tests: 211 skipped, 309 passed, 520 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -921,8 +921,130 @@ npm test
 
 ---
 
+## Part 12. Demo day: from nothing to presenting
+
+> **Verification status:** the `seed:demo` command was run against a real throwaway MongoDB in the container (add, add again, log in, search, remove). **Everything that needs your laptop, your phones and a network is untried**: the firewall rule, the hotspot, Cloudinary photos and the full two-phone run. Do the whole of 12.1 to 12.6 **at least once the day before**, not for the first time in front of an audience.
+
+### 12.1 Update the code (once)
+
+In PowerShell, from the project folder:
+
+```powershell
+cd C:\Users\User\Downloads\FINDIT\FINDIT
+git pull
+```
+
+Then, in each of the three folders, run `npm ci` (use `npm ci`, not `npm install`). Each takes a few minutes the first time:
+
+```powershell
+cd backend
+npm ci
+```
+
+```powershell
+cd ..\mobile-app
+npm ci
+```
+
+```powershell
+cd ..\admin-dashboard
+npm ci
+```
+
+### 12.2 Check your settings (never paste them anywhere)
+
+Open `backend\.env` in VS Code. These labels must each appear **once**, with a real value (no `<` or `>` left in): `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGINS=http://localhost:5173`, and the three `CLOUDINARY_` lines (Part 10). In **Atlas, Network Access**, choose **Allow access from anywhere** while you present, because the network at the venue is not your home one (Part 3.9). Turn it back off afterwards.
+
+From `backend`:
+
+```powershell
+cd ..\backend
+npm run check:db
+```
+
+```powershell
+npm run check:photos
+```
+
+**Success looks like:** `check:db` says it connected, and `check:photos` says `Cloudinary accepted the settings. Photo upload is ready.`
+
+### 12.3 Add the example reports
+
+```powershell
+npm run seed:demo
+```
+
+**Success looks like:** `Added 2 demo account(s) and 10 example report(s).` and a **password shown once**. Write it down. You can log in to the app as `demo.one@demo.findit.test` or `demo.two@demo.findit.test` with it, and your own accounts work as normal. Running the command again adds nothing and keeps the same password.
+
+### 12.4 Choose the network (this is what usually goes wrong)
+
+The phones must reach **the laptop** (port 8081 for the app's code and port 4000 for the data), and the laptop must reach the internet (Atlas and Cloudinary). Campus and venue Wi-Fi often stops devices talking to each other. The safest choice:
+
+1. Turn on the **hotspot on one phone** (the presenter's).
+2. Connect the **laptop** and the **second phone** to that hotspot.
+
+Then let Windows accept the phones. In PowerShell **opened as administrator**, once:
+
+```powershell
+New-NetFirewallRule -DisplayName "FINDIT demo" -Direction Inbound -Protocol TCP -LocalPort 4000,8081 -Action Allow -Profile Any
+```
+
+(Use this only on a network you trust, and remove it afterwards: `Remove-NetFirewallRule -DisplayName "FINDIT demo"`.)
+
+### 12.5 Start everything
+
+Three terminals. First the backend (inside `backend`):
+
+```powershell
+npm start
+```
+
+**Success looks like:** `FINDIT API is running`, `Photo upload: on`, and one or more lines such as `http://10.222.95.3:4000/api/v1/health   (Wi-Fi)`. **Use the address that belongs to the hotspot network.**
+
+**Before opening Expo,** on **each phone** open Chrome and type that address. **Success looks like:** `"status":"ok"` and `"database":"connected"`. If it does not load, it is the network or the firewall (12.4), not the app. If it loads but the database is not connected, it is Atlas Network Access (12.2).
+
+Then Expo (inside `mobile-app`):
+
+```powershell
+npx expo start --clear
+```
+
+Scan the QR code with Expo Go on both phones. The dashboard (inside `admin-dashboard`):
+
+```powershell
+npm run dev
+```
+
+Open `http://localhost:5173` on the laptop and sign in with your administrator account (Part 11).
+
+### 12.6 The demonstration (about five minutes)
+
+1. **Phone A (the finder):** log in. **I found something**, pick a category and a colour, choose the campus place, **Take photo**, add details only the owner would know, **Submit report**.
+2. **Phone B (the loser):** log in as someone else. Open **Search**, type what you are looking for (for example `keys`), and show that the report appears with its photo and place. Open it: the private details are **not** shown to this person.
+3. **Laptop:** open the dashboard. **Overview** shows the new numbers and charts. **Reports**: open the new report and show that the administrator, and only the administrator, sees the private details and the reporter's contact. **Close** it with a reason. On phone B, search again: it has gone.
+4. **Users:** suspend a test account. On that person's phone, the next action signs them out. **Reactivate** it.
+
+**Be honest about what is not built yet:** claiming a found item, automatic matching and notifications. The app says "Claiming a found item opens in a later update" on a found report; say that this is the next stage. Do not present it as working.
+
+### 12.7 Your safety net
+
+- The evening before, **record your phone screen** (the phone's built-in screen recorder) while you do 12.6 once. If the network fails on the day, play the recording and show the dashboard.
+- Take **screenshots** of the Overview, the Reports list and the app's search.
+- Charge both phones and the laptop, and bring the charger.
+- If the app shows `The server took too long to answer`, do **not** restart everything: run the Chrome address check from 12.5 on that phone first. It tells you in ten seconds whether the problem is the network, the firewall or the database.
+
+### 12.8 Afterwards
+
+```powershell
+npm run seed:demo -- --remove
+```
+
+This deletes the two demo accounts and their ten reports, **and nothing else**. Then remove the firewall rule (12.4), turn Atlas Network Access back to your own address, and delete the `SEED_ADMIN_PASSWORD` line from `backend\.env` if it is still there.
+
+---
+
 ## Future parts (headings only; nothing written yet)
 
 | Part | Written in |
 |---|---|
-| 12. Troubleshooting guide | Grows throughout; finalised in Stage 19 |
+| 13. Troubleshooting guide | Grows throughout; finalised in Stage 19 |

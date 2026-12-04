@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-03 (Stage 12, small admin dashboard: **built and tested in the container, including a run in a real browser against the real backend; not yet opened on the owner's laptop**, [DECISIONS.md](DECISIONS.md) D-047; Stage 9, photos: built and tested in the container, **real Cloudinary and the phone camera not yet tried**; plain-English comments added to every code file, [DECISIONS.md](DECISIONS.md) D-044; Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending; an optional web preview was added, which is not a phone check)
+**Last updated:** 2026-12-04 (demo data and the demo-day checklist, [DECISIONS.md](DECISIONS.md) D-048: built and tested in the container, **not yet followed on the owner's laptop and phones**; Stage 12, small admin dashboard: **built and tested in the container, including a run in a real browser against the real backend; not yet opened on the owner's laptop**, [DECISIONS.md](DECISIONS.md) D-047; Stage 9, photos: built and tested in the container, **real Cloudinary and the phone camera not yet tried**; plain-English comments added to every code file, [DECISIONS.md](DECISIONS.md) D-044; Stages 7b and 8 checked on the owner's laptop against Atlas; the phone check is pending; an optional web preview was added, which is not a phone check)
 
 This file is the **single source of truth for what actually exists and has been verified**. Other documents describe the *design*. Only this one says what is *done*. Nothing is marked done until it has been run or tested, or its verification limitation is stated.
 
@@ -53,7 +53,7 @@ This file is the **single source of truth for what actually exists and has been 
 | Planned backend test cases ([TEST_PLAN.md](TEST_PLAN.md)) | 103 | 64 covered by automated tests (T-ADM-01 to T-ADM-04 now run against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype) | Container |
 | Automated tests, admin dashboard (Vitest) | n/a | 41 (all run by default; no database needed) | 41 of 41 pass (container, 2026-12-03). Never run on the owner's laptop |
 | Automated tests, mobile app (Jest + jest-expo) | n/a | 402 (all run by default), plus 22 live checks (`npm run test:live`) | 402 of 402 pass and 22 of 22 live checks pass (container, 2026-12-03). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
-| Automated tests, backend (Jest) | n/a | 508 (304 run by default, 204 need a real database) | `test:db`: 508 of 508 pass (27 suites). Default `npm test`: 304 pass, 204 skipped (container, 2026-12-04). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
+| Automated tests, backend (Jest) | n/a | 520 (309 run by default, 211 need a real database) | `test:db`: 520 of 520 pass (28 suites). Default `npm test`: 309 pass, 211 skipped (container, 2026-12-04). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
 | Postman collection ([documentation/postman](postman)) | n/a | 35 requests, 64 checks (4 walk-through requests and 5 refusals added for browse and search) | Newman against a live server: 0 failed requests; the only 2 failed checks are the optional administrator login, which needs the owner's own admin details. The first 26 requests also ran in the owner's Postman against Atlas (owner-reported); the new 9 were not clicked through in Postman there; the same checks were run as PowerShell requests instead (see Stage 6 on the owner's laptop) |
 
 **Implemented and tested** (S-15 and S-16 in Stage 3; the rest in Stage 4):
@@ -437,6 +437,19 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 ### The server prints the address to use on the phone, 2026-12-04
 **Built and tested in the container.** When the backend starts it now lists the laptop's local-network addresses (`src/utils/lanAddresses.js`), for example `http://192.168.0.197:4000/api/v1/health   (Wi-Fi)`, because the phone check in [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 9.3 needs the right one and a laptop often has several. Loopback, IPv6 and "no network" (169.254) addresses are left out. Tested: 3 new tests, 3 planted bugs each caught, and the real server was started and printed its address. **Needs your laptop:** what Windows lists there (Wi-Fi, WSL and so on). The phone problem itself (owner-reported on 2026-12-03: "The server took too long to answer") is **not yet diagnosed**; I could not reach your computer to look.
 
+### Demo data and the demo-day checklist, 2026-12-04
+**Built and tested in the container; the checklist itself has not been followed on the owner's laptop and phones** ([DECISIONS.md](DECISIONS.md) D-048, [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 12). `npm run seed:demo` adds two fake accounts and ten example reports; `npm run seed:demo -- --remove` takes exactly those away again.
+
+| Check | Result |
+|---|---|
+| `npm run test:db` in `backend` | ✅ **520 of 520 pass** (28 suites; 12 new tests in `tests/demoData.test.js`). Default `npm test`: 309 pass, 211 skipped. The 402 mobile tests still pass |
+| What the tests prove | ✅ Every example report passes the real report rules; running it twice adds nothing and keeps one password; the printed password logs in; other users find the examples through the real search and never see the private details; removing deletes only the demo accounts and their reports (a real person whose email merely contains "demo" survives) |
+| Planted bugs | ✅ **10 of 10 caught** (9 at the first attempt; the tenth, a removal that matched any email containing "demo", exposed a gap, which a new test closed) |
+| The real command | ✅ Run end to end against a real throwaway MongoDB: add, add again, log in, search, remove |
+| On the owner's laptop and phones | ⏳ **Needs your laptop and your phones** (Part 12): the firewall rule, the hotspot, real photos through Cloudinary and the two-phone run have not been tried |
+
+**Known limitations, accepted:** the examples have no photos (the owner adds a photo live, which also shows the upload working); `seed:demo` refuses to run in production mode on purpose.
+
 ### Plain-English comments on every code file, 2026-12-03
 **A change to the code files that adds comments only** ([DECISIONS.md](DECISIONS.md) D-044). No feature was added or changed, so no stage moved.
 
@@ -456,7 +469,7 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 |---|---|---|
 | Network (owner), resolved | The MTN MiFi could not reach Atlas. **Cause confirmed on 2026-12-01:** the MiFi does **not** block the database port; its public address changes, and Atlas refuses an address that is not on its Network Access list (the secure handshake fails with `TLS alert internal error`, which `check:db` reports as "did not answer in time"). Fix used: *Allow Access from Anywhere* in Atlas Network Access while the address keeps changing (to be tightened in Stage 16). After that the MiFi works. A `MONGODB_TIMEOUT_MS` setting exists for slow connections | Owner, ongoing; tighten at Stage 16 |
 | Server window stopping (watch) | `npm run dev` returned to the prompt by itself twice, silently. If it recurs, run `$LASTEXITCODE` right after it stops and report the number. `npm start` (no watch mode) is the steadier way to run it for testing | When it recurs, or in Stage 8 |
-| **Demo network plan** | The final demonstration needs the laptop to reach Atlas. Options to settle before Stage 20: a stable Wi-Fi or a hotspot that is known to work, or a local MongoDB on the laptop as an offline fallback (the app only needs a different `MONGODB_URI`; the Windows test copy is large, so this would be prepared deliberately). Ordinary app users will never connect to Atlas themselves, only the backend does | Stage 17 |
+| **Demo network plan** | **A checklist now exists: [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 12 (phone hotspot, firewall rule, Chrome address check, recorded fallback).** Not yet rehearsed. The final demonstration needs the laptop to reach Atlas. Options to settle before Stage 20: a stable Wi-Fi or a hotspot that is known to work, or a local MongoDB on the laptop as an offline fallback (the app only needs a different `MONGODB_URI`; the Windows test copy is large, so this would be prepared deliberately). Ordinary app users will never connect to Atlas themselves, only the backend does | Stage 17 |
 | Spam | Any logged-in user can create unlimited reports; only the general per-address limit applies ([SECURITY_PLAN.md](SECURITY_PLAN.md) risk 14) | Stage 12 or 16 |
 | D-019 | Expo SDK 58 was chosen from the owner's report that their Expo Go supports it ([DECISIONS.md](DECISIONS.md) D-019). **Confirmed** on 2026-11-25: the app opened in the owner's Expo Go (owner-reported) | Closed |
 | Phone to laptop (Stages 7 and 8) | **Not working on 28 November**: Expo Go showed `Failed to download remote update` (the phone could not fetch the app from the laptop; cause not yet found). It worked for the Expo connection in 7a (owner-reported). Stage 8 adds a second door, the server on port 4000, so Part 9.3 has a test for it. The laptop's Wi-Fi is classed **Public** and has a campus-style address (`10.128.1.226`, a wide `/23` network). Windows may block the phone, and some campus Wi-Fi stops devices talking to each other. Fallbacks, in order: allow Node through the firewall, use the phone's hotspot, or Expo's tunnel mode. **Checked on 2026-12-01:** the firewall is **not** the blocker (Node is already allowed in on Private and Public networks). On the owner's own MTN MiFi (`192.168.0.197/24`) both doors answer on the Wi-Fi address from the laptop; whether the phone reaches them is the pending phone check | Part 8 of the setup guide; Stage 8 |
@@ -475,12 +488,12 @@ backend/
   src/models/                   User.js, Item.js, index.js (initModels)
   src/validators/               fields.js, authValidators.js, userValidators.js, itemValidators.js, adminValidators.js (Zod, strict)
   src/middleware/               authenticate, authorize, validate, rateLimiters, cors, notFound, errorHandler
-  src/services/                 passwordService, tokenService, authService, userService, adminSeedService, itemService, adminService, itemSearch, statusRules, index
+  src/services/                 passwordService, tokenService, authService, userService, adminSeedService, itemService, adminService, demoDataService, itemSearch, statusRules, index
   src/controllers/, src/routes/ health, auth, users, items, uploads, admin, meta
   src/utils/                    ApiError, respond, serializers
   src/app.js, src/server.js
-  scripts/                      checkDatabase, checkPhotos, testWithDatabase, generateSecret, seedAdmin
-  tests/                        508 tests (+ setup/ and helpers/)
+  scripts/                      checkDatabase, checkPhotos, testWithDatabase, generateSecret, seedAdmin, seedDemo
+  tests/                        520 tests (+ setup/ and helpers/)
 documentation/                  All documents (kept up to date in every stage)
 documentation/postman/          FINDIT.postman_collection.json (35 requests, 64 checks)
 ```

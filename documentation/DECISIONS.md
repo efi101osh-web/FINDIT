@@ -311,6 +311,14 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **The dashboard** (`admin-dashboard/`: React, Vite, plain CSS, Chart.js, as the fixed stack says) has three screens: **Overview** (four numbers, two charts, the newest reports), **Reports** (search, filters, details with the private parts, close with a reason, reopen) and **Users** (search, filters, suspend, reactivate). Only administrator accounts can sign in. The login token is kept in `sessionStorage`, so it is forgotten when the tab closes; the server is asked on every request, so the screen only hides buttons and the **backend enforces everything**. **Differences from [ARCHITECTURE.md](ARCHITECTURE.md) section 6, accepted:** no React Router (three screens are switched with one piece of state, so there is one less library to explain), no Claims, Recovery, Analytics or Settings screens, and no separate Lost and Found pages (the Reports screen has a Type filter). The role is shown but not editable in the dashboard (the API can change it).
 **Why simple:** the owner needs a dashboard that shows the numbers, lets an administrator remove a bad report and block a bad account, and can be explained line by line. Anything bigger (editing reports, an audit trail, analytics) is left for after the presentation.
 
+## D-048: Demo data and a demo-day checklist
+
+**Status:** Accepted, 2026-12-04.
+**Decision:** a command, `npm run seed:demo` (in `backend`), adds two clearly fake accounts (`demo.one@demo.findit.test` and `demo.two@demo.findit.test`) and ten example reports (five lost, five found, spread over the last two weeks) so the owner has something to show on demonstration day. It prints a **random password once**, never a fixed one in the code. Running it again adds nothing new. `npm run seed:demo -- --remove` deletes exactly those two accounts and their reports and nothing else. It refuses to run when `NODE_ENV=production`. The reports are created through the model, so they follow the same rules as real ones. Alongside it, [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 12 is a one-page checklist from `git pull` to the five-minute demonstration, with what to say about what is not built.
+**Why:** an empty app is a poor demonstration, and typing ten reports by hand on a phone the day before is stress that a command removes. The phone-to-laptop network is the likeliest thing to fail on the day, so the checklist puts the ten-second Chrome address check before everything else.
+**Rejected:** a fixed demo password in the code (anyone could read it and log in); putting the examples in `POST /items` test fixtures only (they would never reach the real database); a seed that runs on its own when the server starts (it must be a deliberate action).
+**Honesty note:** claims, matching and notifications are **not built**; the checklist says so, and the app says so on a found report. The demonstration must not present them as working.
+
 ---
 
 ## How to add a decision
