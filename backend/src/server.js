@@ -21,6 +21,8 @@ const { initModels } = require('./models');
 const { createApp } = require('./app');
 // Load the helper that sets the connection timeouts.
 const { configureServer } = require('./utils/configureServer');
+// Load the helper that finds this computer's local-network addresses.
+const { lanAddresses } = require('./utils/lanAddresses');
 
 // Prints a message and stops the program.
 function stopWithMessage(lines) {
@@ -94,6 +96,15 @@ async function main() {
     console.log(`Health check: http://localhost:${config.port}/api/v1/health`);
     // Say whether photo upload is switched on (it needs the CLOUDINARY_ settings in backend/.env).
     console.log(config.cloudName ? `Photo upload: on (Cloudinary cloud "${config.cloudName}").` : 'Photo upload: off (no CLOUDINARY_ settings in backend/.env).');
+    // Show where a PHONE can reach the server: the laptop's addresses on the local network.
+    const phoneAddresses = lanAddresses();
+    // The laptop has at least one network address.
+    if (phoneAddresses.length > 0) {
+      // Explain what to do with them.
+      console.log('To check from your phone, open Chrome on it and type one of these (use the one for your Wi-Fi or hotspot):');
+      // Print each one, with the name of the connection it belongs to.
+      for (const { name, address } of phoneAddresses) console.log(`  http://${address}:${config.port}/api/v1/health   (${name})`);
+    }
     // Say how to stop it.
     console.log('Press Ctrl+C to stop.');
   });

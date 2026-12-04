@@ -53,7 +53,7 @@ This file is the **single source of truth for what actually exists and has been 
 | Planned backend test cases ([TEST_PLAN.md](TEST_PLAN.md)) | 103 | 64 covered by automated tests (T-ADM-01 to T-ADM-04 now run against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype) | Container |
 | Automated tests, admin dashboard (Vitest) | n/a | 41 (all run by default; no database needed) | 41 of 41 pass (container, 2026-12-03). Never run on the owner's laptop |
 | Automated tests, mobile app (Jest + jest-expo) | n/a | 402 (all run by default), plus 22 live checks (`npm run test:live`) | 402 of 402 pass and 22 of 22 live checks pass (container, 2026-12-03). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
-| Automated tests, backend (Jest) | n/a | 505 (301 run by default, 204 need a real database) | `test:db`: 505 of 505 pass (26 suites). Default `npm test`: 301 pass, 204 skipped (container, 2026-12-03). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
+| Automated tests, backend (Jest) | n/a | 508 (304 run by default, 204 need a real database) | `test:db`: 508 of 508 pass (27 suites). Default `npm test`: 304 pass, 204 skipped (container, 2026-12-04). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
 | Postman collection ([documentation/postman](postman)) | n/a | 35 requests, 64 checks (4 walk-through requests and 5 refusals added for browse and search) | Newman against a live server: 0 failed requests; the only 2 failed checks are the optional administrator login, which needs the owner's own admin details. The first 26 requests also ran in the owner's Postman against Atlas (owner-reported); the new 9 were not clicked through in Postman there; the same checks were run as PowerShell requests instead (see Stage 6 on the owner's laptop) |
 
 **Implemented and tested** (S-15 and S-16 in Stage 3; the rest in Stage 4):
@@ -434,6 +434,9 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 
 **Known limitations, accepted:** the dashboard cannot change a role (the API can); no Claims, Recovery, Analytics or Settings screens; the status chart only has the statuses that exist today; Chart.js is loaded as one 450 kB file (fine on a laptop). Not checked: Firefox and Edge (Chrome-based Chromium only), and keyboard-only use beyond focus outlines and Escape closing the pop-ups.
 
+### The server prints the address to use on the phone, 2026-12-04
+**Built and tested in the container.** When the backend starts it now lists the laptop's local-network addresses (`src/utils/lanAddresses.js`), for example `http://192.168.0.197:4000/api/v1/health   (Wi-Fi)`, because the phone check in [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 9.3 needs the right one and a laptop often has several. Loopback, IPv6 and "no network" (169.254) addresses are left out. Tested: 3 new tests, 3 planted bugs each caught, and the real server was started and printed its address. **Needs your laptop:** what Windows lists there (Wi-Fi, WSL and so on). The phone problem itself (owner-reported on 2026-12-03: "The server took too long to answer") is **not yet diagnosed**; I could not reach your computer to look.
+
 ### Plain-English comments on every code file, 2026-12-03
 **A change to the code files that adds comments only** ([DECISIONS.md](DECISIONS.md) D-044). No feature was added or changed, so no stage moved.
 
@@ -477,7 +480,7 @@ backend/
   src/utils/                    ApiError, respond, serializers
   src/app.js, src/server.js
   scripts/                      checkDatabase, checkPhotos, testWithDatabase, generateSecret, seedAdmin
-  tests/                        505 tests (+ setup/ and helpers/)
+  tests/                        508 tests (+ setup/ and helpers/)
 documentation/                  All documents (kept up to date in every stage)
 documentation/postman/          FINDIT.postman_collection.json (35 requests, 64 checks)
 ```
