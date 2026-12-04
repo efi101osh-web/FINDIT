@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       204 skipped, 301 passed, 505 total
+Tests:       204 skipped, 304 passed, 508 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 505 passed, 505 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 508 passed, 508 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 204 skipped, 301 passed, 505 total` and **0 failed**.
+**Success looks like:** `Tests: 204 skipped, 304 passed, 508 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -710,7 +710,7 @@ npm start
 
 ### 9.3 Check that your phone can reach the server (the key test)
 
-1. On the laptop, find its Wi-Fi address: in PowerShell run `ipconfig` and look under **Wireless LAN adapter Wi-Fi** for **IPv4 Address** (for example `192.168.0.197`).
+1. On the laptop, find its Wi-Fi address. **The easy way:** when the backend starts it prints lines such as `http://192.168.0.197:4000/api/v1/health   (Wi-Fi)`; use the one marked **Wi-Fi** (or your hotspot). If you see several, the others belong to virtual adapters such as WSL; ignore them. **The other way:** in PowerShell run `ipconfig` and look under **Wireless LAN adapter Wi-Fi** for **IPv4 Address** (for example `192.168.0.197`).
 2. On your **phone**, open **Chrome** and type this address, using your own number:
 
 ```text
