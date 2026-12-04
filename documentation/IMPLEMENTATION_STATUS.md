@@ -53,7 +53,7 @@ This file is the **single source of truth for what actually exists and has been 
 | Planned backend test cases ([TEST_PLAN.md](TEST_PLAN.md)) | 103 | 64 covered by automated tests (T-ADM-01 to T-ADM-04 now run against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype) | Container |
 | Automated tests, admin dashboard (Vitest) | n/a | 41 (all run by default; no database needed) | 41 of 41 pass (container, 2026-12-03). Never run on the owner's laptop |
 | Automated tests, mobile app (Jest + jest-expo) | n/a | 402 (all run by default), plus 22 live checks (`npm run test:live`) | 402 of 402 pass and 22 of 22 live checks pass (container, 2026-12-03). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
-| Automated tests, backend (Jest) | n/a | 520 (309 run by default, 211 need a real database) | `test:db`: 520 of 520 pass (28 suites). Default `npm test`: 309 pass, 211 skipped (container, 2026-12-04). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
+| Automated tests, backend (Jest) | n/a | 526 (315 run by default, 211 need a real database) | `test:db`: 526 of 526 pass (29 suites). Default `npm test`: 315 pass, 211 skipped (container, 2026-12-05). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
 | Postman collection ([documentation/postman](postman)) | n/a | 35 requests, 64 checks (4 walk-through requests and 5 refusals added for browse and search) | Newman against a live server: 0 failed requests; the only 2 failed checks are the optional administrator login, which needs the owner's own admin details. The first 26 requests also ran in the owner's Postman against Atlas (owner-reported); the new 9 were not clicked through in Postman there; the same checks were run as PowerShell requests instead (see Stage 6 on the owner's laptop) |
 
 **Implemented and tested** (S-15 and S-16 in Stage 3; the rest in Stage 4):
@@ -437,6 +437,9 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 ### The server prints the address to use on the phone, 2026-12-04
 **Built and tested in the container.** When the backend starts it now lists the laptop's local-network addresses (`src/utils/lanAddresses.js`), for example `http://192.168.0.197:4000/api/v1/health   (Wi-Fi)`, because the phone check in [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 9.3 needs the right one and a laptop often has several. Loopback, IPv6 and "no network" (169.254) addresses are left out. Tested: 3 new tests, 3 planted bugs each caught, and the real server was started and printed its address. **Needs your laptop:** what Windows lists there (Wi-Fi, WSL and so on). The phone problem itself (owner-reported on 2026-12-03: "The server took too long to answer") is **not yet diagnosed**; I could not reach your computer to look.
 
+### The server prints one line per request (development only), 2026-12-05
+**Built and tested in the container** ([DECISIONS.md](DECISIONS.md) D-049). Found while trying photos on the owner's phone: login and search worked but a photo upload showed "Could not reach the server" and the server window printed nothing. The log (`src/middleware/requestLogger.js`) shows whether a request arrived and how it ended. 6 new tests; `test:db` 526 of 526; 5 planted bugs each caught. **The cause of the photo failure is not yet known** (no real Cloudinary upload has been seen to work; the owner reports login and the database are fine). **Needs your laptop and phone** to read the new lines during a photo upload.
+
 ### Demo data and the demo-day checklist, 2026-12-04
 **Built and tested in the container; the checklist itself has not been followed on the owner's laptop and phones** ([DECISIONS.md](DECISIONS.md) D-048, [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 12). `npm run seed:demo` adds two fake accounts and ten example reports; `npm run seed:demo -- --remove` takes exactly those away again.
 
@@ -487,13 +490,13 @@ backend/
   src/config/                   env.js (validated settings; secrets hidden), db.js, constants.js, campusLocations.js (the places)
   src/models/                   User.js, Item.js, index.js (initModels)
   src/validators/               fields.js, authValidators.js, userValidators.js, itemValidators.js, adminValidators.js (Zod, strict)
-  src/middleware/               authenticate, authorize, validate, rateLimiters, cors, notFound, errorHandler
+  src/middleware/               authenticate, authorize, validate, rateLimiters, cors, notFound, errorHandler, requestLogger
   src/services/                 passwordService, tokenService, authService, userService, adminSeedService, itemService, adminService, demoDataService, itemSearch, statusRules, index
   src/controllers/, src/routes/ health, auth, users, items, uploads, admin, meta
   src/utils/                    ApiError, respond, serializers
   src/app.js, src/server.js
   scripts/                      checkDatabase, checkPhotos, testWithDatabase, generateSecret, seedAdmin, seedDemo
-  tests/                        520 tests (+ setup/ and helpers/)
+  tests/                        526 tests (+ setup/ and helpers/)
 documentation/                  All documents (kept up to date in every stage)
 documentation/postman/          FINDIT.postman_collection.json (35 requests, 64 checks)
 ```
