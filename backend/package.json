@@ -13,7 +13,8 @@
     "check:db": "node scripts/checkDatabase.js",
     "check:photos": "node scripts/checkPhotos.js",
     "make:secret": "node scripts/generateSecret.js",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:demo": "node scripts/seedDemo.js"
   },
   "engines": {
     "node": "^22.0.0 || >=24.0.0"
