@@ -12,6 +12,8 @@ const express = require('express');
 const helmet = require('helmet');
 // Load the rule for which websites may call the API from a browser.
 const createCors = require('./middleware/cors');
+// Load the one-line-per-request log used while developing.
+const createRequestLogger = require('./middleware/requestLogger');
 // Load the list of all API routes.
 const createRoutes = require('./routes');
 // Load the business-logic services.
@@ -44,6 +46,9 @@ function createApp(config, options = {}) {
 
   // Do not tell the world which framework we use.
   app.disable('x-powered-by');
+
+  // While developing, print one line per request in the server window (see middleware/requestLogger.js).
+  if (config.nodeEnv === 'development') app.use(createRequestLogger({ write: options.requestLog }));
 
   // Security headers that make browsers safer (stops clickjacking, MIME sniffing, etc.).
   app.use(helmet());

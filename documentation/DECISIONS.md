@@ -319,6 +319,13 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Rejected:** a fixed demo password in the code (anyone could read it and log in); putting the examples in `POST /items` test fixtures only (they would never reach the real database); a seed that runs on its own when the server starts (it must be a deliberate action).
 **Honesty note:** claims, matching and notifications are **not built**; the checklist says so, and the app says so on a found report. The demonstration must not present them as working.
 
+## D-049: A one-line-per-request log in development
+
+**Status:** Accepted, 2026-12-05.
+**Decision:** when `NODE_ENV` is `development` (the default on the owner's laptop) the backend prints one line per request: the method, the path **without** the part after `?`, the status number and the time, or `CONNECTION DROPPED before a reply` when the phone gave up. It never prints headers, bodies, tokens, passwords, search words or the sender's address. It is off in `test` and `production`.
+**Why:** the phone showed "Could not reach the server" on a photo upload while login and search worked, and the server window printed nothing, so there was no way to tell whether the request arrived, was refused or never came. Without a request log every phone problem is a guess.
+**Rejected:** adding a logging library (a new dependency to learn for six lines of code); logging to a file (the owner reads the window); logging request bodies (private data).
+
 ---
 
 ## How to add a decision

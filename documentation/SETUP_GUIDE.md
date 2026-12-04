@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       211 skipped, 309 passed, 520 total
+Tests:       211 skipped, 315 passed, 526 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 520 passed, 520 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 526 passed, 526 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 211 skipped, 309 passed, 520 total` and **0 failed**.
+**Success looks like:** `Tests: 211 skipped, 315 passed, 526 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -1000,6 +1000,8 @@ npm start
 ```
 
 **Success looks like:** `FINDIT API is running`, `Photo upload: on`, and one or more lines such as `http://10.222.95.3:4000/api/v1/health   (Wi-Fi)`. **Use the address that belongs to the hotspot network.**
+
+**While you test, watch this window.** From this version the backend prints one line for every request the phone sends, for example `POST /api/v1/uploads/images 201 842ms`. A line means the request reached the laptop; the number is the result (`2xx` worked, `4xx` was refused, `5xx` a server problem). `CONNECTION DROPPED before a reply` means the phone gave up or the network broke while the laptop was still waiting. **No line at all** means the request never arrived. It never prints passwords, tokens or search words.
 
 **Before opening Expo,** on **each phone** open Chrome and type that address. **Success looks like:** `"status":"ok"` and `"database":"connected"`. If it does not load, it is the network or the firewall (12.4), not the app. If it loads but the database is not connected, it is Atlas Network Access (12.2).
 
