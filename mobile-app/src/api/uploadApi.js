@@ -1,5 +1,7 @@
 // Load the web version check, because browsers need the photo sent differently from phones.
 import { Platform } from 'react-native';
+// Load the phone's file helper: Expo's network call can only send a file that is wrapped in one of these.
+import { File } from 'expo-file-system';
 // Load the shortcut that sends a form with a file.
 import { postForm } from './client';
 
@@ -12,7 +14,7 @@ export async function uploadPhoto(asset) {
   const form = new FormData();
   // Tell the server these photos are for a report.
   form.append('purpose', 'ITEM');
-  // A name and a type for the file, with safe fallbacks.
+  // A name and a type for the file (used by the web version), with safe fallbacks.
   const name = asset.fileName || 'photo.jpg';
   // The picker usually tells us the type; JPEG is the usual case.
   const type = asset.mimeType || 'image/jpeg';
@@ -23,8 +25,9 @@ export async function uploadPhoto(asset) {
     // Add the file.
     form.append('image', blob, name);
   } else {
-    // On a phone, React Native reads the file from its address.
-    form.append('image', { uri: asset.uri, name, type });
+    // On a phone, wrap the picked file in Expo's File helper. Expo's network call (SDK 58) refuses the
+    // old { uri, name, type } shortcut ("Unsupported FormDataPart"), which looked like "Could not reach the server".
+    form.append('image', new File(asset.uri));
   }
   // Send it and keep only what a report needs.
   const { data } = await postForm('/uploads/images', form);

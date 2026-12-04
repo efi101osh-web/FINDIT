@@ -605,7 +605,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 402 passed, 402 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
+**Success looks like:** `Tests: 403 passed, 403 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
 
 ### 8.2 Start the app
 
@@ -692,7 +692,7 @@ This time a library was added (`expo-constants`), so `npm ci` is needed. Then:
 npm test
 ```
 
-**Success looks like:** `Tests: 402 passed, 402 total` and **0 failed** (the very first run can be slow; later runs take seconds).
+**Success looks like:** `Tests: 403 passed, 403 total` and **0 failed** (the very first run can be slow; later runs take seconds).
 
 ### 9.2 Start the server
 
@@ -855,6 +855,8 @@ npm start
 **Success looks like:** the line `Photo upload: on (Cloudinary cloud "your-cloud-name").` appears with the others. If it says `Photo upload: off`, the three lines are missing or in the wrong file.
 
 Then, in the app on your phone: **Report** → **I lost something** → under **Photos**, tap **Take photo** (allow the camera when asked) → the picture appears as a small square → fill in the rest and **Submit report**. **Success looks like:** the photo is shown at the top of the report, and a small copy shows on the report's card in the list and in Search. On a second phone, search for the item: the photo is there too.
+
+**If the app says `Could not reach the server` only when you add a photo** (login and search work), and the backend window shows **no** `uploads/images` line, the phone never sent the photo. That was a real bug in the first version of Stage 9 (Expo SDK 58 refuses the old way of attaching a phone file; see [DECISIONS.md](DECISIONS.md) D-050). It is fixed in the code from 2026-12-05: run `git pull`, then `npm ci` in `mobile-app` (it adds `expo-file-system`), then `npx expo start --clear`.
 
 **If something goes wrong:** `Photo upload is not set up on this server` in the app means the server was started without the three lines (restart it after saving the file). `The photo could not be saved` means Cloudinary refused the upload (run `npm run check:photos`).
 

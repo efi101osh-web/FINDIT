@@ -56,11 +56,27 @@ describe('uploadPhoto', () => {
       append.mockRestore();
     }
     expect(stored).toEqual({ url: expect.stringContaining('/findit/items/fake1.jpg'), publicId: 'findit/items/fake1' });
-    expect(added).toEqual([['purpose', 'ITEM'], ['image', { uri: 'file:///cache/photo.jpg', name: 'photo.jpg', type: 'image/jpeg' }]]);
+    // The photo is wrapped in Expo's File helper (a plain { uri, name, type } is refused by Expo's network call).
+    expect(added.map(([name]) => name)).toEqual(['purpose', 'image']);
+    expect(added[0]).toEqual(['purpose', 'ITEM']);
+    expect(added[1][1]).toBeInstanceOf(require('expo-file-system').File);
+    expect(added[1][1].uri).toBe('file:///cache/photo.jpg');
     const sent = global.fakeServer.requests.find((request) => request.path === '/uploads/images');
     expect(sent.method).toBe('POST');
     expect(sent.headers.Authorization).toBe('Bearer test-token');
     expect(sent.headers['Content-Type']).toBeUndefined();
+  });
+
+  // The bug found on the owner's phone: the old shortcut for a phone file is refused by Expo's network call.
+  test('a plain { uri, name, type } part is refused before anything is sent, and shows as "could not reach the server"', async () => {
+    // Build a form the old way.
+    const form = new FormData();
+    // The old shortcut for a phone file.
+    form.append('image', { uri: 'file:///cache/photo.jpg', name: 'photo.jpg', type: 'image/jpeg' });
+    // Send it.
+    await expect(require('../src/api/client').postForm('/uploads/images', form)).rejects.toMatchObject({ code: 'NETWORK' });
+    // Nothing reached the server.
+    expect(global.fakeServer.requests.find((request) => request.path === '/uploads/images')).toBeUndefined();
   });
 
   // The server's own message comes through.

@@ -45,6 +45,32 @@ function parseQuery(text) {
   return query;
 }
 
+// Remember every value added to every form exactly as it was given (the test environment's own FormData
+// turns a phone file object into text, which would hide what Expo's real network call would refuse).
+// The notebook lives on the form's prototype, because test files running one after another in the same
+// process can share that prototype; each of them must find the same notebook.
+if (typeof FormData !== 'undefined' && !FormData.prototype.__findItRawParts) {
+  // The form's own append.
+  const originalAppend = FormData.prototype.append;
+  // The notebook: for each form, the list of [name, value] pairs added to it.
+  const notebook = new WeakMap();
+  // Keep the notebook on the prototype, out of sight.
+  Object.defineProperty(FormData.prototype, '__findItRawParts', { value: notebook });
+  // A version of append that also writes the value down.
+  FormData.prototype.append = function recordingAppend(name, value, ...rest) {
+    // The values added so far to this form.
+    const list = notebook.get(this) || [];
+    // Add this one.
+    list.push([name, value]);
+    // Keep the list with the form.
+    notebook.set(this, list);
+    // Do what append always did.
+    return originalAppend.call(this, name, value, ...rest);
+  };
+}
+// The notebook, whichever test file put it in.
+const rawFormParts = typeof FormData !== 'undefined' ? FormData.prototype.__findItRawParts : new WeakMap();
+
 // Start a new pretend server.
 export function createFakeServer() {
   // One pretend user, Amina.
@@ -204,6 +230,17 @@ export function createFakeServer() {
     const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData;
     // Read the body: the form itself, the JSON, or nothing.
     const body = isForm ? init.body : init.body ? JSON.parse(init.body) : {};
+    // Expo's real network call (SDK 58) refuses a form part that is not text, a Blob or a File with bytes(),
+    // such as the old { uri, name, type } shortcut. It fails before anything is sent, so the pretend one does too.
+    if (isForm) {
+      // Look at each part exactly as it was added (the test environment's own FormData turns objects into text).
+      for (const [, value] of rawFormParts.get(init.body) || []) {
+        // Text is fine, and so is a Blob or anything with bytes().
+        const fine = typeof value === 'string' || (typeof Blob !== 'undefined' && value instanceof Blob) || (value && typeof value.bytes === 'function');
+        // Anything else is refused the way Expo refuses it.
+        if (!fine) throw new Error('Unsupported FormDataPart implementation');
+      }
+    }
     // Record the request so that tests can look at it.
     requests.push({ method: init.method || 'GET', path, query: parseQuery(queryText), headers: { ...headers }, body: init.body ? body : undefined, url: text });
 
