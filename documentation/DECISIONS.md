@@ -326,6 +326,14 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Why:** the phone showed "Could not reach the server" on a photo upload while login and search worked, and the server window printed nothing, so there was no way to tell whether the request arrived, was refused or never came. Without a request log every phone problem is a guess.
 **Rejected:** adding a logging library (a new dependency to learn for six lines of code); logging to a file (the owner reads the window); logging request bodies (private data).
 
+## D-050: Photos are attached with Expo's `File`, not a `{ uri, name, type }` object
+
+**Status:** Accepted, 2026-12-05.
+**Decision:** on a phone, `uploadApi.js` attaches the picked photo as `new File(asset.uri)` from `expo-file-system` (added as a dependency, version matched to SDK 58; it is already built into Expo Go, so no development build is needed). The web preview still uses a Blob.
+**Why:** on the owner's phone every photo upload failed with "Could not reach the server" while login and search worked, and the backend's new request log (D-049) showed that no upload request ever arrived. Reading Expo's own source (`node_modules/expo/src/winter`) showed why: in SDK 58 the app's global `fetch` is replaced by `expo/fetch`, which only sends form parts that are text, a Blob, or a file with `bytes()`; the old React Native shortcut `{ uri, name, type }` makes it throw `Unsupported FormDataPart implementation` before anything is sent, and the app's error handling turned that into the "could not reach the server" message. The automated tests had not caught it because the test environment's `FormData` turns such an object into text. The pretend server now records every form part as it was added and refuses what Expo refuses, so this mistake fails a test.
+**Rejected:** setting `EXPO_PUBLIC_USE_RN_FETCH=1` (a documented switch back to React Native's fetch: it would need a settings file on the owner's laptop and changes every request in the app, so it is kept only as a fallback if the File approach fails on the phone); reading the file with `fetch(uri).blob()` (not known to work for phone files in `expo/fetch`).
+**Not yet verified:** a real photo upload from a phone. **Needs your phone** after `git pull`, `npm ci` in `mobile-app`, and `npx expo start --clear`.
+
 ---
 
 ## How to add a decision

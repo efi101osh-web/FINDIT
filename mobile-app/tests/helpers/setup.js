@@ -40,6 +40,26 @@ jest.mock('expo-image-picker', () => {
   };
 });
 
+// Expo's file helper needs the phone, so a pretend one is used. Like the real one it has a name, a type
+// and bytes(), which is what Expo's network call needs to send it.
+jest.mock('expo-file-system', () => {
+  // A pretend file made from an address.
+  class File {
+    // Remember the address and work out the name from it.
+    constructor(uri) {
+      this.uri = uri;
+      this.name = String(uri).split('/').pop();
+      this.type = 'image/jpeg';
+    }
+
+    // The file's bytes (a few made-up ones).
+    async bytes() {
+      return new Uint8Array([255, 216, 255]);
+    }
+  }
+  return { File };
+});
+
 expect.extend(require('@testing-library/react-native/matchers'));
 
 // Every test starts with the same sample reports, a fresh PRETEND SERVER that the app's real client
