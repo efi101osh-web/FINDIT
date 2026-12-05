@@ -141,6 +141,14 @@ export default function SearchScreen({ navigation }) {
     }
     // Clear any earlier error.
     setTextError(null);
+    // The same words as the search already on the screen: nothing would change, so search again by hand
+    // (a report may have been added, closed or reopened since).
+    if (text === query) {
+      // Run the search again with the same words and filters.
+      run();
+      // Stop here.
+      return;
+    }
     // Search for this text.
     setQuery(text);
   }

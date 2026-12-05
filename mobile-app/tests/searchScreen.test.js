@@ -170,6 +170,20 @@ describe('Search', () => {
     await waitFor(() => expect(screen.getByText('8 reports')).toBeOnTheScreen());
   });
 
+  // Check that tapping Search again with the same words looks again (the demo found this gap: a closed report stayed on screen).
+  test('tapping Search again with the same words searches again', async () => {
+    await showSearch();
+    await searchFor('head');
+    await waitFor(() => expect(screen.getByText('1 report for "head"')).toBeOnTheScreen());
+    // Count the searches so far.
+    const spy = jest.spyOn(itemsApi, 'listItems');
+    // Tap Search again without changing the words.
+    await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    // A new search was made, with the same words.
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.objectContaining({ q: 'head' })));
+    await waitFor(() => expect(screen.getByText('1 report for "head"')).toBeOnTheScreen());
+  });
+
   // Check that a slow old search never replaces a newer one.
   test('a slow old search never replaces a newer one', async () => {
     let finishFirst;

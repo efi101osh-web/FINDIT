@@ -605,7 +605,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 403 passed, 403 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
+**Success looks like:** `Tests: 404 passed, 404 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
 
 ### 8.2 Start the app
 
@@ -692,7 +692,7 @@ This time a library was added (`expo-constants`), so `npm ci` is needed. Then:
 npm test
 ```
 
-**Success looks like:** `Tests: 403 passed, 403 total` and **0 failed** (the very first run can be slow; later runs take seconds).
+**Success looks like:** `Tests: 404 passed, 404 total` and **0 failed** (the very first run can be slow; later runs take seconds).
 
 ### 9.2 Start the server
 
