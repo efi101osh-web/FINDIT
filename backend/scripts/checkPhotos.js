@@ -125,7 +125,10 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
     // Refused again: the key (or the account) is the problem.
     complain(`Refused without a folder too (${plain.reason}). So the folder is not the problem: Cloudinary does not let this key upload at all.`);
     // Say what to look at.
-    complain('If it says "missing permissions", this key is not allowed to create pictures. On the Cloudinary dashboard (Settings, API Keys) check the key and use one that may upload, or contact Cloudinary support with that exact message.');
+    // The usual cause, found on the owner's account: a key made later has a limited role with no right to upload.
+    complain('If it says "missing permissions", the usual cause is this key\'s ROLE: only the key named Root always has full rights. On Cloudinary: Settings, API Keys, click the three dots next to this key, Assign Roles, tick Master Admin, save (Cloudinary emails you a code). Or put the Root key and its secret in backend/.env.');
+    // The last resort.
+    complain('If that does not help, contact Cloudinary support with the exact "missing permissions" message.');
     return 1;
   }
 }
