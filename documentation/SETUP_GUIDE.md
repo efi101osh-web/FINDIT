@@ -920,7 +920,8 @@ npm test
 | The same message, and the browser's console (F12) mentions **CORS** | `CORS_ORIGINS` in `backend/.env` is missing or wrong. It must be exactly `http://localhost:5173`. Restart the backend after fixing it |
 | `Port 5173 is already in use` | Another copy of the dashboard is running. Close that terminal. The dashboard refuses to move to another port, because the backend only allows 5173 |
 | `Incorrect email or password.` | Use the administrator email and password from Part 4 (`npm run seed:admin`) |
-| `This account is not an administrator` | That account is a normal user. Sign in with the administrator account |
+| `This account is not an administrator` | That account is a normal user. Make an administrator with `npm run seed:admin` (Part 4; add `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` and `SEED_ADMIN_NAME` to `backend/.env` first, then delete the password line) and sign in with that |
+| `The server took too long to answer. Please try again.` | The backend is running but cannot reach the database. **Read the backend window.** `getaddrinfo ENOTFOUND ...mongodb.net` means the laptop had no internet or DNS at that moment. `SSL alert ... tlsv1 alert internal error` means Atlas hung up, usually because the laptop's current IP address is not on Atlas's allowed list (it changes whenever you switch between Wi-Fi and a hotspot). Fix: in Atlas, Network Access, **Allow access from anywhere** and wait until it is Active; stay on one network; stop the backend (Ctrl+C) and `npm start` again; `npm run check:db` should say `SUCCESS`. Found on the owner's laptop on 2026-12-05. `GET /api/v1/health 200` does not prove the database is reachable: check that it says `"database":"connected"` |
 | You are suddenly back at the sign-in form | Your login expired, or an administrator suspended the account. Sign in again |
 
 ---
