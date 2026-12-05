@@ -16,8 +16,10 @@ const { CLOUDINARY_ENV, makeFakeCloudinary, expectedSignature } = require('./hel
 
 // Run the check against a pretend Cloudinary and collect everything it printed.
 async function run({ ping = 'ok', upload = 'ok', settings = CLOUDINARY_ENV } = {}) {
-  // The pretend upload endpoint.
-  const fake = makeFakeCloudinary({ behaviour: upload });
+  // 'refuse-folder' means: refuse any upload that names a folder, accept one that does not.
+  const folderOnly = upload === 'refuse-folder';
+  // The pretend upload endpoint (for 'refuse-folder' it is a normal one, and the wrapper below does the refusing).
+  const fake = makeFakeCloudinary({ behaviour: folderOnly ? 'ok' : upload });
   // Pretend internet: the ping gets its own answer, everything else goes to the pretend upload.
   const fetchImpl = async (url, init) => {
     // The ping.
@@ -28,6 +30,13 @@ async function run({ ping = 'ok', upload = 'ok', settings = CLOUDINARY_ENV } = {
       if (ping === 401) return { ok: false, status: 401 };
       // All fine.
       return { ok: true, status: 200 };
+    }
+    // The upload that names a folder is refused in the 'refuse-folder' case (it is still written down by the pretend endpoint).
+    if (folderOnly && init.body.get('folder')) {
+      // Write it down, as the real endpoint would see it.
+      await fake.fetchImpl(url, init);
+      // Cloudinary's real wording for a key that may not create things.
+      return { ok: false, status: 403, json: async () => ({ error: { message: 'Request forbidden due to missing permissions (actions=["create"])' } }) };
     }
     // The upload.
     return fake.fetchImpl(url, init);
@@ -63,6 +72,35 @@ describe('checkPhotos', () => {
     expect(all).not.toContain('Photo upload is ready');
     expect(complained.join('\n')).toContain('NOT ready');
     expect(complained.join('\n')).toContain('Cloudinary refused the upload');
+  });
+
+  // The new diagnostic: is it the key or the folder?
+  test('after a refusal it tries once with no folder, and says the folder is the problem when that works', async () => {
+    const { code, all, calls } = await run({ upload: 'refuse-folder' });
+    expect(code).toBe(1);
+    // Still not ready: the server always uses the folder.
+    expect(all).not.toContain('Photo upload is ready');
+    expect(all).toContain('WITHOUT a folder was stored');
+    expect(all).toContain('the problem is the folder');
+    // Two uploads were tried: first into the folder, then with none.
+    expect(calls).toHaveLength(2);
+    expect(calls[0].folder).toBe('findit/items');
+    expect(calls[1].folder).toBeNull();
+    // The folder-less upload is signed too, from the timestamp alone.
+    expect(calls[1].signature).toBe(require('crypto').createHash('sha1').update(`timestamp=${calls[1].timestamp}${CLOUDINARY_ENV.CLOUDINARY_API_SECRET}`).digest('hex'));
+  });
+
+  // And when it is refused with no folder as well, it is the key.
+  test('says the key itself is refused when the upload fails with no folder too', async () => {
+    const { code, all, calls } = await run({ upload: 'refuse' });
+    expect(code).toBe(1);
+    expect(all).toContain('Refused without a folder too');
+    expect(all).toContain('Invalid api_key');
+    expect(all).not.toContain('Photo upload is ready');
+    expect(calls).toHaveLength(2);
+    expect(calls[1].folder).toBeNull();
+    // The secret is never printed by the diagnostic either.
+    expect(all).not.toContain(CLOUDINARY_ENV.CLOUDINARY_API_SECRET);
   });
 
   // Also when the upload cannot reach Cloudinary at all.
