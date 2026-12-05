@@ -96,6 +96,9 @@ describe('checkPhotos', () => {
     expect(code).toBe(1);
     expect(all).toContain('Refused without a folder too');
     expect(all).toContain('Invalid api_key');
+    // The advice names the usual fix: the key's role.
+    expect(all).toContain('Assign Roles');
+    expect(all).toContain('Master Admin');
     expect(all).not.toContain('Photo upload is ready');
     expect(calls).toHaveLength(2);
     expect(calls[1].folder).toBeNull();
