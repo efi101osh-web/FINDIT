@@ -36,9 +36,9 @@ This file is read automatically at the start of every session. It carries the pr
 
 ## Git rules
 
-- Work on the feature branch given for the session. Do not push to `main` or other branches without permission. Do not open pull requests unless asked.
+- The project's branch is **`main`** (the old `claude/beautiful-clarke-jsqjs1` was renamed to `main` on 2026-12-05, D-053). Work on the branch the session is given and push to `main` only when the owner says so. Do not open pull requests unless asked.
 - Commit meaningful changes with clear messages.
-- **Commits must be authored as the project owner** (reuse the author line shown by `git log`; set it for the repository with `git config user.name` / `user.email` if a new session starts with a different identity), with the Claude co-author trailer in the message.
+- **Commits must be authored as the project owner** (reuse the author line shown by `git log`; set it for the repository with `git config user.name` / `user.email` if a new session starts with a different identity). **Do not add `Co-Authored-By` lines for Claude, `Claude-Session` links or "Generated with" lines to commit messages or pull request text** (the owner's instruction, 2026-12-05, D-053). The owner's own wording in the commit message is enough.
 
 ## Environment notes
 

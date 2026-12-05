@@ -52,8 +52,8 @@ This file is the **single source of truth for what actually exists and has been 
 | Security controls ([SECURITY_PLAN.md](SECURITY_PLAN.md)) | 27 | **11 implemented** (S-01 to S-04, S-07, S-10, S-14, S-15, S-16, S-18, S-24), **11 partial** (below). S-18 is tested with a pretend Cloudinary only | Container: automated tests plus deliberately planted bugs |
 | Planned backend test cases ([TEST_PLAN.md](TEST_PLAN.md)) | 103 | 64 covered by automated tests (T-ADM-01 to T-ADM-04 now run against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype) | Container |
 | Automated tests, admin dashboard (Vitest) | n/a | 53 (all run by default; no database needed) | 53 of 53 pass (container, 2026-12-05). Never run on the owner's laptop |
-| Automated tests, mobile app (Jest + jest-expo) | n/a | 453 (all run by default), plus 23 live checks (`npm run test:live`) | 453 of 453 pass and 23 of 23 live checks pass (container, 2026-12-05). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
-| Automated tests, backend (Jest) | n/a | 581 (341 run by default, 240 need a real database) | `test:db`: 581 of 581 pass (32 suites). Default `npm test`: 341 pass, 240 skipped (container, 2026-12-05). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
+| Automated tests, mobile app (Jest + jest-expo) | n/a | 453 (all run by default), plus 23 live checks (`npm run test:live`) | 453 of 453 pass and 23 of 23 live checks pass (container, 2026-12-05). Owner's laptop (commit `5d39091`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
+| Automated tests, backend (Jest) | n/a | 581 (341 run by default, 240 need a real database) | `test:db`: 581 of 581 pass (32 suites). Default `npm test`: 341 pass, 240 skipped (container, 2026-12-05). Owner's laptop (commit `5d39091`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
 | Postman collection ([documentation/postman](postman)) | n/a | 35 requests, 64 checks (4 walk-through requests and 5 refusals added for browse and search) | Newman against a live server: 0 failed requests; the only 2 failed checks are the optional administrator login, which needs the owner's own admin details. The first 26 requests also ran in the owner's Postman against Atlas (owner-reported); the new 9 were not clicked through in Postman there; the same checks were run as PowerShell requests instead (see Stage 6 on the owner's laptop) |
 
 **Implemented and tested** (S-15 and S-16 in Stage 3; the rest in Stage 4):
@@ -107,7 +107,7 @@ Environment (reported by the owner): Windows, PowerShell, Node v24.20.0.
 
 | Check | Result |
 |---|---|
-| Download from GitHub (`git clone`) | ✅ On the right branch and up to date. `git log` showed the expected three commits (`156dc46`, `4ebe10b`, `4b58413`) |
+| Download from GitHub (`git clone`) | ✅ On the right branch and up to date. `git log` showed the expected three commits (`c89e019`, `94fd3b7`, `68b46da`) |
 | `npm install` | ✅ Added 362 packages (audited 363). Same harmless `glob` deprecation notice and same 18 dev-only moderate advisories as in the container. The count differs from the container's 364 by 2, most likely platform-specific optional packages |
 | `npm run dev` | ✅ Output matched [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 2 exactly |
 | Browser: `/api/v1/health` | ✅ `{"success":true,"data":{"status":"ok",...}}` |
@@ -134,7 +134,7 @@ Environment: Linux container (Ubuntu 24.04, Node 22.23.5) using the new `findit`
 | `check:db` | Against a working database, using an environment variable and again using a real `.env` file | ✅ Both succeeded. `.env` confirmed ignored by Git |
 | Failure explanations | Missing setting; placeholder left in; wrong password (a real database authentication failure); nothing listening | ✅ Each gave a plain-English reason and exit code 1 |
 | No secrets in output | Searched all server and `check:db` output from a real wrong-password failure for the passwords | ✅ 0 occurrences |
-| **Fresh download from GitHub** | Cloned the pushed branch into an empty folder (commit `484fd23`, 52 files, author is the owner), then `npm ci`, `npm test`, `npm run test:db`, `check:db`, real server, CORS headers and the documentation checks, all from that copy | ✅ Installed 413 packages; default run 64 passed, 7 skipped; `test:db` 71 of 71 pass; `check:db` succeeded; health `database: connected`; the allowed website got its CORS header and another got none; documentation checks pass |
+| **Fresh download from GitHub** | Cloned the pushed branch into an empty folder (commit `999cb9c`, 52 files, author is the owner), then `npm ci`, `npm test`, `npm run test:db`, `check:db`, real server, CORS headers and the documentation checks, all from that copy | ✅ Installed 413 packages; default run 64 passed, 7 skipped; `test:db` 71 of 71 pass; `check:db` succeeded; health `database: connected`; the allowed website got its CORS header and another got none; documentation checks pass |
 
 **Bugs found by this verification and fixed**
 1. **MongoDB driver under Jest:** every database test failed with *"Missing required sub-document 'driver'"*. Root cause (confirmed in the driver's source): it loads `os` via a dynamic `import()` that Jest cannot run, so its handshake is empty. Plain Node connects fine (checked with 8.0.17 and 8.2.6). Fixed in the test helper only (D-026).
@@ -151,7 +151,7 @@ Environment (reported by the owner): Windows, PowerShell, Node v24.20.0; MongoDB
 | `npm run check:db` against Atlas | ✅ **SUCCESS**: database `findit`, server 8.0.39, address `ac-...-shard-00-00...mongodb.net`. Confirms Mongoose 9 / driver 7.8 against a real Atlas cluster, and the credentials, the IP allow-list and the connection-string format (the three-server `mongodb://` form that Atlas offered) |
 | `npm run dev` + health page | ✅ `{"success":true,"data":{"status":"ok","database":"connected",...}}` |
 | Atlas security setup | ✅ Owner reports: leaked Atlas Admin user deleted; the app uses a limited `findit_app` user |
-| Update to the final Stage 3 commit (`974844e`) | ✅ `git pull` fast-forwarded with no conflict (the `package-lock.json` problem did not recur); `npm ci` added 411 packages; `npm test`: 4 suites passed, 2 skipped, **66 passed, 7 skipped, 0 failed** (12 s) |
+| Update to the final Stage 3 commit (`620f778`) | ✅ `git pull` fast-forwarded with no conflict (the `package-lock.json` problem did not recur); `npm ci` added 411 packages; `npm test`: 4 suites passed, 2 skipped, **66 passed, 7 skipped, 0 failed** (12 s) |
 
 **Problems met during the owner's setup, and what changed**
 1. **`git pull` blocked by `package-lock.json`:** `npm install` on the laptop rewrote it (cause not reproduced in the container; most likely a newer npm). Fix: `git restore package-lock.json`. Prevention: the guides now use `npm ci`, which never rewrites the lock file.
@@ -177,7 +177,7 @@ Environment: Linux container (Node 22.23.5) with a real, throwaway MongoDB 8.0.1
 | No secrets in logs | Searched the server log for every password and the signing key | ✅ 0 occurrences |
 | Simultaneous duplicate sign-ups | Five identical sign-ups at the same instant | ✅ Exactly one account |
 | Dependency audit | `npm audit --omit=dev` | ✅ **0 vulnerabilities in the 106 production packages** (including the four new libraries) |
-| **Fresh download from GitHub** | Cloned the pushed branch (commit `20a853d`, 66 files, author is the owner) into an empty folder, then `npm ci` (431 packages), `npm test`, `npm run test:db`, the documentation checks and a JSON check of the Postman collection | ✅ Default: 140 passed, 60 skipped. `test:db`: **200 of 200 pass**. Documentation checks pass. Collection is valid |
+| **Fresh download from GitHub** | Cloned the pushed branch (commit `2583763`, 66 files, author is the owner) into an empty folder, then `npm ci` (431 packages), `npm test`, `npm run test:db`, the documentation checks and a JSON check of the Postman collection | ✅ Default: 140 passed, 60 skipped. `test:db`: **200 of 200 pass**. Documentation checks pass. Collection is valid |
 
 **Problems found by this verification and fixed**
 1. **Rate-limit design flaw:** the first design counted every sign-up and login request (10 per address per 15 minutes). It would have locked out the owner after about ten Postman clicks, and a whole campus behind one shared address after ten logins. Redesigned to count only **failed** logins per address and email (D-030).
@@ -224,7 +224,7 @@ Environment (reported by the owner): Windows, PowerShell, Node 24.20.0, MongoDB 
 
 | Check | Result |
 |---|---|
-| `git pull`, then `npm ci` | ✅ Fast-forward `3c3e8ac..e810bbd` with no conflict; 429 packages |
+| `git pull`, then `npm ci` | ✅ Fast-forward `373389b..92a4732` with no conflict; 429 packages |
 | `npm test` | ✅ **237 passed, 113 skipped, 0 failed** (12 suites passed, 8 skipped), pasted by the owner |
 | Starting the server | ⚠️ The first two `npm start` attempts and the first `check:db` could not reach Atlas ("The database did not answer in time"). This was the connection (network or Atlas allow-list), not the code: the failure happens before any report code runs. After the owner changed the connection, `npm run check:db` printed SUCCESS (server 8.0.39). The owner did not say which change fixed it |
 | Postman: requests 6 to 12 and the 12 refusals | ✅ **Owner-reported:** "it all went well", with 400, 401, 404 and 409 replies seen in the refusal folder. The individual replies were not sent, so each request's result is not independently confirmed |
@@ -253,11 +253,11 @@ Environment: Linux container (Node 22.23.5) with a real, throwaway MongoDB 8.0.1
 **Found and fixed while building:** a badly formatted date filter (for example `14/11/2026`) produced two messages for the same field. It now says once that the format is wrong.
 
 **On the owner's laptop and MongoDB Atlas, 2026-11-25**
-Environment (reported by the owner): Windows, PowerShell, Node 24.20.0, npm 11.6.2, MongoDB Atlas free cluster, commit `4229a0b`, working tree clean. These checks were run by the **Claude Code extension in VS Code on the laptop** (a separate session from the cloud one) and the results were pasted by the owner. I did not watch them run.
+Environment (reported by the owner): Windows, PowerShell, Node 24.20.0, npm 11.6.2, MongoDB Atlas free cluster, commit `89fc348`, working tree clean. These checks were run by the **Claude Code extension in VS Code on the laptop** (a separate session from the cloud one) and the results were pasted by the owner. I did not watch them run.
 
 | Check | Result |
 |---|---|
-| `git pull` | ✅ Fast-forward to `4229a0b`. Windows Git printed `Unlink of file '.git/objects/pack/...idx' failed` after the fetch. It is harmless housekeeping (another program had the old file open); answering `n` is safe |
+| `git pull` | ✅ Fast-forward to `89fc348`. Windows Git printed `Unlink of file '.git/objects/pack/...idx' failed` after the fetch. It is harmless housekeeping (another program had the old file open); answering `n` is safe |
 | `npm ci` | ✅ 429 packages |
 | `npm test` | ✅ **269 passed, 156 skipped, 0 failed** |
 | `npm start` | ✅ `Connected to MongoDB (database "findit")` and `FINDIT API is running`; health check `200` with `database: connected`. (The first start the day before could not reach Atlas: a network problem, not the code) |
@@ -291,7 +291,7 @@ Environment (reported by the owner): Windows, PowerShell, Node 24.20.0, Android 
 
 | Check | Result |
 |---|---|
-| `git pull` | ✅ Fast-forward to `577c7d6`, clean working tree |
+| `git pull` | ✅ Fast-forward to `1d2200a`, clean working tree |
 | `npm ci` in `mobile-app` | ✅ 1,086 packages in about 6 minutes; only deprecation warnings; npm's summary: 23 vulnerabilities (22 moderate, 1 critical), the findings already recorded in section 5 |
 | `npm test` (first run) | ⚠️ **108 passed, 3 failed**: three tests that draw a whole screen hit Jest's 5-second limit ("Exceeded timeout of 5000 ms"); the run took 103 s. This was a slow first run on an empty cache, not a wrong result |
 | `npm test` (second run, nothing changed) | ✅ **111 of 111 pass** in 20.8 s. Nothing else changed between the runs, which fits the cold-cache explanation without strictly proving it |
@@ -337,7 +337,7 @@ Environment: Linux container (Node 22.23.5), a throwaway MongoDB 8.0.17 and the 
 | Tests can actually fail | **44 realistic bugs planted one at a time** in the token handling (sent to public requests, put in the web address, the wrong scheme), error handling (a timeout reported as no connection, any JSON counted as success, the server's field errors dropped, a wrong password signing the person out, a wrong waiting time, filters sent empty, text not encoded), the server address (setting ignored, wrong port, Expo's own port copied, tunnel not noticed), secure storage (a bad name, errors crashing, clearing not deleting), the login (token not saved or not used, sign-up sending a role, an expired login kept, a lost connection forgetting the saved login, logout leaving it), the login state (an expired login not signing out, profile changes not shown), the profile rules (phone pattern, emptied phone, same new password, mismatched confirmation) and the screens (every box sent, details not shown, password form unchecked, the connection check always saying "Connected", a wrong address shown) | ✅ **All 44 caught.** At the first attempt **42** were caught; **2 slipped through** (a login sending an old token, because my test had cleared it first; and the retry for the form lists, which no test pressed). Two tests were added and those bugs were then caught. Afterwards the source was identical to a backup |
 | The app builds for Android and the dev server serves it | `expo export`; `expo start --offline` | ✅ 2.5 MB bundle; manifest `FINDIT`, `runtimeVersion exposdk:58.0.0`; bundle `200` (5.6 MB), no errors |
 | Backend | `npm run test:db` | ✅ 425 of 425 still pass (the backend did not change) |
-| **Fresh download from GitHub** | Cloned the pushed branch (commit `00cb5f6`, 208 files, author is the owner) into an empty folder; `npm ci` in `backend` (431 packages) and `mobile-app` (1,090 packages); `npm test`; `npm run test:live` against the real backend; the Android bundle; the documentation checks | ✅ **387 of 387** pass; the live check passes **22 of 22** (see the note below about the sign-up limit); the bundle builds; the documentation checks pass. Nothing was left uncommitted |
+| **Fresh download from GitHub** | Cloned the pushed branch (commit `be6b163`, 208 files, author is the owner) into an empty folder; `npm ci` in `backend` (431 packages) and `mobile-app` (1,090 packages); `npm test`; `npm run test:live` against the real backend; the Android bundle; the documentation checks | ✅ **387 of 387** pass; the live check passes **22 of 22** (see the note below about the sign-up limit); the bundle builds; the documentation checks pass. Nothing was left uncommitted |
 
 **The sign-up limit, found by accident:** the real server allows 20 sign-ups per hour per address, and each `test:live` run uses 3 of them. After many repeated runs the server answered `429`, so one live check failed. That was the limit working, not a bug. It also gave a real check of the app's "wait" message: the real `Retry-After` header became *"Too many attempts. Please wait about 49 minutes and try again."* After restarting the server (the counters live in memory) the clone's live check passed 22 of 22. The setup guide now says so.
 
@@ -353,11 +353,11 @@ Environment: Linux container (Node 22.23.5), a throwaway MongoDB 8.0.17 and the 
 - Photos on reports arrive in Stage 9.
 
 ### Stages 7b and 8 on the owner's laptop and MongoDB Atlas, 2026-12-01
-Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was on 24.20.0 until now; Node 26 is within the project's `^22 || >=24`), npm 11.6.2, MongoDB Atlas free cluster (server 8.0.39), commit `456cc07`, clean working tree. These checks were **run by the Claude Code session on the laptop itself** (not relayed), except where marked owner-reported.
+Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was on 24.20.0 until now; Node 26 is within the project's `^22 || >=24`), npm 11.6.2, MongoDB Atlas free cluster (server 8.0.39), commit `5d39091`, clean working tree. These checks were **run by the Claude Code session on the laptop itself** (not relayed), except where marked owner-reported.
 
 | Check | Result |
 |---|---|
-| `git pull` | ✅ Fast-forward `e7de2ec..456cc07`, no conflict |
+| `git pull` | ✅ Fast-forward `7745bb3..5d39091`, no conflict |
 | `npm ci` + `npm test` in `backend` | ✅ **269 passed, 156 skipped, 0 failed** (13 suites passed, 9 skipped; the skipped ones are the database tests, as designed) |
 | `npm run check:db`, first try | ❌ *"The database did not answer in time"* (30 s). **Diagnosed, not guessed:** the laptop was on the MTN MiFi (`MTN-5G-393EA0`). A public port checker answered on port 27017, so the port is not blocked. A small read-only script (it printed no host name or secret) opened a plain connection to **all 3 Atlas servers successfully**, but each refused the secure handshake with `TLS alert internal error`. That is what Atlas does when the computer's public address is **not on its Network Access list**: the MiFi's public address had changed |
 | Atlas Network Access | Changed by the owner in Atlas (asked to add *Allow Access from Anywhere*; the exact entry was not reported back) |
@@ -492,7 +492,7 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 
 | Check | Result |
 |---|---|
-| What was added | **165 files, 4,858 comment lines, 0 lines changed or removed** (`git diff --shortstat 045395e..HEAD`: 165 files changed, 4,858 insertions). Backend source and scripts: 47 files, 1,207 lines. Backend tests: 29 files, 717 lines. Mobile app code (`App.js`, `index.js`, `src/`): 54 files, 1,798 lines. Mobile tests, the pretend server and the live test: 35 files, 1,136 lines. The commit message of `b955dcb` says "987" for the backend tests; the true figure is **717** |
+| What was added | **165 files, 4,858 comment lines, 0 lines changed or removed** (`git diff --shortstat 00c0a97..HEAD`: 165 files changed, 4,858 insertions). Backend source and scripts: 47 files, 1,207 lines. Backend tests: 29 files, 717 lines. Mobile app code (`App.js`, `index.js`, `src/`): 54 files, 1,798 lines. Mobile tests, the pretend server and the live test: 35 files, 1,136 lines. The commit message of `2dba4e1` says "987" for the backend tests; the true figure is **717** |
 | Comment-only proof | ✅ For every changed file, the syntax tree before and after (comments removed) was compared with a throwaway script (kept outside the repository): identical in all 165 files, 0 problems |
 | `npm run test:db` in `backend` | ✅ **425 of 425 pass** (real throwaway MongoDB), run after the backend comments were added |
 | `npm test` in `mobile-app` | ✅ **387 of 387 pass** (23 suites), run after the last batch |
@@ -546,6 +546,22 @@ Each manual has 22 chapters and an appendix: the area and its workflow, every ow
 - The manuals describe only what exists. They state the real gaps: no password reset or refresh tokens, rate limits kept in memory, no automatic matching, notifications, hand-over step or audit log, no review step for claims, no transaction around claim approval, photos never deleted from Cloudinary, and the claim and edit screens not yet tried on a phone.
 - Group members' GitHub access is **not** part of this change: adding collaborators could not be done from the cloud session (see the owner's note in the chat). It is a manual step in GitHub: Settings, Collaborators, Add people.
 
+### Repository clean-up: commit messages, branch name and rules file, 2026-12-05
+**No code, document content or stage changed** ([DECISIONS.md](DECISIONS.md) D-053). At the owner's request the assistant's name was taken off the front of the GitHub repository: the `Co-Authored-By: Claude` and `Claude-Session` lines were removed from 54 commit messages, the only branch `claude/beautiful-clarke-jsqjs1` was renamed `main`, and `CLAUDE.md` moved to `.claude/CLAUDE.md`. The documents still say the project was built with an AI assistant, because that is true.
+
+| Check | Result |
+|---|---|
+| Backup before the change | ✅ A full copy of the old history (a Git bundle, verified) and a snapshot of the files were made outside the repository, in the cloud session. The owner's laptop copy is a second backup |
+| Only messages changed | ✅ **All 56 commits compared one by one (old against new): 0 differences** in the files, the author, the committer and both dates. The messages differ only by the two removed lines. The old and new latest commits have the **same file tree** (an empty `git diff`) |
+| Trailers left in history | ✅ 0. Nine messages still say "Claude Code" in plain text where they describe who ran a check (left as they were) |
+| Commit ids in the documents | ✅ The ids quoted in `DECISIONS.md`, `IMPLEMENTATION_STATUS.md` and `TEST_PLAN.md` were replaced from the old-to-new list (20 lines changed); none of the old ids is left in the documents. The study-manual PDFs were built again so their cover shows the new id of the last source commit |
+| `npm run test:db` in `backend` | ✅ **581 of 581 pass** |
+| `npm test` in `mobile-app` and in `admin-dashboard` | ✅ **453 of 453** and **53 of 53 pass** |
+| Documentation checker | ✅ All links, anchors, decision references and endpoint counts pass |
+| **Needs your laptop** | ⏳ The laptop copy must be re-synced once ([SETUP_GUIDE.md](SETUP_GUIDE.md) section 1.6). Until then `git pull` on the laptop will not work |
+| **Needs a new session** | ⏳ That a new Claude Code session loads `.claude/CLAUDE.md` (the Claude Code documentation says it does; not tried here). If a new session does not know the project's rules, move the file back to the top folder |
+| **Public repository** | ⚠ The repository is public. GitHub may keep the old commits reachable by their ids for a while, and anyone who cloned or forked before today still has them. The study manuals in `PROJECT_DOCUMENTATION_PDFS/` carry the six members' names and matriculation numbers; making the repository private (GitHub, Settings, General, Danger Zone) would keep those from the public. This was **not** changed |
+
 ## 5. Known issues and open decisions
 
 | ID | Item | Decide / fix at |
@@ -563,7 +579,7 @@ Each manual has 22 chapters and an appendix: the area and its workflow, every ow
 ## 6. What exists in the repository
 
 ```text
-CLAUDE.md                       Standing instructions for the AI assistant (carries between sessions)
+.claude/CLAUDE.md               Standing instructions for the AI assistant (carries between sessions; moved here from the top folder, D-053)
 README.md, .gitignore
 backend/
   package.json, package-lock.json, .env.example, .gitignore, README.md

@@ -32,3 +32,6 @@ Thumbs.db
 
 # Archives (for example the original frontend zip): never commit these
 *.zip
+
+# Local assistant settings (never commit)
+.claude/settings.local.json

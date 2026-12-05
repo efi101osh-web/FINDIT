@@ -133,6 +133,7 @@ Decisions that depart from your brief are marked ⚠️. You can overrule any of
 **Decision:** Git commits carry the owner's name and email as author, with a `Co-Authored-By` trailer for Claude. A `CLAUDE.md` file at the repo root records the owner's standing instructions so that any new session starts with the same rules.
 **Why:** The owner wants authorship on the work for the academic record. Sessions do not remember earlier chats, but they do read `CLAUDE.md`.
 **Note:** Commit author details are visible to anyone who can see the repository. The owner chose which email to use. GitHub also offers a private "noreply" address if they prefer.
+**Update, 2026-12-05:** the `Co-Authored-By` trailer for Claude was dropped at the owner's request, and `CLAUDE.md` now lives in `.claude/`. See D-053.
 
 ## D-024: A `findit` cloud environment allows one extra download host
 **Status:** Accepted (Stage 3)
@@ -284,7 +285,7 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Why:** the owner is the only developer and is still learning, and needs to be able to read and explain every line in the project (including at the final presentation).
 **How it was done safely:** the comments were added by a throwaway script (not part of the repository) that only inserts new comment lines and never edits an existing line. Every changed file was then checked by parsing it before and after, removing the comments, and comparing the two syntax trees: they were identical in all 165 files, so no behaviour can have changed. The test suites were re-run: 425 of 425 backend tests (`npm run test:db`, real MongoDB) and 387 of 387 mobile tests, and the Android and web bundles still build.
 **Rules that came out of it:** (1) a comment in `mobile-app/src` must never contain `icon:`, `icon=` or `<Ionicons`, because a test (`labels.test.js`) scans the source lines for those patterns; (2) a comment must not be placed between an `// eslint-disable-next-line` line and the line it covers; (3) a comment inside JSX is written as `{/* ... */}` and is not placed inside `<Text>` children, where extra whitespace would change what the screen shows.
-**Counts:** 165 files and 4,858 comment lines in total (backend source and scripts 47 files / 1,207 lines; backend tests 29 / 717; mobile app code 54 / 1,798; mobile tests 35 / 1,136). The commit message of `b955dcb` says "987" lines for the backend tests; the true figure is 717 (the message was not rewritten, because history is not rewritten).
+**Counts:** 165 files and 4,858 comment lines in total (backend source and scripts 47 files / 1,207 lines; backend tests 29 / 717; mobile app code 54 / 1,798; mobile tests 35 / 1,136). The commit message of `2dba4e1` says "987" lines for the backend tests; the true figure is 717 (the message was not rewritten, because history is not rewritten).
 **Limit:** the comments were written without running the app on a phone; a comment can be wrong even though the code is right. If the owner finds one that is unclear or wrong, tell the assistant and it will be fixed (a comment can never break the app).
 **Follow-up, 2026-12-05:** a scan (a throwaway script that lists every statement with no comment directly above it) found 106 gaps in older code, plus the pretend servers and test helpers. They were filled the same way and proved the same way (identical syntax trees in all 51 files changed; see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)). Where a one-line handler held two statements, it was written over several lines so each statement can have its comment.
 
@@ -353,7 +354,23 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Decision:** the project is divided into six areas (server platform; accounts and security; reports, search and photos on the server; reports on the phone; claims and administration; front-end foundations), one per group member, and each member gets a PDF study manual in `PROJECT_DOCUMENTATION_PDFS/`. The PDFs are produced by a small program in `documentation/manuals-generator/` that reads the real source files (Babel syntax trees plus the plain-English comments from D-044) and combines them with hand-written teaching text for each area. The division lives in one file, `ownership.py`; the build stops if a manual's list of files differs from what that file assigns to its member, and a check confirmed that the six areas together cover all 153 files, each once.
 **Why:** the other group members do not write code (CLAUDE.md), yet each has to explain a real part of it to the lecturer. A manual that quotes the real lines, with real line numbers, cannot drift from the code, and a generator can be run again after a change. Writing about 900 pages by hand would have invented line numbers and gone stale.
 **Rejected:** one long shared document (nobody owns a part of it); manuals that explain features not built yet (the project rule is that only built features are described as done); a Word or slide format (a PDF looks the same on every machine).
-**Cost and limits:** the generator needs Python with ReportLab and Node (it borrows the parser from `mobile-app/node_modules`). It lives in `documentation/`, so no app, server or dashboard code depends on it. Explanations are partly generated: each manual's "How to read this manual" page says that the notes are built from the real structure of the code, and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists the limits. The manuals describe the code as it stood on 2026-12-05 (source commit `1308e4a`); after a source change, run `python3 build_manuals.py` again.
+**Cost and limits:** the generator needs Python with ReportLab and Node (it borrows the parser from `mobile-app/node_modules`). It lives in `documentation/`, so no app, server or dashboard code depends on it. Explanations are partly generated: each manual's "How to read this manual" page says that the notes are built from the real structure of the code, and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists the limits. The manuals describe the code as it stood on 2026-12-05 (source commit `0e407f1`); after a source change, run `python3 build_manuals.py` again.
+
+
+## D-053: No AI co-author lines in commit messages; the branch is `main`; the rules file lives in `.claude/`
+
+**Status:** Accepted, 2026-12-05 (the owner's request).
+**Decision:**
+1. The 54 commits whose messages ended with a `Co-Authored-By: Claude` line and a `Claude-Session` link had those two lines removed. **Only messages changed.** For all 56 commits the files, author, committer and dates are the same as before; a script compared every old and new commit and found no difference apart from the two removed lines, and the old and new latest commits have the same file tree. Every commit has a new id, so the ids quoted in the documents were replaced using the old-to-new list. New commits carry no such lines.
+2. The only branch, `claude/beautiful-clarke-jsqjs1`, was renamed `main`.
+3. `CLAUDE.md` moved to `.claude/CLAUDE.md`. Claude Code's documentation lists `./CLAUDE.md` and `./.claude/CLAUDE.md` as the two places it reads project instructions from. `.claude/settings.local.json` is now ignored by Git.
+**Why:** the owner did not want the assistant's name on the front page of the repository, in the contributors list and in every commit.
+**What this does not do:**
+- The repository is **public**. GitHub may keep the old commits reachable by their ids for a while, and anyone who cloned or forked it before 2026-12-05 still has them.
+- Nine commit messages still say "Claude Code" in their plain text, where they describe who ran a check. They were left as they were.
+- The documents still say the project was built with an AI coding assistant, because that is true and the course may ask for it. This decision tidies the repository; it is not a statement that no assistant was used.
+**Rejected:** keeping a backup branch of the old history on GitHub (it would keep the removed lines public). The backup is a local file outside the repository.
+**Not yet verified:** that a brand-new session loads `.claude/CLAUDE.md` (the documentation says it does; it has not been tried here). If a new session does not know the project rules, move the file back to the top folder.
 
 ---
 

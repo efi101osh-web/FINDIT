@@ -44,7 +44,6 @@ The code is saved to your GitHub repository. In the terminal, in the folder wher
 ```bash
 git clone https://github.com/efi101osh-web/FINDIT.git
 cd FINDIT
-git checkout claude/beautiful-clarke-jsqjs1
 ```
 
 If the repository is private, Git will ask you to sign in to GitHub.
@@ -59,7 +58,31 @@ git pull
 
 ### 1.5 Where the Git branch fits (plain English)
 
-A *branch* is a separate draft of the project. `main` is conventionally the "official" draft. For now there is only one branch, `claude/beautiful-clarke-jsqjs1`, and all the work lives there, which is perfectly fine. Once there is a working, reviewed milestone, a `main` branch can be created for the stable version, and new work stays on separate branches (the "feature branch" habit the brief asks for). That happens only when you decide.
+A *branch* is a separate draft of the project. `main` is conventionally the "official" draft. Since 2026-12-05 the project has one branch, `main` (it used to be called `claude/beautiful-clarke-jsqjs1`; the branch was renamed, nothing in it changed, D-053). All the work lives there, which is perfectly fine. A copy made before that date has the old name; see section 1.6.
+
+### 1.6 If your laptop copy was made before 2026-12-05 (one-time re-sync)
+
+On 2026-12-05 the commit messages were tidied and the branch was renamed to `main` (D-053). Every file is the same, but the commits have new ids, so a plain `git pull` will not work on an older copy. In PowerShell, in the `FINDIT` folder, first check that nothing is waiting to be saved:
+
+```powershell
+git status
+```
+
+If it lists changed files that you want to keep, stop and ask the assistant. If it says `nothing to commit, working tree clean`, run these one at a time:
+
+```powershell
+git fetch origin --prune
+```
+
+```powershell
+git branch -m claude/beautiful-clarke-jsqjs1 old-history-backup
+```
+
+```powershell
+git checkout -B main origin/main
+```
+
+**What success looks like:** `git status` says `On branch main` and `Your branch is up to date with 'origin/main'`. Your `.env` files and `node_modules` folders are not touched (Git ignores them). The old copy of the history stays on the local branch `old-history-backup` until you delete it with `git branch -D old-history-backup`. After this, `git pull` works as before. If the rename on GitHub has not happened yet, `git fetch` will still show `claude/beautiful-clarke-jsqjs1`; use that name instead of `main` in the last command.
 
 ---
 
