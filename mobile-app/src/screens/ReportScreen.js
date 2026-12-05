@@ -93,7 +93,7 @@ export default function ReportScreen({ navigation, route }) {
       {/* The heading. */}
       <Text style={styles.heading}>Report an item</Text>
       {/* A short tip. */}
-      <Text style={styles.lead}>The more clearly you describe it, the easier it is to match.</Text>
+      <Text style={styles.lead}>The more clearly you describe it, the easier it is to recognise.</Text>
       {/* The form, in create mode. */}
       <ReportForm mode="create" values={form.values} errors={form.errors} setField={form.setField} zones={zones} options={options} onSubmit={submit} submitting={submitting} problem={problem} />
     </Screen>

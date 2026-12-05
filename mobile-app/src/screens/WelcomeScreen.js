@@ -15,10 +15,10 @@ import { colors, spacing, typography } from '../theme';
 const POINTS = [
   // Point one: report what you lost or found.
   { icon: 'hand-left-outline', text: 'Report what you lost or found on campus' },
-  // Point two: see likely matches.
-  { icon: 'sparkles-outline', text: 'See likely matches, with the reasons why' },
-  // Point three: get it back safely.
-  { icon: 'shield-checkmark-outline', text: 'Get it back safely, checked by an administrator' },
+  // Point two: search what others have reported (matching and claims are not built yet, so they are not promised).
+  { icon: 'search-outline', text: 'Search what others have lost and found' },
+  // Point three: private details stay private.
+  { icon: 'shield-checkmark-outline', text: 'Private details stay private: only you and administrators see them' },
 ];
 
 // The first screen a signed-out person sees.
