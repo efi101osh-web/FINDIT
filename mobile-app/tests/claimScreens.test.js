@@ -15,6 +15,7 @@ import { fire, makeNavigation } from './helpers/navigation';
 
 // The text the tests type into the two boxes.
 const WHY = 'I lost these keys on Tuesday near the bench.';
+// The private proof the tests type in.
 const PROOF = 'The red tag says F-12 on the back.';
 // A valid claim on the found keys (report s2).
 const claim = { foundItemId: 's2', explanation: WHY, privateEvidence: PROOF };

@@ -45,6 +45,7 @@ function toUserView(user) {
 // Cloudinary can resize a photo when asked in its address: 480 pixels wide is plenty for a list card.
 const cardPhotoUrl = (url) => url.replace('/image/upload/', '/image/upload/w_480,c_limit,q_auto,f_auto/');
 
+// Turn a date into ISO text, or null when there is no date.
 const iso = (date) => (date ? new Date(date).toISOString() : null);
 
 // Builds the small public version of a report, used in lists.

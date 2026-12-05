@@ -15,7 +15,9 @@ export class ApiError extends Error {
     this.status = status;
     // Remember the short code that names the kind of failure.
     this.code = code;
+    // Remember the details of each wrong field.
     this.details = details; // [{ field, message }]
+    // Remember how long to wait, when the server said so.
     this.retryAfterSeconds = retryAfterSeconds; // set when the server says "wait this long" (HTTP 429)
   }
 }

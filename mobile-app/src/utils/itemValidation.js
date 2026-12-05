@@ -167,6 +167,7 @@ export function buildCreateBody(values) {
   // Add the brand only when something was typed.
   // Photos that were already uploaded (up to three).
   if (values.images && values.images.length > 0) body.images = values.images.map(({ url, publicId }) => ({ url, publicId }));
+  // Add the brand when something was typed.
   if (trimmed(values.brand)) body.brand = trimmed(values.brand);
   // Add the place detail only when something was typed.
   if (trimmed(values.locationDetail)) body.locationDetail = trimmed(values.locationDetail);
@@ -269,6 +270,7 @@ export function buildUpdateBody(item, values) {
   if (values.generalLocation !== item.generalLocation) {
     // Send the new zone.
     changes.generalLocation = values.generalLocation;
+    // Send the detail too when there is one.
     if (detail) changes.locationDetail = detail; // the server drops the old detail on a zone change
   } else if (detail !== trimmed(item.locationDetail)) {
     // Same zone: send the detail only when it changed (empty means remove).

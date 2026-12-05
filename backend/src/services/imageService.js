@@ -78,6 +78,7 @@ function createImageService({ config, fetchImpl = fetch }) {
     let response;
     // Hold what the answer says.
     let result;
+    // Try to send the photo.
     try {
       // Send the photo, but not wait forever.
       response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`, {

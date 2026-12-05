@@ -9,6 +9,7 @@ const { loadConfig } = require('../../src/config/env');
 // Load the app builder.
 const { createApp } = require('../../src/app');
 
+// A fake signing key, used only in tests (66 characters).
 const TEST_JWT_SECRET = 'test-only-signing-key-'.repeat(3); // 66 characters, used only in tests
 
 // Limits so high that ordinary tests never meet the rate limiter.

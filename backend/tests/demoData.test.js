@@ -8,6 +8,7 @@
 const mongoose = require('mongoose');
 // Load the models.
 const User = require('../src/models/User');
+// Load the report model.
 const Item = require('../src/models/Item');
 // Load the claim model.
 const Claim = require('../src/models/Claim');
@@ -15,13 +16,17 @@ const Claim = require('../src/models/Claim');
 const { DEMO_ACCOUNTS, DEMO_REPORTS, seedDemoData, removeDemoData, makeDemoPassword, dayAgo } = require('../src/services/demoDataService');
 // Load the real rules for a new report, and the password rules.
 const { createItemSchema } = require('../src/validators/itemValidators');
+// Load the password rule.
 const { newPassword } = require('../src/validators/fields');
 // Load the password helper.
 const createPasswordService = require('../src/services/passwordService');
 // Load the test helpers.
 const { makeTestApp } = require('./helpers/testConfig');
+// Load the helpers that connect to the test database.
 const { describeWithDatabase, connectTestDatabase, cleanUpTestDatabase } = require('./helpers/database');
+// Load the helpers that sign up and log in.
 const { registerViaApi, loginViaApi } = require('./helpers/users');
+// Load the helpers that make reports.
 const { createItem, validFound, validLost, call } = require('./helpers/items');
 
 // The fastest password setting, so tests are quick.

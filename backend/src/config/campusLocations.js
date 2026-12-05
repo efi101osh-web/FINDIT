@@ -234,10 +234,12 @@ function checkLocation(zoneCode, detail) {
   if (value.length < 3) return [{ field: 'locationDetail', message: 'Location detail must be at least 3 characters.' }];
   // It is too long.
   if (value.length > MAX_DETAIL_LENGTH) {
+    // Say what is wrong.
     return [{ field: 'locationDetail', message: `Location detail must be at most ${MAX_DETAIL_LENGTH} characters.` }];
   }
   // Hidden control characters are not allowed.
   if (/[\u0000-\u001F\u007F]/.test(value)) {
+    // Say what is wrong.
     return [{ field: 'locationDetail', message: 'Location detail contains characters that are not allowed.' }];
   }
   // No problems found.

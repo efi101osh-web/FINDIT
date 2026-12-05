@@ -2,11 +2,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 // Load the tools that draw a screen and click on it.
 import { render, screen, waitFor, within } from '@testing-library/react';
+// Load the tool that clicks and types like a person.
 import userEvent from '@testing-library/user-event';
 // Load the pretend backend.
 import { createFakeBackend, PASSWORD } from './fakeApi';
 // Load the dashboard and the token storage.
 import App from '../src/App';
+// Load the token storage.
 import { tokenStore } from '../src/api/client';
 
 // Chart.js needs a real drawing surface, which the pretend browser does not have, so use a stand-in.

@@ -57,6 +57,7 @@ export default function HomeScreen({ navigation }) {
   const [state, setState] = useState({ phase: 'loading', items: [], message: null });
   // True while the person pulls down to refresh.
   const [refreshing, setRefreshing] = useState(false);
+  // The number of the newest request, so a slow, old answer never replaces a newer one.
   const latestRequest = useRef(0); // so a slow, old answer never replaces a newer one
 
   // Load the reports for the chosen filter.
@@ -140,6 +141,7 @@ export default function HomeScreen({ navigation }) {
 
   // Pick what to show instead of cards: a spinner, an error with Try again, or an empty message.
   let empty = null;
+  // A spinner while loading, an error with Try again after a failure.
   if (state.phase === 'loading') empty = <LoadingView message="Loading reports…" />;
   else if (state.phase === 'error') empty = <ErrorView message={state.message} onRetry={() => load(filter)} />;
   else if (state.items.length === 0) empty = <EmptyState title="Nothing here yet" message={EMPTY_TEXT[filter]} />;

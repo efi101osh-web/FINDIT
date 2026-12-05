@@ -182,6 +182,7 @@ export function createFakeBackend() {
       found = [...found].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       // The page.
       const page = Number(query.page || 1);
+      // How many results fit on a page.
       const limit = Number(query.limit || 20);
       // The reply.
       return ok(found.slice((page - 1) * limit, page * limit).map(toRow), paging(page, limit, found.length));
@@ -198,7 +199,9 @@ export function createFakeBackend() {
       if ((body.status === 'CLOSED' && item.status === 'CLOSED') || (body.status === 'OPEN' && item.status !== 'CLOSED')) return fail(409, 'INVALID_STATE_TRANSITION', `A report that is ${item.status} cannot be changed to ${body.status} this way.`);
       // Make the change.
       item.status = body.status;
+      // Keep the reason when closing.
       item.closeReason = body.status === 'CLOSED' ? body.note : null;
+      // Keep the time when closing.
       item.closedAt = body.status === 'CLOSED' ? '2026-12-03T12:00:00.000Z' : null;
       // The reply.
       return ok({ item });
@@ -209,6 +212,7 @@ export function createFakeBackend() {
       const found = claims.filter((claim) => !query.status || claim.status === query.status).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       // The page.
       const page = Number(query.page || 1);
+      // How many results fit on a page.
       const limit = Number(query.limit || 20);
       // The reply: one row per claim, with the item's card and the claimant's name.
       return ok(found.slice((page - 1) * limit, page * limit).map(toClaimRow), paging(page, limit, found.length));
@@ -249,7 +253,9 @@ export function createFakeBackend() {
       const item = items.find((candidate) => candidate.id === claim.foundItemId);
       // Record the decision, the note and the time.
       claim.status = body.decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+      // Keep the note.
       claim.reviewNote = body.note || null;
+      // Keep the time of the decision.
       claim.reviewedAt = '2026-12-05T10:00:00.000Z';
       // The other waiting claims on the same report.
       const others = claims.filter((other) => other.foundItemId === item.id && other.id !== claim.id && other.status === 'PENDING');
@@ -259,8 +265,11 @@ export function createFakeBackend() {
         item.status = 'APPROVED_FOR_RETURN';
         // Each other waiting claim is rejected, with the same note the real server gives.
         for (const other of others) {
+          // Reject it.
           other.status = 'REJECTED';
+          // Give the reason.
           other.reviewNote = 'Another claim for this item was approved.';
+          // Record the time.
           other.reviewedAt = claim.reviewedAt;
         }
       } else if (others.length === 0) {
@@ -276,6 +285,7 @@ export function createFakeBackend() {
       const found = users.filter((user) => (!query.role || user.role === query.role) && (!query.accountStatus || user.accountStatus === query.accountStatus) && (!query.q || `${user.fullName} ${user.email}`.toLowerCase().includes(query.q.toLowerCase())));
       // The page.
       const page = Number(query.page || 1);
+      // How many results fit on a page.
       const limit = Number(query.limit || 20);
       // The reply.
       return ok(found.slice((page - 1) * limit, page * limit), paging(page, limit, found.length));

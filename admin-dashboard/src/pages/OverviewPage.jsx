@@ -8,9 +8,13 @@ import useLoad from '../utils/useLoad';
 import { STATUS_LABELS, STATUS_ORDER } from '../utils/labels';
 // Load the shared pieces.
 import StatCard from '../components/StatCard';
+// Load the chart.
 import ChartCanvas from '../components/ChartCanvas';
+// Load the reports table.
 import ReportsTable from '../components/ReportsTable';
+// Load the report panel.
 import ReportDetail from '../components/ReportDetail';
+// Load the message box.
 import Notice from '../components/Notice';
 
 // Chart colours (the FINDIT purple, and the warning colour used as a fill only).

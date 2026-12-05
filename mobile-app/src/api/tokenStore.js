@@ -12,6 +12,7 @@ const KEY = 'findit.token';
 export async function saveToken(token) {
   // Try to store the token securely.
   try {
+    // Save the token.
     await SecureStore.setItemAsync(KEY, token);
   } catch (error) {
     // storage unavailable: carry on without remembering the login
@@ -25,8 +26,8 @@ export async function readToken() {
     // Return it, or nothing when there is none.
     return (await SecureStore.getItemAsync(KEY)) || null;
   } catch (error) {
+    // Storage is unavailable: act as if nothing was saved.
     return null;
-  // Storage is unavailable: act as if nothing was saved.
   }
 }
 

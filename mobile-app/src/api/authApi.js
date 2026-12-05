@@ -34,6 +34,7 @@ export async function restoreSession() {
       // Report that nobody is logged in.
       return null;
     }
+    // Stay signed out on this screen.
     setToken(null); // the server could not be asked (no connection): stay signed out, but keep the saved login for next time
     // Pass the error on so the screen can explain it.
     throw error;

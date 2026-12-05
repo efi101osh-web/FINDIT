@@ -55,6 +55,7 @@ export function AuthProvider({ children }) {
       });
     // If the page closes first, ignore the answer.
     return () => {
+      // Mark the answer as old.
       cancelled = true;
     };
   }, []);

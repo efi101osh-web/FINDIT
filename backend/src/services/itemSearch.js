@@ -17,6 +17,7 @@ const { ACTIVE_ITEM_STATUSES, BROWSABLE_ITEM_STATUSES } = require('../config/con
 // Load the campus zones, because zone names are searchable.
 const { LOCATION_ZONES } = require('../config/campusLocations');
 
+// The most words of a search that are used.
 const MAX_WORDS = 5; // a search of many words is cut to the first few, to keep the query cheap
 
 // Makes special pattern characters harmless by putting a backslash in front of them.
@@ -88,6 +89,7 @@ function buildBrowseFilter({ q, reportType, category, colour, location, status, 
     filter.dateOccurred = {};
     // On or after the start date.
     if (dateFrom) filter.dateOccurred.$gte = dateFrom;
+    // On or before the end date.
     if (dateTo) filter.dateOccurred.$lte = dateTo; // stored at midnight, so this includes that whole day
   }
   // Build the word conditions when there is search text.

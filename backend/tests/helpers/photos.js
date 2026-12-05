@@ -44,7 +44,10 @@ function makeFakeCloudinary({ behaviour = 'ok' } = {}) {
     // Pretend Cloudinary refused.
     if (behaviour === 'refuse') return { ok: false, status: 401, json: async () => ({ error: { message: 'Invalid api_key 111222333444' } }) };
     // Pretend Cloudinary sent something that is not JSON.
-    if (behaviour === 'garbage') return { ok: true, status: 200, json: async () => { throw new Error('not json'); } };
+    if (behaviour === 'garbage') return { ok: true, status: 200, json: async () => {
+      // Pretend the reply cannot be read.
+      throw new Error('not json');
+    } };
     // A new made-up photo each time.
     const id = `p${calls.length}`;
     // Answer the way Cloudinary does.

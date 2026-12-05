@@ -6,6 +6,7 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 jest.mock('expo-secure-store', () => {
   // The in-memory box.
   const box = new Map();
+  // Hand back the pretend module.
   return {
     // Expose the box so that tests can look inside.
     __box: box,
@@ -13,16 +14,17 @@ jest.mock('expo-secure-store', () => {
     getItemAsync: jest.fn(async (key) => (box.has(key) ? box.get(key) : null)),
     // Save an item.
     setItemAsync: jest.fn(async (key, value) => {
+      // Save it in the box.
       box.set(key, value);
     }),
     // Delete an item.
     deleteItemAsync: jest.fn(async (key) => {
+      // Remove it from the box.
       box.delete(key);
     }),
   };
 });
 
-// Extra checks such as expect(element).toBeOnTheScreen() and .toHaveProp(...)
 // The camera and gallery picker does not exist in tests, so a pretend one is used.
 // A test sets what the person "picks" with __next(...) and can look at how it was called.
 jest.mock('expo-image-picker', () => {
@@ -30,10 +32,17 @@ jest.mock('expo-image-picker', () => {
   let next = { canceled: true, assets: [] };
   // What the camera permission answer is.
   let cameraAllowed = true;
+  // Hand back the pretend picker.
   return {
     // Tests use these to set the next pick and the permission answer.
-    __next: (result) => { next = result; },
-    __cameraAllowed: (allowed) => { cameraAllowed = allowed; },
+    __next: (result) => {
+      // Remember what the next pick returns.
+      next = result;
+    },
+    __cameraAllowed: (allowed) => {
+      // Remember the permission answer.
+      cameraAllowed = allowed;
+    },
     requestCameraPermissionsAsync: jest.fn(async () => ({ granted: cameraAllowed })),
     launchCameraAsync: jest.fn(async () => next),
     launchImageLibraryAsync: jest.fn(async () => next),
@@ -47,19 +56,25 @@ jest.mock('expo-file-system', () => {
   class File {
     // Remember the address and work out the name from it.
     constructor(uri) {
+      // Keep the address.
       this.uri = uri;
+      // Work out the file name from the address.
       this.name = String(uri).split('/').pop();
+      // Every pretend file is a JPEG picture.
       this.type = 'image/jpeg';
     }
 
     // The file's bytes (a few made-up ones).
     async bytes() {
+      // Return the bytes.
       return new Uint8Array([255, 216, 255]);
     }
   }
+  // Hand back the pretend module.
   return { File };
 });
 
+// Add extra checks such as expect(element).toBeOnTheScreen() and .toHaveProp(...).
 expect.extend(require('@testing-library/react-native/matchers'));
 
 // Every test starts with the same sample reports, a fresh PRETEND SERVER that the app's real client

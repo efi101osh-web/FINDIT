@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 // Load the helpers that clean up after each test.
 import { afterEach } from 'vitest';
+// Load the function that clears the pretend page.
 import { cleanup } from '@testing-library/react';
 
 // After every test, remove what it drew on the pretend page and forget any saved login.

@@ -141,6 +141,7 @@ const ACTIVE_CLAIM_STATUSES = Object.freeze([
 // The most photos one report can have.
 const MAX_IMAGES_PER_ITEM = 3;
 
+// Make these available to other files.
 module.exports = {
   REPORT_TYPES,
   CATEGORIES,

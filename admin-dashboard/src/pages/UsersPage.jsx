@@ -6,12 +6,17 @@ import { listUsers, updateUser } from '../api/adminApi';
 import { useAuth } from '../context/AuthContext';
 // Load the helpers.
 import useLoad from '../utils/useLoad';
+// Load the helper that waits until typing stops.
 import useDebounced from '../utils/useDebounced';
+// Load the role names and the date helper.
 import { ROLE_LABELS, formatDate } from '../utils/labels';
 // Load the shared pieces.
 import { AccountBadge } from '../components/Badge';
+// Load the pop-up that asks for a reason.
 import ActionDialog from '../components/ActionDialog';
+// Load the page buttons.
 import Pagination from '../components/Pagination';
+// Load the message box.
 import Notice from '../components/Notice';
 
 // How many accounts appear on one page.
@@ -66,11 +71,21 @@ export default function UsersPage() {
       <div className="toolbar">
         <label className="field">
           <span>Search</span>
-          <input type="search" value={search} placeholder="Name or email…" onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+          <input type="search" value={search} placeholder="Name or email…" onChange={(event) => {
+            // Remember what was typed.
+            setSearch(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }} />
         </label>
         <label className="field">
           <span>Role</span>
-          <select value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
+          <select value={role} onChange={(event) => {
+            // Remember the chosen role.
+            setRole(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }}>
             <option value="">All</option>
             {Object.entries(ROLE_LABELS).map(([code, label]) => (
               <option key={code} value={code}>
@@ -81,7 +96,12 @@ export default function UsersPage() {
         </label>
         <label className="field">
           <span>Account</span>
-          <select value={accountStatus} onChange={(event) => { setAccountStatus(event.target.value); setPage(1); }}>
+          <select value={accountStatus} onChange={(event) => {
+            // Remember the chosen account status.
+            setAccountStatus(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }}>
             <option value="">All</option>
             <option value="ACTIVE">Active</option>
             <option value="SUSPENDED">Suspended</option>
@@ -129,11 +149,21 @@ export default function UsersPage() {
                         {person.id === me.id ? (
                           <span className="muted">This is you</span>
                         ) : person.accountStatus === 'ACTIVE' ? (
-                          <button type="button" className="btn btn-small btn-outline" onClick={() => { setMessage(null); setAction({ kind: 'suspend', user: person }); }} aria-label={`Suspend ${person.fullName}`}>
+                          <button type="button" className="btn btn-small btn-outline" onClick={() => {
+                              // Forget the last message.
+                              setMessage(null);
+                              // Ask the administrator to confirm suspending this account.
+                              setAction({ kind: 'suspend', user: person });
+                            }} aria-label={`Suspend ${person.fullName}`}>
                             Suspend
                           </button>
                         ) : (
-                          <button type="button" className="btn btn-small btn-outline" onClick={() => { setMessage(null); setAction({ kind: 'reactivate', user: person }); }} aria-label={`Reactivate ${person.fullName}`}>
+                          <button type="button" className="btn btn-small btn-outline" onClick={() => {
+                              // Forget the last message.
+                              setMessage(null);
+                              // Ask the administrator to confirm reactivating this account.
+                              setAction({ kind: 'reactivate', user: person });
+                            }} aria-label={`Reactivate ${person.fullName}`}>
                             Reactivate
                           </button>
                         )}

@@ -26,6 +26,7 @@ export function OptionsProvider({ children }) {
       });
     // If the screen closes first, ignore the answer.
     return () => {
+      // Mark the answer as old.
       cancelled = true;
     };
   }, []);

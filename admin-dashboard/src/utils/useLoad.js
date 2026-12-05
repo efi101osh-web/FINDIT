@@ -50,6 +50,7 @@ export default function useLoad(loader, deps) {
     load();
     // When the screen goes away, make any answer still on its way count as "old".
     return () => {
+      // Count it as old.
       latest.current += 1;
     };
   }, [load]);

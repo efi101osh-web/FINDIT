@@ -26,9 +26,11 @@ const ALLOWED_ENVIRONMENTS = ['development', 'test', 'production'];
 const DEFAULT_PORT = '4000';
 // The default database name inside the cluster.
 const DEFAULT_DB_NAME = 'findit';
+// The website address the admin dashboard uses while you work on it (Vite's address).
 const DEFAULT_CORS_ORIGINS = 'http://localhost:5173'; // the admin dashboard's dev address (Vite)
 // Login tokens last 7 days by default.
 const DEFAULT_JWT_EXPIRES_IN = '7d';
+// The longest a login token may last: 30 days. Tokens cannot be taken back, so they are kept short-lived.
 const MAX_JWT_LIFETIME_MINUTES = 30 * 24 * 60; // 30 days: tokens cannot be revoked, so keep them short-lived
 // How much work each password scramble costs by default.
 const DEFAULT_BCRYPT_ROUNDS = 12;
@@ -114,6 +116,7 @@ function parseCorsOrigins(raw) {
         // Say so.
         throw new Error('Invalid CORS_ORIGINS. "*" (allow everyone) is not permitted. List each website.');
       }
+      // Tidy the address: lower case, and forgive one slash at the end.
       const origin = item.replace(/\/$/, '').toLowerCase(); // forgive one trailing slash
       // It must look like http://host:port, with no path.
       if (!/^https?:\/\/[^/\s]+$/.test(origin)) {
@@ -292,7 +295,9 @@ function parseRateLimits(env) {
 function parseCloudinary(env) {
   // Read the three settings as trimmed text.
   const cloudName = String(env.CLOUDINARY_CLOUD_NAME || '').trim();
+  // The API key.
   const apiKey = String(env.CLOUDINARY_API_KEY || '').trim();
+  // The API secret.
   const apiSecret = String(env.CLOUDINARY_API_SECRET || '').trim();
   // None set: photos are simply switched off.
   if (!cloudName && !apiKey && !apiSecret) return undefined;
@@ -304,14 +309,17 @@ function parseCloudinary(env) {
   ].filter(([, value]) => !value).map(([name]) => name);
   // Say which ones are missing.
   if (missing.length > 0) {
+    // Refuse to start, and name the missing ones.
     throw new Error(`Cloudinary is only partly set up. Also set: ${missing.join(', ')}.`);
   }
   // A leftover < > placeholder means the real value was never pasted in.
   if (/[<>\s]/.test(cloudName + apiKey + apiSecret)) {
+    // Refuse to start, and say how to fix it.
     throw new Error('A CLOUDINARY_ setting contains spaces or < > signs. Replace the whole placeholder, including the < and > signs, with the real value.');
   }
   // The cloud name goes into web addresses, so allow only safe characters.
   if (!/^[A-Za-z0-9_-]{2,60}$/.test(cloudName)) {
+    // Refuse to start, and say where to find the right name.
     throw new Error('Invalid CLOUDINARY_CLOUD_NAME. Use the "Cloud name" shown on your Cloudinary dashboard (letters, digits, - and _).');
   }
   // Hand back the three values.

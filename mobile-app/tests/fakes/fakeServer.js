@@ -132,6 +132,7 @@ export function createFakeServer() {
       const email = String(body.email || '').trim().toLowerCase();
       // Refuse fields the sign-up form must not send.
       if (Object.keys(body).some((key) => !['fullName', 'email', 'password', 'phoneNumber', 'contactPreference'].includes(key))) {
+        // Refuse the request.
         return fail(400, 'VALIDATION_ERROR', 'Some fields are invalid.', Object.keys(body).filter((key) => !['fullName', 'email', 'password'].includes(key)).map((field) => ({ field, message: 'This field is not accepted.' })));
       }
       // Refuse an email that is already used.
@@ -144,6 +145,7 @@ export function createFakeServer() {
       return ok(session(user), { status: 201 });
     }
 
+    // Find who is logged in. Everything below needs a login.
     const me = authedUser(headers); // everything below needs a login
     // Who am I?
     if (method === 'GET' && (path === '/auth/me' || path === '/users/me')) return ok({ user: toView(me) });
@@ -269,6 +271,7 @@ export function createFakeServer() {
     if (behaviour.hang) {
       // Wait until the request is cancelled.
       await new Promise((resolve, reject) => {
+        // Reject when the request is cancelled.
         if (init.signal) init.signal.addEventListener('abort', () => reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })));
       });
     }

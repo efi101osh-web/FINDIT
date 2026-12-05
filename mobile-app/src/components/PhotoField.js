@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 // Load the shared button and message box.
 import Button from './Button';
+// Load the message box.
 import Notice from './Notice';
 // Load the function that sends a photo to the server.
 import { uploadPhoto } from '../api/uploadApi';
@@ -37,6 +38,7 @@ export default function PhotoField({ photos, onChange }) {
     setProblem(null);
     // Will hold what the picker returns.
     let result;
+    // Try to open the camera or the gallery.
     try {
       // The camera asks permission first.
       if (source === 'camera') {
@@ -46,6 +48,7 @@ export default function PhotoField({ photos, onChange }) {
         if (!permission.granted) {
           // Show the explanation and stop.
           setProblem("FINDIT needs permission to use the camera. You can allow it in your phone's settings.");
+          // Stop here.
           return;
         }
         // Open the camera.
@@ -57,6 +60,7 @@ export default function PhotoField({ photos, onChange }) {
     } catch (error) {
       // The camera or gallery could not be opened.
       setProblem('Could not open the camera or the gallery.');
+      // Stop here.
       return;
     }
     // The person closed the picker without choosing anything.
@@ -64,6 +68,7 @@ export default function PhotoField({ photos, onChange }) {
 
     // Show the busy state while uploading.
     setBusy(true);
+    // Try to upload the photo.
     try {
       // Send the photo to the server and keep its stored address.
       const photo = await uploadPhoto(result.assets[0]);
@@ -80,6 +85,7 @@ export default function PhotoField({ photos, onChange }) {
   // Take one photo off the report (it stays stored, but is no longer attached).
   const remove = (photo) => onChange(photos.filter((item) => item.publicId !== photo.publicId));
 
+  // Show the photos and the buttons.
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>Photos (optional)</Text>

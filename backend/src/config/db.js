@@ -115,6 +115,7 @@ function secretsFromUri(uri) {
   const [, user, pass] = match;
   // Also work out the password with any %-codes turned back into characters.
   const decoded = (() => {
+    // Try to decode it.
     try {
       // Turn the %-codes back into characters.
       return decodeURIComponent(pass);

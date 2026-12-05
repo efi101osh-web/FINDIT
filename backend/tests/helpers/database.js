@@ -42,6 +42,7 @@ async function connectTestDatabase() {
     // Apply the workaround for the Jest driver problem.
     driverOptions: TEST_DRIVER_OPTIONS,
   });
+  // Build the indexes (for example the unique email) before any test runs.
   await initModels(); // build the indexes (e.g. the unique email) before any test runs
   // Return the name that was used.
   return dbName;

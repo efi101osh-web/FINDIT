@@ -2,14 +2,19 @@
 import { useState } from 'react';
 // Load the sign-in details and the places list.
 import { AuthProvider, useAuth } from './context/AuthContext';
+// Load the places list.
 import { OptionsProvider } from './context/OptionsContext';
 // Load the frame and the screens.
 import Layout from './components/Layout';
+// Load the sign-in screen.
 import LoginPage from './pages/LoginPage';
+// Load the overview screen.
 import OverviewPage from './pages/OverviewPage';
+// Load the reports screen.
 import ReportsPage from './pages/ReportsPage';
 // Load the claims screen.
 import ClaimsPage from './pages/ClaimsPage';
+// Load the users screen.
 import UsersPage from './pages/UsersPage';
 
 // Chooses what to show: a loading note, the sign-in screen, or the dashboard.

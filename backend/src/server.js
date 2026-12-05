@@ -38,6 +38,7 @@ async function main() {
   let config;
   // Try to read and check the settings.
   try {
+    // Read the settings from the environment.
     config = loadConfigFromProcess();
   } catch (err) {
     // The settings are wrong: stop with a plain explanation.
@@ -131,11 +132,13 @@ async function main() {
   function shutdown(signal) {
     // Say that shutting down has begun.
     console.log(`\n${signal} received. Shutting down...`);
+    // Stop reporting a lost connection, because closing the database on purpose is not a loss.
     detachConnectionLogging(); // closing the database on purpose is not a "lost connection"
     // Stop accepting new requests, then run this when finished.
     server.close(async () => {
       // Close the database connection,
       try {
+        // Close it.
         await disconnectDatabase();
       } finally {
         // and then stop the program cleanly (0 means success).

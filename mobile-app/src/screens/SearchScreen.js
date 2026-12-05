@@ -273,6 +273,7 @@ export default function SearchScreen({ navigation }) {
 
   // Pick what to show instead of cards: a spinner, an error with Try again, or an empty message.
   let empty = null;
+  // A spinner while searching, an error with Try again after a failure.
   if (state.phase === 'loading') empty = <LoadingView message="Searching…" />;
   else if (state.phase === 'error') empty = <ErrorView message={state.message} onRetry={() => run()} />;
   else if (state.items.length === 0) {

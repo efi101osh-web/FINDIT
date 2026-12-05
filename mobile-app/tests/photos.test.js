@@ -6,12 +6,19 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import * as ImagePicker from 'expo-image-picker';
 // Load what is being tested.
 import PhotoField, { MAX_PHOTOS } from '../src/components/PhotoField';
+// The card that shows one report.
 import ItemCard from '../src/components/ItemCard';
+// The screen that shows one report.
 import ItemDetailsScreen from '../src/screens/ItemDetailsScreen';
+// The helper that makes a smaller photo address.
 import { resizedPhotoUrl } from '../src/utils/photos';
+// The call that sends a photo.
 import { uploadPhoto } from '../src/api/uploadApi';
+// The calls about reports.
 import * as itemsApi from '../src/api/itemsApi';
+// The error type the server's refusals become.
 import { ApiError } from '../src/api/ApiError';
+// The pretend navigation the screens are given.
 import { makeNavigation } from './helpers/navigation';
 
 // One stored photo, as the server returns it.

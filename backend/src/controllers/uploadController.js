@@ -16,10 +16,12 @@ function createUploadController({ images }) {
     async uploadImage(req, res) {
       // Only report photos exist for now; profile pictures may come later.
       if (req.body.purpose !== 'ITEM') {
+        // Refuse the request.
         throw ApiError.validation([{ field: 'purpose', message: 'purpose must be ITEM.' }]);
       }
       // No file came with the request.
       if (!req.file) {
+        // Refuse the request.
         throw ApiError.validation([{ field: 'image', message: 'Choose a photo to upload.' }]);
       }
       // Look at the file's first bytes to see what it really is.

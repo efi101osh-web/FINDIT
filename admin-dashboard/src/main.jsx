@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 // Load the look of the dashboard (colours first, then everything else).
 import './styles/variables.css';
+// Load the rest of the styling.
 import './styles/app.css';
 
 // Draw the dashboard inside the empty <div id="root"> on the page.

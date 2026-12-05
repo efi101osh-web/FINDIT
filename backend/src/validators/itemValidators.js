@@ -101,6 +101,7 @@ const images = z
     { error: 'Photos must be a list.' }
   )
   .max(MAX_IMAGES_PER_ITEM, `A report can have at most ${MAX_IMAGES_PER_ITEM} photos.`);
+// Where a found item is kept (private, 1 to 200 characters).
 const privateStorageLocation = text('Storage location', 1, 200);
 
 // Adds the location rules (which depend on the chosen zone) as problems on the right field.

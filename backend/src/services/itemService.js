@@ -95,6 +95,7 @@ function createItemService({ images }) {
 
       // Anyone else sees only the public view.
       if (!owner && !admin) {
+        // Return the public view.
         return toItemDetail(item, user._id); // the public view: no private fields at all
       }
       // Only now are the private fields loaded from the database.
@@ -183,6 +184,7 @@ function createItemService({ images }) {
         const zone = changes.generalLocation ?? item.generalLocation;
         // The place detail after the change.
         let detail;
+        // Choose the detail: the new one, or none when the zone changed.
         if (changes.locationDetail !== undefined) detail = changes.locationDetail; // may be null (clear)
         else if (zone !== item.generalLocation) detail = undefined; // the zone changed, so the old detail no longer applies
         // Nothing was sent for the detail and the zone is the same, so keep the old detail.
@@ -206,9 +208,11 @@ function createItemService({ images }) {
         // Swap in the new list.
         item.images = changes.images;
       }
+      // Go through the fields that can be edited.
       for (const field of EDITABLE_FIELDS) {
         // Skip fields that were not sent.
         if (changes[field] === undefined) continue;
+        // Save the new value (null clears the field).
         item[field] = changes[field] === null ? undefined : changes[field]; // null clears the field
       }
       // Save to the database (this re-runs the model's checks).

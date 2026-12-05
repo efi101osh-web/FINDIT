@@ -2,6 +2,7 @@
 import { useState } from 'react';
 // Load the sign-in details.
 import { useAuth } from '../context/AuthContext';
+// Load the message box.
 import Notice from '../components/Notice';
 
 // Asks for an email and password and signs the administrator in.
@@ -21,9 +22,11 @@ export default function LoginPage() {
   async function submit(event) {
     // Do not reload the page.
     event.preventDefault();
-    // Forget the old message and show that something is happening.
+    // Forget the old message.
     setProblem(null);
+    // Show that something is happening.
     setBusy(true);
+    // Try to sign in.
     try {
       // Ask the server. On success the dashboard replaces this screen.
       await signIn(email.trim(), password);

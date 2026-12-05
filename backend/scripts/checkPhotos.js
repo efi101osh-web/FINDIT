@@ -35,6 +35,7 @@ async function tryUploadWithoutFolder({ config, fetchImpl }) {
   form.append('timestamp', timestamp);
   // The proof that this is really us.
   form.append('signature', signature);
+  // Try the upload.
   try {
     // Send it, but not wait forever.
     const response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(20000) });
@@ -57,6 +58,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
   if (!config.cloudName) {
     // Say what to do.
     complain('The CLOUDINARY_ settings are not in backend/.env. Follow documentation/SETUP_GUIDE.md Part 10.');
+    // Report failure.
     return 1;
   }
 
@@ -64,6 +66,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
   say(`Asking Cloudinary about the cloud "${config.cloudName}" (API key ending in ${String(config.cloudinaryApiKey || '').slice(-4)})...`);
   // Will hold Cloudinary's answer.
   let response;
+  // Try to ask Cloudinary.
   try {
     // Cloudinary's "ping" answers "ok" only when the key and secret belong to this cloud.
     response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/ping`, {
@@ -75,6 +78,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
   } catch (err) {
     // No internet, or Cloudinary could not be reached.
     complain('Could not reach Cloudinary. Check your internet connection and try again.');
+    // Report failure.
     return 1;
   }
 
@@ -82,13 +86,16 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
   if (response.status === 401 || response.status === 403 || response.status === 404) {
     // Say what to check, without printing any secret.
     complain(`Cloudinary did not accept the settings (answer ${response.status}).`);
+    // Say where to look.
     complain('Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET on your Cloudinary dashboard.');
+    // Report failure.
     return 1;
   }
   // Any other problem.
   if (!response.ok) {
     // Say what came back.
     complain(`Cloudinary answered with an unexpected status (${response.status}). Try again in a minute.`);
+    // Report failure.
     return 1;
   }
   // The key and secret are accepted.
@@ -96,6 +103,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
 
   // Now the question that matters: will Cloudinary really store a picture?
   say('Trying a real test upload of a 1 pixel picture...');
+  // Try the real upload.
   try {
     // Send it through the same code the server uses for report photos (it prints Cloudinary's own reason if it refuses).
     const stored = await createImageService({ config, fetchImpl }).upload(TINY_PNG, 'image/png');
@@ -103,10 +111,12 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
     say(`Cloudinary stored the test picture (${stored.publicId}). Photo upload is ready.`);
     // Tell the person about the leftover.
     say('That 1 pixel picture is in your Cloudinary Media Library, in the folder findit/items. You can delete it there.');
+    // Report success.
     return 0;
   } catch (err) {
     // Cloudinary took the key but would not store the picture.
     complain('Cloudinary would NOT store a picture with these settings, so photo upload is NOT ready.');
+    // Point to Cloudinary's own reason.
     complain('Look for the line "Cloudinary refused the upload:" above: it is Cloudinary\'s own reason.');
     // Find out whether the folder or the key is the problem, by trying once with no folder.
     say('Trying once more with NO folder, to find out whether the key or the folder is refused...');
@@ -120,6 +130,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
       complain('The server always puts photos in that folder, so photos still fail. Report this result: the fix is in how the server names the folder.');
       // Tell the person about the leftover.
       complain('That 1 pixel picture is now in your Media Library (not in a folder). You can delete it.');
+      // Report failure.
       return 1;
     }
     // Refused again: the key (or the account) is the problem.
@@ -129,6 +140,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
     complain('If it says "missing permissions", the usual cause is this key\'s ROLE: only the key named Root always has full rights. On Cloudinary: Settings, API Keys, click the three dots next to this key, Assign Roles, tick Master Admin, save (Cloudinary emails you a code). Or put the Root key and its secret in backend/.env.');
     // The last resort.
     complain('If that does not help, contact Cloudinary support with the exact "missing permissions" message.');
+    // Report failure.
     return 1;
   }
 }
@@ -137,6 +149,7 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
 async function main() {
   // Will hold the settings.
   let config;
+  // Try to read the settings.
   try {
     // Read and check backend/.env.
     config = loadConfigFromProcess();
@@ -145,6 +158,7 @@ async function main() {
     console.error(`Settings problem: ${err.message}`);
     // Point to the file to fix.
     console.error('Fix it in backend/.env (see backend/.env.example).');
+    // Report failure.
     return 1;
   }
   // Run the check.
@@ -154,7 +168,10 @@ async function main() {
 // Only run when started with `npm run check:photos`, not when a test loads this file.
 if (require.main === module) {
   // Run the check and set the exit code.
-  main().then((code) => { process.exitCode = code; });
+  main().then((code) => {
+    // Tell the computer whether the check passed (0) or failed.
+    process.exitCode = code;
+  });
 }
 
 // Make the check available to tests.

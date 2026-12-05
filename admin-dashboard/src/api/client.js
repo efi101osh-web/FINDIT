@@ -12,6 +12,7 @@ const TOKEN_KEY = 'findit_admin_token';
 export const tokenStore = {
   // Read the token, or null when there is none (or the browser blocks storage).
   get() {
+    // Try to read it.
     try {
       // Look it up.
       return window.sessionStorage.getItem(TOKEN_KEY);
@@ -22,6 +23,7 @@ export const tokenStore = {
   },
   // Remember a token.
   set(token) {
+    // Try to save it.
     try {
       // Save it.
       window.sessionStorage.setItem(TOKEN_KEY, token);
@@ -31,6 +33,7 @@ export const tokenStore = {
   },
   // Forget the token.
   clear() {
+    // Try to remove it.
     try {
       // Remove it.
       window.sessionStorage.removeItem(TOKEN_KEY);
@@ -100,6 +103,7 @@ export async function request(path, { method = 'GET', body, query, timeoutMs = T
 
   // Will hold the server's answer.
   let response;
+  // Try the request.
   try {
     // Send the request.
     response = await fetch(`${API_URL}${path}${toQueryString(query)}`, {

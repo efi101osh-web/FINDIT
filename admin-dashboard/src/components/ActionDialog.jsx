@@ -15,6 +15,7 @@ export default function ActionDialog({ title, message, noteLabel, noteRequired =
   useEffect(() => {
     // Close when Escape is pressed (but not in the middle of saving).
     const onKey = (event) => {
+      // Cancel on Escape, unless saving.
       if (event.key === 'Escape' && !busy) onCancel();
     };
     // Listen for key presses.
@@ -33,12 +34,14 @@ export default function ActionDialog({ title, message, noteLabel, noteRequired =
     if (noteRequired && !cleaned) {
       // Say so and stop.
       setProblem('Please write a short reason.');
+      // Stop here.
       return;
     }
     // Show that something is happening.
     setBusy(true);
     // Forget any earlier problem.
     setProblem(null);
+    // Try to do the action.
     try {
       // Do the work. The caller closes this pop-up when it succeeds.
       await onConfirm(cleaned);

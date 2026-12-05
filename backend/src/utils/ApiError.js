@@ -18,16 +18,19 @@ class ApiError extends Error {
     this.status = status;
     // The stable code that apps can check.
     this.code = code;
+    // Remember the details.
     this.details = details; // only used for validation errors: [{ field, message }]
   }
 
   // 400: the request had invalid input.
   static validation(details, message = 'Some fields are invalid.') {
+    // Build the error.
     return new ApiError(400, 'VALIDATION_ERROR', message, details);
   }
 
   // 401: the caller is not logged in.
   static unauthenticated(message = 'Please log in to continue.') {
+    // Build the error.
     return new ApiError(401, 'UNAUTHENTICATED', message);
   }
 
@@ -39,26 +42,31 @@ class ApiError extends Error {
 
   // 403: the account is suspended.
   static accountSuspended() {
+    // Build the error.
     return new ApiError(403, 'ACCOUNT_SUSPENDED', 'This account has been suspended. Please contact the administrators.');
   }
 
   // 403: logged in, but not allowed to do this.
   static forbidden(message = 'You are not allowed to do that.') {
+    // Build the error.
     return new ApiError(403, 'FORBIDDEN', message);
   }
 
   // 404: there is no such thing.
   static notFound(message = 'Not found.') {
+    // Build the error.
     return new ApiError(404, 'NOT_FOUND', message);
   }
 
   // 409: that status change is not allowed.
   static invalidTransition(message) {
+    // Build the error.
     return new ApiError(409, 'INVALID_STATE_TRANSITION', message);
   }
 
   // 409: the request clashes with existing data.
   static conflict(message, details) {
+    // Build the error.
     return new ApiError(409, 'CONFLICT', message, details);
   }
 
@@ -87,7 +95,9 @@ class ApiError extends Error {
     return new ApiError(502, 'UPLOAD_FAILED', message);
   }
 
+  // 429: too many requests.
   static rateLimited(message = 'Too many requests. Please wait a while and try again.') {
+    // Build the error.
     return new ApiError(429, 'RATE_LIMITED', message);
   }
 }

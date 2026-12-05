@@ -144,6 +144,7 @@ export function updateRecord(id, changes) {
   if (changes.images !== undefined) {
     // Keep the card photo in step with the first photo.
     record.images = changes.images.map(({ url, publicId }) => ({ url, publicId }));
+    // Show the first photo on the card, or none.
     record.image = record.images.length > 0 ? { url: record.images[0].url } : null;
   }
   // Copy each plain field that was sent.
@@ -154,6 +155,7 @@ export function updateRecord(id, changes) {
   if (changes.generalLocation !== undefined && changes.generalLocation !== record.generalLocation) {
     // Use the new zone.
     record.generalLocation = changes.generalLocation;
+    // Clear the old detail.
     record.locationDetail = null; // the old detail means nothing in a different zone
   }
   // A new place detail replaces the old one.
@@ -172,6 +174,7 @@ export function closeRecord(id, reason) {
   if (!record.isMine) throw new ApiError('Only the person who wrote this report can do that.', { status: 403, code: 'FORBIDDEN' });
   // Only open or possible-match reports can be closed.
   if (!EDITABLE_STATUSES.includes(record.status)) {
+    // Refuse.
     throw new ApiError('This report cannot be closed in its current state.', { status: 409, code: 'INVALID_STATE_TRANSITION' });
   }
   // Mark it closed.

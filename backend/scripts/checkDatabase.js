@@ -21,6 +21,7 @@ async function main() {
   let config;
   // Try to read and check the settings.
   try {
+    // Read the settings from the environment.
     config = loadConfigFromProcess();
   } catch (err) {
     // Say what is wrong with the settings.

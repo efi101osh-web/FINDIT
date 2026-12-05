@@ -14,6 +14,7 @@ import SwitchRow from './SwitchRow';
 import Button from './Button';
 // Load the message box.
 import Notice from './Notice';
+// Load the photo picker.
 import PhotoField from './PhotoField';
 // Load the plain-English names.
 import { CATEGORY_LABELS, COLOUR_LABELS, TIME_BAND_LABELS, labelFor } from '../utils/labels';

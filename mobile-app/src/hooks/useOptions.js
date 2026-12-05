@@ -46,6 +46,7 @@ export function useOptions() {
         // Show the error, if this screen is still open.
         if (alive) setState({ options: null, error });
       });
+    // Give React a function to run when the screen goes away.
     return () => {
       // Cleanup: mark this screen as gone.
       alive = false;

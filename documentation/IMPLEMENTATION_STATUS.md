@@ -500,6 +500,20 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 | `npm run test:live` (the live test) | ⏳ **Not re-run** after its comments were added (it needs a running backend and database). The syntax-tree check shows it is unchanged apart from comments |
 | The phone | ⏳ Still pending, as before |
 
+### Comments on older code that was missed, 2026-12-05
+**A change to the code files that adds comments only** ([DECISIONS.md](DECISIONS.md) D-044). No feature was added or changed, so no stage moved. After the claims work, a scan for statements with no comment above them found gaps in older code (the 2026-12-03 pass had left second and third statements under one comment, inline handlers and similar). They are now filled.
+
+| Check | Result |
+|---|---|
+| What was added | **51 files, 236 lines added, 17 lines removed.** The 17 removed lines are not code being changed: 14 are one-line handlers that were written out over several lines so each statement can carry its comment (4 on the dashboard's Reports page, 5 on its Users page, 1 retry button in the app, 1 in the photo check script, 3 in two test helpers), 1 is a comment that sat below its line and was moved above it, 1 is an old comment that was in the wrong place (replaced by a correct one) and 1 is a comment reworded. Backend source and scripts 16 files, backend tests 4, app code 11, app tests 5, dashboard code 12, dashboard tests 3 |
+| Comment-only proof | ✅ For every changed file, the syntax tree before and after (comments and positions removed) was compared with a throwaway script (kept outside the repository): **identical in all 51 files**. The comparison was shown to work: a one-digit change planted on purpose (a status code 429 turned into 428) was reported as a difference, then undone |
+| Comment scan | ✅ **0 statements without a comment** in `backend/src`, `backend/scripts`, `mobile-app/src` and `admin-dashboard/src`, in the pretend servers and test helpers, and at the top level of every test file (imports and setup). Inside individual tests, steps that share the comment above them are left as they were, which D-044 allows ("plus the key steps") |
+| `npm run test:db` in `backend` | ✅ **581 of 581 pass** (real throwaway MongoDB), run after the last change |
+| `npm test` in `mobile-app` | ✅ **453 of 453 pass** (27 suites) |
+| `npm test` and `npm run build` in `admin-dashboard` | ✅ **53 of 53 pass**; the production build works |
+| `npm run test:live`, and the Android and web bundles | ⏳ **Not re-run** after this pass (they need a running backend, or Expo). The syntax-tree check shows the app code is unchanged apart from comments |
+| The phone and the laptop | ⏳ Still pending, as before |
+
 ## 5. Known issues and open decisions
 
 | ID | Item | Decide / fix at |

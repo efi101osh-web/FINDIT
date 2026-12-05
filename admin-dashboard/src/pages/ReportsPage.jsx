@@ -4,13 +4,19 @@ import { useState } from 'react';
 import { listItems, setItemStatus } from '../api/adminApi';
 // Load the helpers.
 import useLoad from '../utils/useLoad';
+// Load the helper that waits until typing stops.
 import useDebounced from '../utils/useDebounced';
+// Load the status names.
 import { STATUS_LABELS, STATUS_ORDER } from '../utils/labels';
 // Load the shared pieces.
 import ReportsTable from '../components/ReportsTable';
+// Load the report panel.
 import ReportDetail from '../components/ReportDetail';
+// Load the pop-up that asks for a reason.
 import ActionDialog from '../components/ActionDialog';
+// Load the page buttons.
 import Pagination from '../components/Pagination';
+// Load the message box.
 import Notice from '../components/Notice';
 
 // How many reports appear on one page.
@@ -75,11 +81,21 @@ export default function ReportsPage() {
       <div className="toolbar">
         <label className="field">
           <span>Search</span>
-          <input type="search" value={search} placeholder="Title, description, place…" onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+          <input type="search" value={search} placeholder="Title, description, place…" onChange={(event) => {
+            // Remember what was typed.
+            setSearch(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }} />
         </label>
         <label className="field">
           <span>Type</span>
-          <select value={reportType} onChange={(event) => { setReportType(event.target.value); setPage(1); }}>
+          <select value={reportType} onChange={(event) => {
+            // Remember the chosen type.
+            setReportType(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }}>
             <option value="">All</option>
             <option value="LOST">Lost</option>
             <option value="FOUND">Found</option>
@@ -87,7 +103,12 @@ export default function ReportsPage() {
         </label>
         <label className="field">
           <span>Status</span>
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
+          <select value={status} onChange={(event) => {
+            // Remember the chosen status.
+            setStatus(event.target.value);
+            // Show the first page of the new results.
+            setPage(1);
+          }}>
             <option value="">All</option>
             {STATUS_ORDER.map((code) => (
               <option key={code} value={code}>
@@ -108,7 +129,19 @@ export default function ReportsPage() {
       {/* The table and the page buttons. */}
       {data ? (
         <section className="card" aria-busy={loading}>
-          <ReportsTable items={data.items} onView={setViewing} onClose={(item) => { setMessage(null); setAction({ kind: 'close', item }); }} onReopen={(item) => { setMessage(null); setAction({ kind: 'reopen', item }); }} />
+          <ReportsTable items={data.items} onView={setViewing} onClose={(item) => {
+              // Forget the last message.
+              setMessage(null);
+              // Ask the administrator to confirm closing this report.
+              setAction({ kind: 'close', item });
+            }}
+            onReopen={(item) => {
+              // Forget the last message.
+              setMessage(null);
+              // Ask the administrator to confirm reopening this report.
+              setAction({ kind: 'reopen', item });
+            }}
+          />
           <Pagination meta={data.meta} onPage={setPage} />
         </section>
       ) : null}

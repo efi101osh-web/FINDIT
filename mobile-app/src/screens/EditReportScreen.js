@@ -116,7 +116,12 @@ export default function EditReportScreen({ navigation, route }) {
   // While loading, show a loading view.
   if (phase === 'loading' || optionsLoading) return <Screen edges={['left', 'right']}><LoadingView message="Loading your report…" /></Screen>;
   // After a failure, show an error view with a Try again button.
-  if (phase === 'error' || optionsError) return <Screen edges={['left', 'right']}><ErrorView message={message || (optionsError && optionsError.message)} onRetry={() => { if (optionsError) retryOptions(); if (phase === 'error') load(); }} /></Screen>;
+  if (phase === 'error' || optionsError) return <Screen edges={['left', 'right']}><ErrorView message={message || (optionsError && optionsError.message)} onRetry={() => {
+    // Ask for the places list again when that was what failed.
+    if (optionsError) retryOptions();
+    // Load the report again when that was what failed.
+    if (phase === 'error') load();
+  }} /></Screen>;
 
   // Show the form.
   return (

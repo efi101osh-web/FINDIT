@@ -10,6 +10,7 @@ import { useOptions } from '../context/OptionsContext';
 import { humanize, placeLabel, formatDate } from '../utils/labels';
 // Load the shared pieces.
 import { StatusBadge, TypeBadge } from './Badge';
+// Load the message box.
 import Notice from './Notice';
 
 // One "label: value" line. Nothing is shown when there is no value.
@@ -36,6 +37,7 @@ export default function ReportDetail({ id, onClose }) {
   useEffect(() => {
     // Close when Escape is pressed.
     const onKey = (event) => {
+      // Close on Escape.
       if (event.key === 'Escape') onClose();
     };
     // Listen for key presses.

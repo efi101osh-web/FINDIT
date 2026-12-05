@@ -17,6 +17,7 @@ const createItemService = require('./itemService');
 const createAdminService = require('./adminService');
 // Load the claim service.
 const createClaimService = require('./claimService');
+// Load the image service.
 const { createImageService } = require('./imageService');
 
 // Builds every service in one place.
