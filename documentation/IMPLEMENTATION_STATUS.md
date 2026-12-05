@@ -53,7 +53,7 @@ This file is the **single source of truth for what actually exists and has been 
 | Planned backend test cases ([TEST_PLAN.md](TEST_PLAN.md)) | 103 | 64 covered by automated tests (T-ADM-01 to T-ADM-04 now run against the real admin routes; T-ADM-05 to T-ADM-07 are not in the prototype) | Container |
 | Automated tests, admin dashboard (Vitest) | n/a | 41 (all run by default; no database needed) | 41 of 41 pass (container, 2026-12-03). Never run on the owner's laptop |
 | Automated tests, mobile app (Jest + jest-expo) | n/a | 404 (all run by default), plus 22 live checks (`npm run test:live`) | 404 of 404 pass and 22 of 22 live checks pass (container, 2026-12-03). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 387 of 387 pass, and 22 of 22 live checks pass against the real server and Atlas |
-| Automated tests, backend (Jest) | n/a | 527 (316 run by default, 211 need a real database) | `test:db`: 527 of 527 pass (29 suites). Default `npm test`: 316 pass, 211 skipped (container, 2026-12-05). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
+| Automated tests, backend (Jest) | n/a | 533 (322 run by default, 211 need a real database) | `test:db`: 533 of 533 pass (30 suites). Default `npm test`: 322 pass, 211 skipped (container, 2026-12-05). Owner's laptop (commit `456cc07`, 2026-12-01, before Stage 9): 269 passed, 156 skipped, 0 failed |
 | Postman collection ([documentation/postman](postman)) | n/a | 35 requests, 64 checks (4 walk-through requests and 5 refusals added for browse and search) | Newman against a live server: 0 failed requests; the only 2 failed checks are the optional administrator login, which needs the owner's own admin details. The first 26 requests also ran in the owner's Postman against Atlas (owner-reported); the new 9 were not clicked through in Postman there; the same checks were run as PowerShell requests instead (see Stage 6 on the owner's laptop) |
 
 **Implemented and tested** (S-15 and S-16 in Stage 3; the rest in Stage 4):
@@ -437,6 +437,9 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 ### The server prints the address to use on the phone, 2026-12-04
 **Built and tested in the container.** When the backend starts it now lists the laptop's local-network addresses (`src/utils/lanAddresses.js`), for example `http://192.168.0.197:4000/api/v1/health   (Wi-Fi)`, because the phone check in [SETUP_GUIDE.md](SETUP_GUIDE.md) Part 9.3 needs the right one and a laptop often has several. Loopback, IPv6 and "no network" (169.254) addresses are left out. Tested: 3 new tests, 3 planted bugs each caught, and the real server was started and printed its address. **Needs your laptop:** what Windows lists there (Wi-Fi, WSL and so on). The phone problem itself (owner-reported on 2026-12-03: "The server took too long to answer") is **not yet diagnosed**; I could not reach your computer to look.
 
+### `check:photos` now tests a real upload, 2026-12-05
+**Built and tested in the container.** Owner-reported: the real upload is refused by Cloudinary with `Request forbidden due to missing permissions (actions=["create"])`, even with a newly generated key, **while the old `check:photos` printed "Photo upload is ready"** (it only pinged Cloudinary, which proves the key and secret belong to the cloud but not that they may upload). `npm run check:photos` now also sends a real 1 pixel test picture through the server's own upload code, prints only the last four characters of the key in use, and says NOT ready with Cloudinary's reason when the upload is refused. 6 new tests, 4 planted bugs caught, `test:db` 533 of 533. **The Cloudinary permission problem itself is not solved** (an account or key setting on Cloudinary's side; not yet known which). Next to try: the account's **Root** key, then Cloudinary support.
+
 ### Photo upload now reaches the server; the reason Cloudinary fails is shown, 2026-12-05
 **Owner-reported on the phone:** after the SDK 58 fix the app shows "Uploading photo" and then "The photo could not be saved. Please try again.", which is the server's reply when the photo arrived but could not be stored in Cloudinary. So the phone-to-server part of photo upload works; the **cause on the Cloudinary side is not yet known**. The server now writes the reason in its window in both cases: `Cloudinary refused the upload: <Cloudinary's reason>` (already there) and the new `Could not reach Cloudinary: <short code>` (before, a network failure said nothing). 1 new test; `test:db` 527 of 527. **Needs your laptop:** read the backend window after a photo attempt and run `npm run check:photos`.
 
@@ -508,7 +511,7 @@ backend/
   src/utils/                    ApiError, respond, serializers
   src/app.js, src/server.js
   scripts/                      checkDatabase, checkPhotos, testWithDatabase, generateSecret, seedAdmin, seedDemo
-  tests/                        527 tests (+ setup/ and helpers/)
+  tests/                        533 tests (+ setup/ and helpers/)
 documentation/                  All documents (kept up to date in every stage)
 documentation/postman/          FINDIT.postman_collection.json (35 requests, 64 checks)
 ```

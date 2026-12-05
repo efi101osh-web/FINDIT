@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       211 skipped, 316 passed, 527 total
+Tests:       211 skipped, 322 passed, 533 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 527 passed, 527 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 533 passed, 533 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 211 skipped, 316 passed, 527 total` and **0 failed**.
+**Success looks like:** `Tests: 211 skipped, 322 passed, 533 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -844,7 +844,7 @@ cd backend
 npm run check:photos
 ```
 
-**Success looks like:** `Cloudinary accepted the settings. Photo upload is ready.` If it says it did not accept the settings, check each value against the dashboard (a missing or extra character is the usual cause). If it says it could not reach Cloudinary, check your internet connection.
+**Success looks like:** it prints `The cloud name, key and secret are accepted.`, then `Trying a real test upload of a 1 pixel picture...`, then `Cloudinary stored the test picture (...). Photo upload is ready.` It also names the **last four characters of the key** it is using, so you can check it is the one you meant. That 1 pixel picture stays in your Media Library (folder `findit/items`); delete it there if you like. If it says `Cloudinary would NOT store a picture ... NOT ready`, read the line above it, `Cloudinary refused the upload: ...`, which is Cloudinary's own reason. `missing permissions` means this key is not allowed to upload: in the dashboard (Settings, API Keys) use a key with upload permission, and update `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. If it says it did not accept the settings, check each value against the dashboard (a missing or extra character is the usual cause). If it says it could not reach Cloudinary, check your internet connection.
 
 ### 10.4 Start the server and try a photo in the app
 
@@ -968,7 +968,7 @@ npm run check:db
 npm run check:photos
 ```
 
-**Success looks like:** `check:db` says it connected, and `check:photos` says `Cloudinary accepted the settings. Photo upload is ready.`
+**Success looks like:** `check:db` says it connected, and `check:photos` ends with `Photo upload is ready.` (it now sends a real test picture)
 
 ### 12.3 Add the example reports
 
