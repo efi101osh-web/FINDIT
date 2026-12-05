@@ -514,6 +514,38 @@ Environment: Windows 10 Pro, PowerShell 5.1, **Node v26.13.1** (the laptop was o
 | `npm run test:live`, and the Android and web bundles | ⏳ **Not re-run** after this pass (they need a running backend, or Expo). The syntax-tree check shows the app code is unchanged apart from comments |
 | The phone and the laptop | ⏳ Still pending, as before |
 
+### Six study manuals (PDF) for the six group members, 2026-12-05
+**Documentation only: no stage moved and no application file was changed** ([DECISIONS.md](DECISIONS.md) D-052). The owner asked for one professional PDF study manual per group member so that each member can explain their own part of the project to the lecturer. The six PDFs are in [`PROJECT_DOCUMENTATION_PDFS/`](../PROJECT_DOCUMENTATION_PDFS/) (nothing else is in that folder) and the program that makes them is in [`manuals-generator/`](manuals-generator/) (see its README).
+
+| Member | Area | Files | Code lines | Pages |
+|---|---|---|---|---|
+| 1 Collins Samuel Felix (24/0470) | Backend platform and request pipeline | 25 | 1057 | 137 |
+| 2 Ahubaluezeama Chiemelie David (24/1051) | Accounts and security | 33 | 1318 | 170 |
+| 3 Akinsanya Pius Omowunmi (24/1633) | Reports, search and photos (server side) | 20 | 1171 | 149 |
+| 4 Ajiroba Pelumi Marvellous (24/0392) | Reports on the phone | 16 | 1302 | 146 |
+| 5 Anumba Chike David (24/0744) | Claims and administration | 21 | 1408 | 160 |
+| 6 Omoogun Efioshomoshi Ajayi (24/2336) | Front-end foundations | 38 | 1431 | 147 |
+
+Each manual has 22 chapters and an appendix: the area and its workflow, every owned file with a line-by-line table, diagrams, the concepts used, technical decisions, how it connects to the other five areas, limits, a section on how to explain the work to the lecturer (and how to explain code without memorising it), 56 to 61 examination questions with answers, code-tracing exercises, a glossary and a revision checklist. The 153 application files (server, scripts, phone app, dashboard) are shared out with no file in two areas and none left out; the appendix of every manual shows the whole table.
+
+| Check | Result |
+|---|---|
+| Built | ✅ All six PDFs built together by `python3 build_manuals.py`. Every page of every PDF is A4 (read from the files), and the folder holds exactly six files |
+| Automated text checks | ✅ Every chapter and the appendix are in all six; every file a member owns appears in that member's manual; no missing-glyph characters; every name and matriculation number is spelled as supplied; no page is nearly empty |
+| Line numbers | ✅ **360 code rows picked at random (60 per manual) were compared with the real files: all 360 carry the correct line number** (two of them are JSX tags that the table splits over two lines; the number is still right). Line numbers are read from the files at build time |
+| Worked examples | ✅ A checking script confirmed that every "memorise" example and tracing exercise quotes code that occurs exactly once in the named file. It also showed examples that stopped before the end of a statement; those were lengthened and the build was run again |
+| Pages looked at | ✅ A sample of rendered pages from every manual was looked at (cover, contents, ordinary text, code tables, tables, diagrams, questions, appendix). This found and fixed: raw backtick marks in a few headings and inside quoted comments, one heading left alone at the bottom of a page, four stray `*word*` marks, and comment text leaking into the generated notes |
+| `npm run test:db` in `backend` | ✅ **581 of 581 pass** (real throwaway MongoDB), run before the commit. No application file was changed, so the phone-app and dashboard tests were not re-run for this change |
+| **Not done** | ⏳ **Nobody has read all 900 pages end to end**, and none of the group members has used the manuals yet. The explanations are partly hand-written and partly generated (below), so a member may find a sentence that could be clearer; tell the assistant and the generator can be fixed and run again |
+
+**What the manuals are and are not (honest limits).**
+- The line-by-line table has one row per **statement**. The comment lines above a statement are merged into its explanation, so blank and comment-only lines do not get rows of their own.
+- Each explanation combines the code's own plain-English comment, notes derived from the syntax tree, and short glossary notes the first time a term appears. It is not a hand-written sentence for every line. The workflows, decisions, questions and tracing exercises were written by hand from the code; roughly half of the questions (25 to 29 per manual) are generated from the real code (which function does what, who loads whom).
+- The tests are not documented line by line, only the application code, scripts and styles.
+- The six manuals are fair by file count, responsibility and code lines, but not identical: they range from 16 to 38 files and from 1057 to 1431 code lines, because the project's front-end files are small and its server files are large.
+- The manuals describe only what exists. They state the real gaps: no password reset or refresh tokens, rate limits kept in memory, no automatic matching, notifications, hand-over step or audit log, no review step for claims, no transaction around claim approval, photos never deleted from Cloudinary, and the claim and edit screens not yet tried on a phone.
+- Group members' GitHub access is **not** part of this change: adding collaborators could not be done from the cloud session (see the owner's note in the chat). It is a manual step in GitHub: Settings, Collaborators, Add people.
+
 ## 5. Known issues and open decisions
 
 | ID | Item | Decide / fix at |

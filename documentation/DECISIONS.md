@@ -346,6 +346,15 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 **Built on top of it:** the phone app (a claim form, **My claims**, a **This is mine** button on other people's found reports, a **My claims** button on Profile) and the dashboard's **Claims** page and **Claims waiting** card. The phone's form rules are the same as the server's and a test compares them. A demo-data clean-up rule follows from this decision: `npm run seed:demo -- --remove` (D-048) also deletes claims made by a demo account or on a demo report, and puts a real report back to open when the only claim it was waiting on was deleted (found by testing the clean-up with claims in the database, fixed and tested).
 **Not yet verified:** the app and dashboard screens on the owner's phone and laptop. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
+
+## D-052: Six study manuals are generated from the real code, not typed by hand
+
+**Status:** Accepted, 2026-12-05.
+**Decision:** the project is divided into six areas (server platform; accounts and security; reports, search and photos on the server; reports on the phone; claims and administration; front-end foundations), one per group member, and each member gets a PDF study manual in `PROJECT_DOCUMENTATION_PDFS/`. The PDFs are produced by a small program in `documentation/manuals-generator/` that reads the real source files (Babel syntax trees plus the plain-English comments from D-044) and combines them with hand-written teaching text for each area. The division lives in one file, `ownership.py`; the build stops if a manual's list of files differs from what that file assigns to its member, and a check confirmed that the six areas together cover all 153 files, each once.
+**Why:** the other group members do not write code (CLAUDE.md), yet each has to explain a real part of it to the lecturer. A manual that quotes the real lines, with real line numbers, cannot drift from the code, and a generator can be run again after a change. Writing about 900 pages by hand would have invented line numbers and gone stale.
+**Rejected:** one long shared document (nobody owns a part of it); manuals that explain features not built yet (the project rule is that only built features are described as done); a Word or slide format (a PDF looks the same on every machine).
+**Cost and limits:** the generator needs Python with ReportLab and Node (it borrows the parser from `mobile-app/node_modules`). It lives in `documentation/`, so no app, server or dashboard code depends on it. Explanations are partly generated: each manual's "How to read this manual" page says that the notes are built from the real structure of the code, and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists the limits. The manuals describe the code as it stood on 2026-12-05 (source commit `1308e4a`); after a source change, run `python3 build_manuals.py` again.
+
 ---
 
 ## How to add a decision

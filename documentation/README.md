@@ -23,6 +23,7 @@ Start with [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). To see what is actually b
 | [TEAM_RESPONSIBILITIES.md](TEAM_RESPONSIBILITIES.md) | Who does what (non-coding roles for the team) | Draft. Names needed |
 | [postman/](postman/) | Postman collection for trying the API by clicking (35 requests with built-in checks) | Living (extended each stage) |
 | [diagrams/](diagrams/) | Mermaid diagrams (GitHub draws them automatically) | Complete (Stage 1) |
+| [manuals-generator/](manuals-generator/) | The program that builds the six PDF study manuals in [`../PROJECT_DOCUMENTATION_PDFS/`](../PROJECT_DOCUMENTATION_PDFS/), one per group member (D-052) | Built 2026-12-05 |
 
 ## Documentation rules
 
