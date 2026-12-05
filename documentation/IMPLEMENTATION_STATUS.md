@@ -558,8 +558,8 @@ Each manual has 22 chapters and an appendix: the area and its workflow, every ow
 | `npm run test:db` in `backend` | ✅ **581 of 581 pass** |
 | `npm test` in `mobile-app` and in `admin-dashboard` | ✅ **453 of 453** and **53 of 53 pass** |
 | Documentation checker | ✅ All links, anchors, decision references and endpoint counts pass |
-| **Needs your laptop** | ⏳ The laptop copy must be re-synced once ([SETUP_GUIDE.md](SETUP_GUIDE.md) section 1.6). Until then `git pull` on the laptop will not work |
-| **Needs a new session** | ⏳ That a new Claude Code session loads `.claude/CLAUDE.md` (the Claude Code documentation says it does; not tried here). If a new session does not know the project's rules, move the file back to the top folder |
+| The branch rename and the laptop re-sync | ✅ The owner renamed the branch to `main` on GitHub (confirmed from the cloud session: `main` is the only branch and the default) and re-synced the laptop with the steps in [SETUP_GUIDE.md](SETUP_GUIDE.md) section 1.6 (owner-reported: `On branch main`, up to date with `origin/main`, working tree clean) |
+| The moved rules file | ✅ A new cloud session loaded `.claude/CLAUDE.md` automatically at its start (it appeared in that session's start-up instructions). ⏳ **Needs your laptop:** a Claude Code session in VS Code on the laptop has not been tried; if it does not know the project's rules, move the file back to the top folder |
 | **Public repository** | ⚠ The repository is public. GitHub may keep the old commits reachable by their ids for a while, and anyone who cloned or forked before today still has them. The study manuals in `PROJECT_DOCUMENTATION_PDFS/` carry the six members' names and matriculation numbers; making the repository private (GitHub, Settings, General, Danger Zone) would keep those from the public. This was **not** changed |
 
 ## 5. Known issues and open decisions

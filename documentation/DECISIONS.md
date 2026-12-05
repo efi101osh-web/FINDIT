@@ -370,7 +370,7 @@ Mongoose 9.12.3 (driver 7.8.0), Helmet 8.3.0, cors 2.8.6, mongodb-memory-server-
 - Nine commit messages still say "Claude Code" in their plain text, where they describe who ran a check. They were left as they were.
 - The documents still say the project was built with an AI coding assistant, because that is true and the course may ask for it. This decision tidies the repository; it is not a statement that no assistant was used.
 **Rejected:** keeping a backup branch of the old history on GitHub (it would keep the removed lines public). The backup is a local file outside the repository.
-**Not yet verified:** that a brand-new session loads `.claude/CLAUDE.md` (the documentation says it does; it has not been tried here). If a new session does not know the project rules, move the file back to the top folder.
+**Verified:** a new cloud session loaded `.claude/CLAUDE.md` automatically (2026-12-05). **Not yet tried:** a Claude Code session in VS Code on the owner's laptop. If a session does not know the project rules, move the file back to the top folder.
 
 ---
 
