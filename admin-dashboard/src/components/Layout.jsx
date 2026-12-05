@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 export const PAGES = [
   { id: 'overview', label: 'Overview' },
   { id: 'reports', label: 'Reports' },
+  { id: 'claims', label: 'Claims' },
   { id: 'users', label: 'Users' },
 ];
 

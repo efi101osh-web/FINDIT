@@ -13,6 +13,8 @@ import { changePassword, login, logout, register, restoreSession, updateProfile 
 import { configure, getToken, resetClient, setToken, setUnauthorizedHandler } from '../../src/api/client';
 // Load the report functions.
 import { closeItem, createItem, getItem, listItems, listMine, updateItem } from '../../src/api/itemsApi';
+// Load the claim functions.
+import { createClaim, getMyClaim, listMyClaims, withdrawClaim } from '../../src/api/claimsApi';
 // Load the function that fetches the allowed values.
 import { getOptions } from '../../src/api/metaApi';
 // Load the server health check.
@@ -61,6 +63,8 @@ describe('the app\'s real API code against the real backend', () => {
   let item;
   // Alice's found report.
   let foundItem;
+  // The claim Bob leaves waiting on Alice's found report (compared with the pretend server at the end).
+  let bobClaim;
   // Act as one of the test users by using their login token.
   const asUser = (user) => setToken(user.token);
 
@@ -418,6 +422,45 @@ describe('the app\'s real API code against the real backend', () => {
     expect(await failure(checkConnection())).toMatchObject({ code: 'NETWORK', status: 0 });
   });
 
+  // Test: claiming a found report, end to end (Bob claims Alice's found flask).
+  test('claims: Bob claims Alice\'s found report; the proof stays private; he can withdraw and claim again', async () => {
+    // The words Bob uses; the proof must never be seen by anyone but Bob and an administrator.
+    const body = { foundItemId: foundItem.id, explanation: 'I left this flask at the church after the Sunday service.', privateEvidence: `Sticker inside the lid says ${TAG}-PROOF` };
+    // Act as Bob and send the claim.
+    asUser(bob);
+    const claim = await createClaim(body);
+    // The claim is waiting, and the found report is now being verified.
+    expect(claim).toMatchObject({ status: 'PENDING', explanation: body.explanation, privateEvidence: body.privateEvidence, foundItem: { id: foundItem.id, status: 'UNDER_VERIFICATION' } });
+    // A second waiting claim on the same report is refused.
+    expect(await failure(createClaim(body))).toMatchObject({ status: 409, code: 'CONFLICT', message: 'You already have a claim on this item.' });
+    // The list shows the claim without the explanation or the proof.
+    const { claims } = await listMyClaims();
+    expect(claims.map((row) => row.id)).toContain(claim.id);
+    expect(JSON.stringify(claims)).not.toContain(`${TAG}-PROOF`);
+    expect(claims[0]).not.toHaveProperty('explanation');
+    // Alice (the finder) cannot read Bob's claim, and cannot claim her own report.
+    asUser(alice);
+    expect(await failure(getMyClaim(claim.id))).toMatchObject({ status: 404 });
+    expect(await failure(createClaim({ ...body, foundItemId: foundItem.id }))).toMatchObject({ status: 403 });
+    // Nothing she can fetch about her own report contains Bob's proof.
+    expect(JSON.stringify(await getItem(foundItem.id))).not.toContain(`${TAG}-PROOF`);
+    expect(JSON.stringify(await listMine())).not.toContain(`${TAG}-PROOF`);
+    // Back to Bob: he can open his own claim in full.
+    asUser(bob);
+    expect(await getMyClaim(claim.id)).toMatchObject({ explanation: body.explanation, privateEvidence: body.privateEvidence });
+    // He withdraws it: the claim is withdrawn and the report is open again.
+    expect(await withdrawClaim(claim.id)).toMatchObject({ status: 'WITHDRAWN', foundItem: { status: 'OPEN' } });
+    // Withdrawing twice is refused.
+    expect(await failure(withdrawClaim(claim.id))).toMatchObject({ status: 409 });
+    // He claims again (allowed, because the first one is no longer waiting), and leaves this one waiting.
+    bobClaim = await createClaim(body);
+    expect(bobClaim.status).toBe('PENDING');
+    // A short answer is refused with the box names.
+    const short = await failure(createClaim({ ...body, foundItemId: foundItem.id, explanation: 'short', privateEvidence: 'tiny' }));
+    expect(short).toMatchObject({ status: 400 });
+    expect(short.details.map((detail) => detail.field).sort()).toEqual(['explanation', 'privateEvidence']);
+  });
+
   // Test: the pretend server replies with the same shapes as the real one.
   test('the pretend server used by every other test replies with the SAME shapes as the real one', async () => {
     // Start the pretend server.
@@ -440,6 +483,10 @@ describe('the app\'s real API code against the real backend', () => {
     asUser(bob);
     // Someone else's view of the found report.
     const realOtherFound = await getItem(foundItem.id); // a found report, someone else's view
+    // Bob's claim in full, and his claim list's first row.
+    const realClaim = await getMyClaim(bobClaim.id);
+    // The first row of his list.
+    const realClaimRow = (await listMyClaims()).claims[0];
     // The profile.
     const realMe = (await restoreSessionFor(bob)).user;
     // The allowed values.
@@ -459,6 +506,10 @@ describe('the app\'s real API code against the real backend', () => {
     const fakeOwnerFound = await createItem(buildCreateBody({ ...emptyValues('FOUND'), title: 'Pretend flask', category: 'OTHER', colour: 'BLUE', description: 'A blue steel flask with a dent.', generalLocation: 'CHURCH', locationDetail: 'Pioneer Church', dateOccurred: daysBeforeIso(0), handedToOffice: true }));
     // Someone else's view of a found report.
     const fakeOtherFound = await getItem('s2');
+    // A claim in full, and the first row of the claim list, from the pretend server.
+    const fakeClaim = await createClaim({ foundItemId: 's2', explanation: 'I lost these keys on Tuesday.', privateEvidence: 'The red tag says F-12.' });
+    // The first row of the pretend list.
+    const fakeClaimRow = (await listMyClaims()).claims[0];
     // The profile.
     const fakeMe = (await restoreSessionFor({ token: 'test-token' })).user;
     // The allowed values.
@@ -476,6 +527,12 @@ describe('the app\'s real API code against the real backend', () => {
     expect(keys(fakeOwnerFound)).toEqual(keys(realOwnerFound));
     // Someone else's view of a found report must match.
     expect(keys(fakeOtherFound)).toEqual(keys(realOtherFound));
+    // A claim in full must have the same keys, and so must its found-report card.
+    expect(keys(fakeClaim)).toEqual(keys(realClaim));
+    // The found report's card inside the claim.
+    expect(keys(fakeClaim.foundItem)).toEqual(keys(realClaim.foundItem));
+    // A claim row in the list must have the same keys (and never the proof).
+    expect(keys(fakeClaimRow)).toEqual(keys(realClaimRow));
     // The profile's keys must match.
     expect(keys(fakeMe)).toEqual(keys(realMe));
     // The allowed values must include the four main lists.

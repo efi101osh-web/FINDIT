@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from 'react-native';
 // Load the sizes and text styles.
 import { radius, spacing, typography } from '../theme';
 // Load the colours for each status and report type.
-import { STATUS_COLORS, TYPE_COLORS } from '../theme/statusColors';
+import { CLAIM_STATUS_COLORS, STATUS_COLORS, TYPE_COLORS } from '../theme/statusColors';
 // Load the plain-English names.
-import { REPORT_TYPE_LABELS, STATUS_LABELS, labelFor } from '../utils/labels';
+import { CLAIM_STATUS_LABELS, REPORT_TYPE_LABELS, STATUS_LABELS, labelFor } from '../utils/labels';
 
 // The look to use for an unknown status.
 const FALLBACK = STATUS_COLORS.CLOSED;
@@ -32,6 +32,19 @@ export function TypeBadge({ reportType }) {
     <View style={[styles.pill, { backgroundColor: look.background }]}>
       {/* The type name. */}
       <Text style={[styles.text, { color: look.text }]}>{labelFor(REPORT_TYPE_LABELS, reportType)}</Text>
+    </View>
+  );
+}
+
+/** The same kind of pill for a claim ("Waiting for review", "Approved", ...). */
+export function ClaimStatusBadge({ status }) {
+  // Pick the colours for this claim status.
+  const look = CLAIM_STATUS_COLORS[status] || FALLBACK;
+  // Return the pill.
+  return (
+    <View style={[styles.pill, { backgroundColor: look.background }]} accessible accessibilityLabel={`Claim status: ${labelFor(CLAIM_STATUS_LABELS, status)}`}>
+      {/* The claim status name. */}
+      <Text style={[styles.text, { color: look.text }]}>{labelFor(CLAIM_STATUS_LABELS, status)}</Text>
     </View>
   );
 }

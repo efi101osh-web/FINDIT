@@ -10,6 +10,8 @@ import { ApiError } from './httpFail';
 import { browse, mine } from './search';
 // Load the store functions.
 import { closeRecord, createRecord, getRecord, allRecords, updateRecord } from './store';
+// Load the pretend claims.
+import { createClaims } from './claims';
 // Load the zones.
 import { previewZones } from './zones';
 // Load the example data.
@@ -77,6 +79,8 @@ export function createFakeServer() {
   const users = [{ ...sampleUserFor({ fullName: 'Amina Yusuf', email: 'amina.yusuf@example.com' }), id: 'u1', password: 'Sunrise2026' }];
   // A valid login token for her.
   const tokens = new Map([['test-token', 'u1']]);
+  // The pretend claims (each pretend server starts with none).
+  const claimStore = createClaims();
   // A record of every request received.
   const requests = [];
   // How many photos have been pretend-stored.
@@ -211,6 +215,21 @@ export function createFakeServer() {
     if (one && method === 'PATCH' && !one[2]) return ok({ item: updateRecord(decodeURIComponent(one[1]), body) });
     // Close a report.
     if (one && method === 'PATCH' && one[2]) return ok({ item: closeRecord(decodeURIComponent(one[1]), body.reason) });
+    // Send a claim.
+    if (method === 'POST' && path === '/claims') return ok({ claim: claimStore.create(me, body) }, { status: 201 });
+    // List my claims.
+    if (method === 'GET' && path === '/claims/mine') {
+      // Ask the pretend claims for the list.
+      const result = claimStore.listMine(me);
+      // Reply with the claims and the paging details.
+      return ok(result.data, { meta: result.meta });
+    }
+    // Match claim paths such as /claims/ID and /claims/ID/withdraw.
+    const claim = /^\/claims\/([^/]+)(\/withdraw)?$/.exec(path);
+    // Open one of my claims.
+    if (claim && method === 'GET' && !claim[2]) return ok({ claim: claimStore.getMine(me, decodeURIComponent(claim[1])) });
+    // Withdraw one of my claims.
+    if (claim && method === 'PATCH' && claim[2]) return ok({ claim: claimStore.withdraw(me, decodeURIComponent(claim[1])) });
     // Anything else is not found.
     return fail(404, 'NOT_FOUND', 'Not found.');
   }
@@ -288,6 +307,10 @@ export function createFakeServer() {
     tokens,
     // The misbehaviour switches.
     behaviour,
+    // Every claim sent so far.
+    claims: claimStore.claims,
+    /** Play the administrator: approve or reject a claim (decision is 'APPROVE' or 'REJECT'). */
+    decideClaim: claimStore.decide,
     /** Make every saved login invalid (as if it had expired). */
     expireAllTokens: () => tokens.clear(),
   };

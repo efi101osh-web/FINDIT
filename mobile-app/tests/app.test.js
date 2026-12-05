@@ -1,5 +1,5 @@
 // Load the testing tools.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 // Load the whole app.
 import App from '../App';
 
@@ -105,7 +105,37 @@ test('Search: find a report by part of a word, open it, and see only public fact
   await fireEvent.press(screen.getByRole('button', { name: /Found: Set of keys on a red lanyard/ }));
   await waitFor(() => expect(screen.getByRole('header', { name: 'Set of keys on a red lanyard' })).toBeOnTheScreen());
   expect(screen.queryByText(/Only you and administrators can see this/)).toBeNull();
-  expect(screen.getByText('Is this yours? Claiming a found item opens in a later update.')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'This is mine' })).toBeOnTheScreen();
+});
+
+// Check the whole claim journey through the real screens: find a found item, claim it, and see the answer.
+test('Claiming: open a found item, tap This is mine, send the proof, then see it waiting and later approved', async () => {
+  // Log in and open the found keys through Search.
+  await logIn();
+  await openTab('Search, tab, 2 of 5');
+  await waitFor(() => expect(screen.getByLabelText('Search lost and found items')).toBeOnTheScreen());
+  await fireEvent.changeText(screen.getByLabelText('Search lost and found items'), 'lanyar');
+  await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(screen.getByText('1 report for "lanyar"')).toBeOnTheScreen());
+  await fireEvent.press(screen.getByRole('button', { name: /Found: Set of keys on a red lanyard/ }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'This is mine' })).toBeOnTheScreen());
+  // Open the claim form.
+  await fireEvent.press(screen.getByRole('button', { name: 'This is mine' }));
+  await waitFor(() => expect(screen.getByLabelText('Why is this yours?')).toBeOnTheScreen());
+  // Fill in both boxes and send.
+  await fireEvent.changeText(screen.getByLabelText('Why is this yours?'), 'I lost these keys on Tuesday near the bench.');
+  await fireEvent.changeText(screen.getByLabelText('Private proof'), 'The red tag says F-12 on the back.');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send claim' }));
+  await waitFor(() => expect(screen.getByText('Claim sent')).toBeOnTheScreen());
+  // Go to My claims: the claim is waiting.
+  await fireEvent.press(screen.getByRole('button', { name: 'See my claims' }));
+  await waitFor(() => expect(screen.getByText('Waiting for review')).toBeOnTheScreen());
+  expect(screen.getByText('Set of keys on a red lanyard')).toBeOnTheScreen();
+  // The administrator approves it (played by the pretend server), and a pull-down refresh shows the answer.
+  fakeServer.decideClaim('c1', 'APPROVE', 'Collect it from the security office.');
+  await act(async () => screen.getByTestId('my-claims-list').props.refreshControl.props.onRefresh());
+  await waitFor(() => expect(screen.getByText('Approved')).toBeOnTheScreen());
+  expect(screen.getByText('Collect it from the security office.')).toBeOnTheScreen();
 });
 
 // Check that My reports lists my reports and shows my private details.

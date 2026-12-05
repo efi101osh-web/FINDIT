@@ -45,6 +45,21 @@ const makeItem = (id, title, extra = {}) => ({
   ...extra,
 });
 
+// Builds one pretend claim, as it is stored (the proof included).
+const makeClaim = (id, foundItemId, claimantId, extra = {}) => ({
+  id,
+  foundItemId,
+  claimantId,
+  status: 'PENDING',
+  explanation: 'It is mine.',
+  privateEvidence: 'A private detail.',
+  reviewNote: null,
+  reviewedAt: null,
+  createdAt: '2026-12-03T09:00:00.000Z',
+  updatedAt: '2026-12-03T09:00:00.000Z',
+  ...extra,
+});
+
 // Starts a fresh set of pretend data and returns the fake backend.
 export function createFakeBackend() {
   // The accounts: an administrator, two ordinary users and a suspended one.
@@ -52,8 +67,13 @@ export function createFakeBackend() {
   // The reports.
   const items = [
     makeItem('i1', 'Black headphones', { createdAt: '2026-12-03T10:00:00.000Z' }),
-    makeItem('i2', 'Calculator in blue case', { reportType: 'FOUND', handedToOffice: true, createdAt: '2026-12-02T10:00:00.000Z' }),
+    makeItem('i2', 'Calculator in blue case', { reportType: 'FOUND', handedToOffice: true, status: 'UNDER_VERIFICATION', privateDetails: 'Initials T.K. scratched on the back.', privateStorageLocation: 'Security office, shelf A', createdAt: '2026-12-02T10:00:00.000Z' }),
     makeItem('i3', 'Grey umbrella', { status: 'CLOSED', closedAt: '2026-12-02T12:00:00.000Z', closeReason: 'Duplicate report.', createdAt: '2026-12-01T10:00:00.000Z' }),
+  ];
+  // The claims on the found calculator: two people say it is theirs (the second one is oldest-last in the list).
+  const claims = [
+    makeClaim('c1', 'i2', 'u3', { createdAt: '2026-12-03T09:00:00.000Z', explanation: 'I left it on a desk in the library on Monday.', privateEvidence: 'The initials T.K. are scratched on the back.' }),
+    makeClaim('c2', 'i2', 'u4', { createdAt: '2026-12-04T09:00:00.000Z', explanation: 'It is mine, I lost it near the library.', privateEvidence: 'It has a blue case.' }),
   ];
   // Every request the screens made, so tests can check what was sent: { method, path, query, body }.
   const calls = [];
@@ -74,6 +94,27 @@ export function createFakeBackend() {
     const { privateDetails, closeReason, closedAt, reporterId, description, brand, approximateTime, images, ...card } = item;
     // Add the writer's name only.
     return { ...card, reporter: writer ? { id: writer.id, fullName: writer.fullName } : null };
+  };
+
+  // The one-row version of a claim that the admin list sends: no explanation and no proof.
+  const toClaimRow = (claim) => {
+    // The report and the claimant.
+    const item = items.find((candidate) => candidate.id === claim.foundItemId);
+    // The person who made the claim.
+    const claimant = users.find((user) => user.id === claim.claimantId);
+    // The report's public card.
+    const { privateDetails, privateStorageLocation, closeReason, closedAt, reporterId, description, brand, approximateTime, images, ...card } = item;
+    // The row.
+    return {
+      id: claim.id,
+      status: claim.status,
+      foundItem: card,
+      reviewNote: claim.reviewNote,
+      reviewedAt: claim.reviewedAt,
+      createdAt: claim.createdAt,
+      updatedAt: claim.updatedAt,
+      claimant: claimant ? { id: claimant.id, fullName: claimant.fullName } : null,
+    };
   };
 
   // Works out the reply for one request.
@@ -129,6 +170,7 @@ export function createFakeBackend() {
           found: { total: items.filter((item) => item.reportType === 'FOUND').length, active: active('FOUND') },
           byStatus,
         },
+        claims: { waiting: claims.filter((claim) => claim.status === 'PENDING').length, total: claims.length },
         recentItems: [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5).map(toRow),
       });
     }
@@ -160,6 +202,73 @@ export function createFakeBackend() {
       item.closedAt = body.status === 'CLOSED' ? '2026-12-03T12:00:00.000Z' : null;
       // The reply.
       return ok({ item });
+    }
+    // Every claim, oldest first, with a status filter and paging (no proof in the list).
+    if (method === 'GET' && path === '/admin/claims') {
+      // Apply the status filter, when one was sent.
+      const found = claims.filter((claim) => !query.status || claim.status === query.status).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      // The page.
+      const page = Number(query.page || 1);
+      const limit = Number(query.limit || 20);
+      // The reply: one row per claim, with the item's card and the claimant's name.
+      return ok(found.slice((page - 1) * limit, page * limit).map(toClaimRow), paging(page, limit, found.length));
+    }
+    // One claim in full, for an administrator.
+    if (method === 'GET' && /^\/admin\/claims\/[^/]+$/.test(path)) {
+      // Find it.
+      const claim = claims.find((candidate) => candidate.id === path.split('/')[3]);
+      // No such claim.
+      if (!claim) return fail(404, 'NOT_FOUND', 'Claim not found.');
+      // The item and the claimant.
+      const item = items.find((candidate) => candidate.id === claim.foundItemId);
+      // The person who made the claim.
+      const claimant = users.find((user) => user.id === claim.claimantId);
+      // The writer of the report.
+      const writer = users.find((user) => user.id === item.reporterId);
+      // The reply: the claim, the claimant's contact, the found report in full, and how many others are waiting.
+      return ok({
+        claim: { id: claim.id, status: claim.status, explanation: claim.explanation, privateEvidence: claim.privateEvidence, reviewNote: claim.reviewNote, reviewedAt: claim.reviewedAt, createdAt: claim.createdAt, updatedAt: claim.updatedAt },
+        claimant: { id: claimant.id, fullName: claimant.fullName, email: claimant.email, phoneNumber: claimant.phoneNumber, contactPreference: claimant.contactPreference },
+        foundItem: { ...item, reporter: { id: writer.id, fullName: writer.fullName, email: writer.email, phoneNumber: null, contactPreference: 'IN_APP' } },
+        otherActiveClaims: claims.filter((other) => other.foundItemId === item.id && other.id !== claim.id && other.status === 'PENDING').length,
+      });
+    }
+    // Approve or reject a claim.
+    if (method === 'PATCH' && /^\/admin\/claims\/[^/]+\/review$/.test(path)) {
+      // Find it.
+      const claim = claims.find((candidate) => candidate.id === path.split('/')[3]);
+      // No such claim.
+      if (!claim) return fail(404, 'NOT_FOUND', 'Claim not found.');
+      // The decision must be one of the two.
+      if (!['APPROVE', 'REJECT'].includes(body.decision)) return fail(400, 'VALIDATION_ERROR', 'Some fields are invalid.', [{ field: 'decision', message: 'Decision must be one of: APPROVE, REJECT.' }]);
+      // A rejection must be explained.
+      if (body.decision === 'REJECT' && !body.note) return fail(400, 'VALIDATION_ERROR', 'Some fields are invalid.', [{ field: 'note', message: 'A note is required when rejecting a claim.' }]);
+      // Only a waiting claim can be decided.
+      if (claim.status !== 'PENDING') return fail(409, 'INVALID_STATE_TRANSITION', 'This claim has already been decided.');
+      // The report this claim is about.
+      const item = items.find((candidate) => candidate.id === claim.foundItemId);
+      // Record the decision, the note and the time.
+      claim.status = body.decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+      claim.reviewNote = body.note || null;
+      claim.reviewedAt = '2026-12-05T10:00:00.000Z';
+      // The other waiting claims on the same report.
+      const others = claims.filter((other) => other.foundItemId === item.id && other.id !== claim.id && other.status === 'PENDING');
+      // Approving: the report is approved for return, and every other waiting claim is rejected.
+      if (body.decision === 'APPROVE') {
+        // The report can now be collected.
+        item.status = 'APPROVED_FOR_RETURN';
+        // Each other waiting claim is rejected, with the same note the real server gives.
+        for (const other of others) {
+          other.status = 'REJECTED';
+          other.reviewNote = 'Another claim for this item was approved.';
+          other.reviewedAt = claim.reviewedAt;
+        }
+      } else if (others.length === 0) {
+        // Rejecting the last waiting claim opens the report again.
+        item.status = 'OPEN';
+      }
+      // The reply: the claim, and the report's new status.
+      return ok({ claim: toClaimRow(claim), itemStatus: item.status });
     }
     // Every account, with filters and paging.
     if (method === 'GET' && path === '/admin/users') {
@@ -211,5 +320,5 @@ export function createFakeBackend() {
   });
 
   // Everything a test needs.
-  return { users, items, calls, delays, fetchStub };
+  return { users, items, claims, calls, delays, fetchStub };
 }

@@ -25,3 +25,19 @@ export const TYPE_COLORS = Object.freeze({
   // Found: pale green with dark green text.
   FOUND: { background: colors.successTint, text: colors.successText },
 });
+
+// Colours for the claim status badges (same idea: a pale background with dark text, or white on solid green).
+export const CLAIM_STATUS_COLORS = Object.freeze({
+  // Waiting for review: pale amber with dark text.
+  PENDING: { background: colors.warningTint, text: colors.text },
+  // Being reviewed: pale purple with purple text.
+  UNDER_REVIEW: { background: colors.primaryLight, text: colors.primary },
+  // More information needed: pale amber with dark text.
+  NEEDS_MORE_INFORMATION: { background: colors.warningTint, text: colors.text },
+  // Approved: solid green with white text.
+  APPROVED: { background: colors.success, text: colors.white },
+  // Not approved: pale red with red text.
+  REJECTED: { background: colors.errorTint, text: colors.errorText },
+  // Withdrawn: pale grey with dark text.
+  WITHDRAWN: { background: colors.neutralTint, text: colors.text },
+});

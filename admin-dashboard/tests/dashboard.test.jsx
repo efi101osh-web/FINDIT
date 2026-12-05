@@ -171,7 +171,7 @@ describe('overview', () => {
     const user = userEvent.setup();
     // Sign in.
     await openDashboard(user);
-    // The four headline numbers, found by their labels.
+    // The headline numbers, found by their labels.
     const accounts = (await screen.findByText('Accounts')).closest('.card');
     expect(within(accounts).getByText('4')).toBeInTheDocument();
     expect(within(accounts).getByText('3 active')).toBeInTheDocument();
@@ -185,7 +185,8 @@ describe('overview', () => {
     expect(screen.getAllByText('Library').length).toBeGreaterThan(0);
     // The charts are described for screen readers.
     expect(screen.getByRole('img', { name: /Reports in total: 2 lost and 1 found/ })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Open 2, .*Closed 1/ })).toBeInTheDocument();
+    // The calculator is now under verification because two people claimed it.
+    expect(screen.getByRole('img', { name: /Open 1, .*Under verification 1, .*Closed 1/ })).toBeInTheDocument();
   });
 
   // The read-only table has no action buttons.
@@ -582,5 +583,255 @@ describe('users', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Suspend account' }));
     // The server's message is shown in the question.
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('User not found.');
+  });
+});
+
+// ---- Claims -------------------------------------------------------------------------------------
+
+// Open the Claims screen from the menu and wait for its first row.
+async function openClaims(user) {
+  // Sign in.
+  await openDashboard(user);
+  // Open the screen.
+  await goTo(user, 'Claims');
+  // The oldest waiting claim's row appears.
+  await screen.findByRole('button', { name: 'Review claim by Chidi Obi' });
+}
+// Open the panel of the claim made by the named person.
+async function openClaim(user, name) {
+  // Press its Review button.
+  await user.click(screen.getByRole('button', { name: `Review claim by ${name}` }));
+  // The panel's content arrives.
+  return within(await screen.findByRole('dialog', { name: 'Claim details' }));
+}
+
+// Tests for the claims screen and the claims numbers on the overview.
+describe('claims', () => {
+  // The overview counts the claims and points at them.
+  it('the overview counts the waiting claims and has a button that opens them', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Sign in.
+    await openDashboard(user);
+    // The card says two claims are waiting out of two.
+    const card = (await screen.findByText('Claims waiting')).closest('.card');
+    expect(within(card).getByText('2')).toBeInTheDocument();
+    expect(within(card).getByText('2 in total')).toBeInTheDocument();
+    // A prompt says the same, with a button.
+    expect(screen.getByText('2 claims are waiting for a decision.')).toBeInTheDocument();
+    // The button opens the Claims screen.
+    await user.click(screen.getByRole('button', { name: 'Review claims' }));
+    expect(await screen.findByRole('heading', { name: 'Claims' })).toBeInTheDocument();
+  });
+
+  // The list shows only what is safe, oldest first, for the waiting status.
+  it('lists the waiting claims, oldest first, and never shows the proof in the list', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the screen.
+    await openClaims(user);
+    // The server was asked for the waiting claims, ten to a page.
+    expect(sent('GET', '/admin/claims')[0].query).toMatchObject({ status: 'PENDING', page: '1', limit: '10' });
+    // Both claims are listed, the older one first.
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText('Chidi Obi')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Sola Banned')).toBeInTheDocument();
+    // Each row names the item and its status.
+    expect(within(rows[0]).getByText('Calculator in blue case')).toBeInTheDocument();
+    expect(within(rows[0]).getByText('Waiting')).toBeInTheDocument();
+    // Nothing the claimants wrote is on the page.
+    expect(screen.queryByText(/T\.K\./)).not.toBeInTheDocument();
+    expect(screen.queryByText(/blue case\./)).not.toBeInTheDocument();
+  });
+
+  // The panel puts the claimant's answers beside the finder's private details.
+  it('opens a claim with the proof beside what the finder recorded, and both people\'s contact details', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the screen and the first claim.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    // What the claimant said.
+    const said = within(await panel.findByRole('region', { name: 'What the claimant said' }));
+    expect(said.getByText('I left it on a desk in the library on Monday.')).toBeInTheDocument();
+    expect(said.getByText('The initials T.K. are scratched on the back.')).toBeInTheDocument();
+    // What the finder recorded privately.
+    const recorded = within(panel.getByRole('region', { name: 'What the finder recorded' }));
+    expect(recorded.getByText('Initials T.K. scratched on the back.')).toBeInTheDocument();
+    expect(recorded.getByText('Security office, shelf A')).toBeInTheDocument();
+    // The claimant's contact details, and the finder's.
+    expect(panel.getByText('chidi@example.com')).toBeInTheDocument();
+    expect(panel.getByText('amina@example.com')).toBeInTheDocument();
+    // The other waiting claim is mentioned.
+    expect(panel.getByText(/1 other claim is waiting on this item/)).toBeInTheDocument();
+    // The server was asked for this claim in full.
+    expect(sent('GET', '/admin/claims/c1')).toHaveLength(1);
+  });
+
+  // An approval, with a note, from start to finish.
+  it('approves a claim with a pickup note; the item is approved for return and the other claim is rejected', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the first claim.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    // Press Approve and write a note.
+    await user.click(await panel.findByRole('button', { name: 'Approve claim' }));
+    const question = within(screen.getByRole('dialog', { name: 'Approve this claim?' }));
+    await user.type(question.getByLabelText(/Note for the claimant/), 'Collect it from the security office before 4 pm.');
+    await user.click(question.getByRole('button', { name: 'Approve claim' }));
+    // The server got the decision and the note.
+    await waitFor(() => expect(sent('PATCH', '/admin/claims/c1/review')).toHaveLength(1));
+    expect(sent('PATCH', '/admin/claims/c1/review')[0].body).toEqual({ decision: 'APPROVE', note: 'Collect it from the security office before 4 pm.' });
+    // The panel closes and the result is announced.
+    expect(await screen.findByText('Claim approved. The item is now approved for return.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Nobody is waiting any more.
+    expect(await screen.findByText('No claims are waiting for a decision.')).toBeInTheDocument();
+    // The report moved on, and the other claim was rejected.
+    expect(backend.items.find((item) => item.id === 'i2').status).toBe('APPROVED_FOR_RETURN');
+    expect(backend.claims.find((claim) => claim.id === 'c2')).toMatchObject({ status: 'REJECTED', reviewNote: 'Another claim for this item was approved.' });
+  });
+
+  // An approval does not need a note.
+  it('approves without a note when none is typed, and sends no note at all', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the first claim and approve it with an empty note.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    await user.click(await panel.findByRole('button', { name: 'Approve claim' }));
+    await user.click(within(screen.getByRole('dialog', { name: 'Approve this claim?' })).getByRole('button', { name: 'Approve claim' }));
+    // Only the decision was sent.
+    await waitFor(() => expect(sent('PATCH', '/admin/claims/c1/review')).toHaveLength(1));
+    expect(sent('PATCH', '/admin/claims/c1/review')[0].body).toEqual({ decision: 'APPROVE' });
+  });
+
+  // A rejection must be explained, and is shown to the claimant.
+  it('refuses to reject without a reason, then rejects with one; the item stays under verification while another claim waits', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the first claim and press Reject.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    await user.click(await panel.findByRole('button', { name: 'Reject claim' }));
+    const question = within(screen.getByRole('dialog', { name: 'Reject this claim?' }));
+    // Confirm with no reason: the form stops it, and nothing is sent.
+    await user.click(question.getByRole('button', { name: 'Reject claim' }));
+    expect(await question.findByRole('alert')).toHaveTextContent('Please write a short reason.');
+    expect(sent('PATCH', '/admin/claims/c1/review')).toHaveLength(0);
+    // Give a reason and confirm.
+    await user.type(question.getByLabelText('Reason (required)'), 'The initials do not match.');
+    await user.click(question.getByRole('button', { name: 'Reject claim' }));
+    // The reason went to the server.
+    await waitFor(() => expect(sent('PATCH', '/admin/claims/c1/review')).toHaveLength(1));
+    expect(sent('PATCH', '/admin/claims/c1/review')[0].body).toEqual({ decision: 'REJECT', note: 'The initials do not match.' });
+    expect(await screen.findByText('Claim rejected.')).toBeInTheDocument();
+    // The other claim still waits, so the item stays under verification.
+    expect(backend.items.find((item) => item.id === 'i2').status).toBe('UNDER_VERIFICATION');
+    expect(screen.queryByRole('button', { name: 'Review claim by Chidi Obi' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review claim by Sola Banned' })).toBeInTheDocument();
+  });
+
+  // Rejecting the last waiting claim opens the item again.
+  it('rejecting the last waiting claim opens the item again', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Only one claim is waiting.
+    backend.claims[1].status = 'WITHDRAWN';
+    // Open it and reject it.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    await user.click(await panel.findByRole('button', { name: 'Reject claim' }));
+    const question = within(screen.getByRole('dialog', { name: 'Reject this claim?' }));
+    await user.type(question.getByLabelText('Reason (required)'), 'Not the owner.');
+    await user.click(question.getByRole('button', { name: 'Reject claim' }));
+    // The item is open again.
+    await screen.findByText('Claim rejected.');
+    expect(backend.items.find((item) => item.id === 'i2').status).toBe('OPEN');
+  });
+
+  // The server's refusal is shown inside the question and the panel stays.
+  it('shows the server\'s refusal inside the question when the claim was already decided', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the first claim.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    await panel.findByRole('button', { name: 'Approve claim' });
+    // Meanwhile, someone else decides it.
+    backend.claims[0].status = 'REJECTED';
+    // Try to approve.
+    await user.click(panel.getByRole('button', { name: 'Approve claim' }));
+    await user.click(within(screen.getByRole('dialog', { name: 'Approve this claim?' })).getByRole('button', { name: 'Approve claim' }));
+    // The refusal is shown in the question, which stays open.
+    expect(await within(screen.getByRole('dialog', { name: 'Approve this claim?' })).findByRole('alert')).toHaveTextContent('This claim has already been decided.');
+    expect(screen.getByRole('dialog', { name: 'Claim details' })).toBeInTheDocument();
+  });
+
+  // Escape closes the question first, then the panel.
+  it('Escape closes the question first and only then the panel', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the first claim and the approve question.
+    await openClaims(user);
+    const panel = await openClaim(user, 'Chidi Obi');
+    await user.click(await panel.findByRole('button', { name: 'Approve claim' }));
+    expect(screen.getByRole('dialog', { name: 'Approve this claim?' })).toBeInTheDocument();
+    // The first Escape closes only the question.
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Approve this claim?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Claim details' })).toBeInTheDocument();
+    // The second closes the panel.
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Claim details' })).not.toBeInTheDocument();
+  });
+
+  // Decided claims show the decision, not the buttons.
+  it('a decided claim shows its decision and has no Approve or Reject buttons', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // The first claim was approved earlier.
+    Object.assign(backend.claims[0], { status: 'APPROVED', reviewNote: 'Collect it from the office.', reviewedAt: '2026-12-04T12:00:00.000Z' });
+    // Open the screen and show approved claims.
+    await openDashboard(user);
+    await goTo(user, 'Claims');
+    await user.selectOptions(await screen.findByLabelText('Status'), 'APPROVED');
+    // Its button says View, not Review.
+    await user.click(await screen.findByRole('button', { name: 'View claim by Chidi Obi' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Claim details' }));
+    // The decision is shown.
+    expect(await panel.findByText('Collect it from the office.')).toBeInTheDocument();
+    // There is nothing left to decide.
+    expect(panel.queryByRole('button', { name: 'Approve claim' })).not.toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'Reject claim' })).not.toBeInTheDocument();
+  });
+
+  // The "All" filter sends no status.
+  it('the All filter asks for every status', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the screen.
+    await openClaims(user);
+    // Choose All.
+    await user.selectOptions(screen.getByLabelText('Status'), 'All');
+    // The next request has no status.
+    await waitFor(() => expect(sent('GET', '/admin/claims').length).toBeGreaterThan(1));
+    expect(sent('GET', '/admin/claims').at(-1).query.status).toBeUndefined();
+  });
+
+  // A claim that has gone shows an error with Try again.
+  it('shows the server\'s message when a claim cannot be found', async () => {
+    // A person at the keyboard.
+    const user = userEvent.setup();
+    // Open the screen.
+    await openClaims(user);
+    // The claim disappears before it is opened.
+    backend.claims.splice(0, 1);
+    // Try to open it.
+    await user.click(screen.getByRole('button', { name: 'Review claim by Chidi Obi' }));
+    // The message is shown inside the panel.
+    expect(await within(await screen.findByRole('dialog', { name: 'Claim details' })).findByRole('alert')).toHaveTextContent('Claim not found.');
   });
 });

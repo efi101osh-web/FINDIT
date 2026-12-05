@@ -26,6 +26,7 @@ async function main() {
   let config;
   // Try to read and check the settings.
   try {
+    // Read the settings from the environment.
     config = loadConfigFromProcess();
   } catch (err) {
     // Say what is wrong with the settings.
@@ -67,9 +68,9 @@ async function main() {
     // The person asked to remove the demo data.
     if (process.argv.includes('--remove')) {
       // Delete it.
-      const { removedUsers, removedItems } = await removeDemoData();
+      const { removedUsers, removedItems, removedClaims } = await removeDemoData();
       // Say what was removed.
-      console.log(`Removed ${removedUsers} demo account(s) and ${removedItems} demo report(s). Nothing else was touched.`);
+      console.log(`Removed ${removedUsers} demo account(s), ${removedItems} demo report(s) and ${removedClaims} claim(s) tied to them. No other accounts or reports were deleted.`);
       // Report success.
       return 0;
     }

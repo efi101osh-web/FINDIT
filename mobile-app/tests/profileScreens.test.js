@@ -64,6 +64,14 @@ describe('Profile', () => {
     expect(navigation.navigate).toHaveBeenLastCalledWith('ChangePassword');
   });
 
+  // Check that the My claims button opens the claims list.
+  test('the "My claims" button opens the list of my claims', async () => {
+    const navigation = await show(ProfileScreen);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'My claims' })).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole('button', { name: 'My claims' }));
+    expect(navigation.navigate).toHaveBeenLastCalledWith('MyClaims');
+  });
+
   // Check that it shows the server address in use.
   test('shows the server address the app is using', async () => {
     await show(ProfileScreen);

@@ -1,4 +1,4 @@
-// The dashboard: sign in first, then the three screens.
+// The dashboard: sign in first, then the four screens.
 import { useState } from 'react';
 // Load the sign-in details and the places list.
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -8,6 +8,8 @@ import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
 import OverviewPage from './pages/OverviewPage';
 import ReportsPage from './pages/ReportsPage';
+// Load the claims screen.
+import ClaimsPage from './pages/ClaimsPage';
 import UsersPage from './pages/UsersPage';
 
 // Chooses what to show: a loading note, the sign-in screen, or the dashboard.
@@ -28,6 +30,7 @@ function Screens() {
       <Layout page={page} onNavigate={setPage}>
         {page === 'overview' ? <OverviewPage onNavigate={setPage} /> : null}
         {page === 'reports' ? <ReportsPage /> : null}
+        {page === 'claims' ? <ClaimsPage /> : null}
         {page === 'users' ? <UsersPage /> : null}
       </Layout>
     </OptionsProvider>

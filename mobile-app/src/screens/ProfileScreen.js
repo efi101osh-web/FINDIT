@@ -85,6 +85,8 @@ export default function ProfileScreen({ navigation }) {
         {/* How administrators contact the person. */}
         <Row label="Administrators contact you by" value={labelFor(CONTACT_PREFERENCE_LABELS, user && user.contactPreference)} />
       </View>
+      {/* Open the list of my claims. */}
+      <Button title="My claims" variant="secondary" onPress={() => navigation.navigate('MyClaims')} style={styles.action} />
       {/* Open the edit-profile screen. */}
       <Button title="Edit profile" variant="secondary" onPress={() => navigation.navigate('EditProfile')} style={styles.action} />
       {/* Open the change-password screen. */}

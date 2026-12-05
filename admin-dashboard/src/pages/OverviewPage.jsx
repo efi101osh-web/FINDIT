@@ -1,4 +1,4 @@
-// The first screen: a few headline numbers, two charts and the newest reports.
+// The first screen: a few headline numbers, two charts and the newest reports (and a prompt when claims are waiting).
 import { useMemo, useState } from 'react';
 // Load the function that fetches the numbers.
 import { getOverview } from '../api/adminApi';
@@ -48,13 +48,24 @@ export default function OverviewPage({ onNavigate }) {
       {/* The numbers and charts, once they have arrived. */}
       {data ? (
         <div>
-          {/* Four headline numbers. */}
+          {/* Five headline numbers. */}
           <div className="stat-grid">
             <StatCard label="Accounts" value={data.users.total} note={`${data.users.active} active`} />
             <StatCard label="Suspended accounts" value={data.users.suspended} />
             <StatCard label="Active lost reports" value={data.items.lost.active} note={`${data.items.lost.total} in total`} />
             <StatCard label="Active found reports" value={data.items.found.active} note={`${data.items.found.total} in total`} />
+            <StatCard label="Claims waiting" value={data.claims.waiting} note={`${data.claims.total} in total`} />
           </div>
+
+          {/* A prompt to decide the claims that are waiting. */}
+          {data.claims.waiting > 0 ? (
+            <div className="notice notice-warning" role="status">
+              <span>{data.claims.waiting === 1 ? '1 claim is' : `${data.claims.waiting} claims are`} waiting for a decision.</span>
+              <button type="button" className="btn btn-small btn-outline" onClick={() => onNavigate('claims')}>
+                Review claims
+              </button>
+            </div>
+          ) : null}
 
           {/* Two charts side by side. */}
           <div className="chart-grid">

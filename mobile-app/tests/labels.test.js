@@ -1,5 +1,5 @@
 // Load the names and the category pictures.
-import { CATEGORY_ICONS, CATEGORY_LABELS, COLOUR_LABELS, REPORT_TYPE_LABELS, STATUS_LABELS, labelFor } from '../src/utils/labels';
+import { CATEGORY_ICONS, CATEGORY_LABELS, CLAIM_STATUS_LABELS, COLOUR_LABELS, REPORT_TYPE_LABELS, STATUS_LABELS, labelFor } from '../src/utils/labels';
 // Load the tab pictures.
 import { TAB_ICONS } from '../src/navigation/MainTabs';
 // Load the place-wording helpers.
@@ -27,6 +27,11 @@ describeWithBackend('every code the backend can send has a readable label', () =
     expect(Object.keys(STATUS_LABELS).sort()).toEqual([...constants.ITEM_STATUS_LIST].sort());
   });
 
+  // Check that every claim status the server knows has a name.
+  test('claim statuses', () => {
+    expect(Object.keys(CLAIM_STATUS_LABELS).sort()).toEqual([...constants.CLAIM_STATUS_LIST].sort());
+  });
+
   // Check that every category has a picture that is a real Ionicons name.
   test('every category has an icon, and every icon is a real Ionicons name', () => {
     expect(Object.keys(CATEGORY_ICONS).sort()).toEqual([...constants.CATEGORIES].sort());
@@ -41,7 +46,7 @@ test('every tab icon is a real Ionicons name', () => {
 
 // Check that no label is empty or just a code.
 test('no label is empty or just a code', () => {
-  for (const map of [CATEGORY_LABELS, COLOUR_LABELS, STATUS_LABELS, REPORT_TYPE_LABELS]) {
+  for (const map of [CATEGORY_LABELS, COLOUR_LABELS, STATUS_LABELS, REPORT_TYPE_LABELS, CLAIM_STATUS_LABELS]) {
     for (const [code, label] of Object.entries(map)) {
       expect(label.length).toBeGreaterThan(2);
       expect(label).not.toBe(code);

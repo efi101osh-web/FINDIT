@@ -24,12 +24,15 @@ import { CATEGORY_ICONS, CATEGORY_LABELS, COLOUR_LABELS, TIME_BAND_LABELS, label
 import { formatDate, formatRelativeDay } from '../utils/format';
 // Load the place-wording helpers.
 import { placeText, zoneLabel } from '../utils/place';
+// Load the helper that asks the photo service for a smaller copy of a picture.
 import { resizedPhotoUrl } from '../utils/photos';
 // Load the colours, sizes and text styles.
 import { colors, radius, spacing, typography } from '../theme';
 
 // The statuses in which the owner may still edit or close the report.
 const OWNER_CAN_CHANGE = ['OPEN', 'POTENTIAL_MATCH'];
+// The statuses in which someone else may still claim a found item (the same list as the server's).
+const CLAIMABLE = ['OPEN', 'POTENTIAL_MATCH', 'UNDER_VERIFICATION'];
 
 // One fact row: a small picture, a label and its value.
 function Fact({ icon, label, value }) {
@@ -259,8 +262,18 @@ export default function ItemDetailsScreen({ navigation, route }) {
       ) : null}
       {/* Tell the owner why a report that is being handled cannot be edited. */}
       {item.isMine && !canChange && item.status !== 'CLOSED' ? <Notice message="This report is being handled, so it can no longer be edited or closed from here." /> : null}
-      {/* Tell other people that claiming a found item comes in a later update. */}
-      {!item.isMine && found ? <Notice message="Is this yours? Claiming a found item opens in a later update." /> : null}
+      {/* Other people can claim a found item that is still waiting for its owner. */}
+      {!item.isMine && found && CLAIMABLE.includes(item.status) ? (
+        // The claim box.
+        <View style={styles.actions}>
+          {/* Say what claiming involves. */}
+          <Notice message="Is this yours? Tell us why and give a private proof. Only administrators read it." />
+          {/* Open the claim form for this report. */}
+          <Button title="This is mine" onPress={() => navigation.navigate('Claim', { foundItemId: item.id, title: item.title })} />
+        </View>
+      ) : null}
+      {/* A found item that is already approved or returned cannot be claimed any more. */}
+      {!item.isMine && found && !CLAIMABLE.includes(item.status) ? <Notice message="This item has already been claimed." /> : null}
     </ScrollView>
   );
 }
@@ -273,8 +286,9 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   // tile: the big picture tile, centred.
   tile: { width: 96, height: 96, borderRadius: radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: spacing.lg },
-  // badges: the tags side by side.
+  // photo: a report photo, full width, in a 4 to 3 frame.
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.primaryLight, marginBottom: spacing.md },
+  // badges: the tags side by side.
   badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', marginBottom: spacing.sm },
   // mine: the "Your report" text, pushed to the right.
   mine: { ...typography.caption, color: colors.primary, marginLeft: 'auto' },

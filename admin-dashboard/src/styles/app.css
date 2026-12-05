@@ -236,6 +236,10 @@ p {
 }
 
 /* ---- Badges -------------------------------------------------------------------------------- */
+.notice-warning {
+  color: var(--text);
+  background: var(--warning-tint);
+}
 .badge {
   display: inline-block;
   padding: 2px 10px;
@@ -400,6 +404,18 @@ tr:last-child td {
   overflow-y: auto;
   border-radius: 0;
 }
+.panel-wide {
+  max-width: 880px;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 16px 0;
+}
+.compare-grid h4 {
+  margin-top: 0;
+}
 .panel-header {
   display: flex;
   align-items: center;
@@ -460,6 +476,9 @@ dl {
 
 /* ---- Narrow screens (a tablet or a small window) ------------------------------------------- */
 @media (max-width: 820px) {
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
   .shell {
     flex-direction: column;
   }

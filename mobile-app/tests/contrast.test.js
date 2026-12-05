@@ -1,7 +1,7 @@
 // Load the colours.
 import { colors } from '../src/theme/colors';
 // Load the colours for each status and report type.
-import { STATUS_COLORS, TYPE_COLORS } from '../src/theme/statusColors';
+import { CLAIM_STATUS_COLORS, STATUS_COLORS, TYPE_COLORS } from '../src/theme/statusColors';
 
 // WCAG contrast ratio: 4.5:1 is the target for normal text, 3:1 for large text and form outlines.
 const channel = (value) => {
@@ -59,6 +59,7 @@ describe('the brand colours are readable (documentation/ARCHITECTURE.md section 
   test('every status badge and every Lost / Found badge is readable', () => {
     for (const [status, look] of Object.entries(STATUS_COLORS)) expect([status, ratio(look.text, look.background) >= 4.5]).toEqual([status, true]);
     for (const [type, look] of Object.entries(TYPE_COLORS)) expect([type, ratio(look.text, look.background) >= 4.5]).toEqual([type, true]);
+    for (const [status, look] of Object.entries(CLAIM_STATUS_COLORS)) expect([status, ratio(look.text, look.background) >= 4.5]).toEqual([status, true]);
   });
 
   // Check that the two pairs the design forbids really do fail.

@@ -61,6 +61,16 @@ export const STATUS_LABELS = Object.freeze({
   CLOSED: 'Closed',
 });
 
+// Names for the claim statuses (all six the server knows; the prototype only uses four of them).
+export const CLAIM_STATUS_LABELS = Object.freeze({
+  PENDING: 'Waiting for review',
+  UNDER_REVIEW: 'Being reviewed',
+  NEEDS_MORE_INFORMATION: 'More information needed',
+  APPROVED: 'Approved',
+  REJECTED: 'Not approved',
+  WITHDRAWN: 'Withdrawn',
+});
+
 /** Falls back to a tidied version of the code, so an unexpected code never shows as blank. */
 export function labelFor(map, code) {
   // If the code has a name in the list, use it.

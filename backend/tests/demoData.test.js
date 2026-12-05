@@ -9,6 +9,8 @@ const mongoose = require('mongoose');
 // Load the models.
 const User = require('../src/models/User');
 const Item = require('../src/models/Item');
+// Load the claim model.
+const Claim = require('../src/models/Claim');
 // Load the demo data functions.
 const { DEMO_ACCOUNTS, DEMO_REPORTS, seedDemoData, removeDemoData, makeDemoPassword, dayAgo } = require('../src/services/demoDataService');
 // Load the real rules for a new report, and the password rules.
@@ -20,7 +22,7 @@ const createPasswordService = require('../src/services/passwordService');
 const { makeTestApp } = require('./helpers/testConfig');
 const { describeWithDatabase, connectTestDatabase, cleanUpTestDatabase } = require('./helpers/database');
 const { registerViaApi, loginViaApi } = require('./helpers/users');
-const { createItem, validLost, call } = require('./helpers/items');
+const { createItem, validFound, validLost, call } = require('./helpers/items');
 
 // The fastest password setting, so tests are quick.
 const passwords = createPasswordService({ rounds: 4 });
@@ -87,8 +89,8 @@ describeWithDatabase('adding and removing the demo data', () => {
 
   // Start each test with nothing in the database.
   beforeEach(async () => {
-    // Remove every account and report.
-    await Promise.all([User.deleteMany({}), Item.deleteMany({})]);
+    // Remove every account, report and claim.
+    await Promise.all([User.deleteMany({}), Item.deleteMany({}), Claim.deleteMany({})]);
   });
 
   // The first run.
@@ -165,7 +167,7 @@ describeWithDatabase('adding and removing the demo data', () => {
     // Remove it.
     const removed = await removeDemoData();
     // Two accounts and ten reports went.
-    expect(removed).toEqual({ removedUsers: 2, removedItems: 10 });
+    expect(removed).toEqual({ removedUsers: 2, removedItems: 10, removedClaims: 0 });
     // The real person and their report are still there.
     expect(await User.countDocuments()).toBe(1);
     expect((await Item.find()).map((item) => item.title)).toEqual(['My real umbrella']);
@@ -173,12 +175,94 @@ describeWithDatabase('adding and removing the demo data', () => {
     expect((await loginViaApi(app, DEMO_ACCOUNTS[0].email)).status).toBe(401);
   });
 
+  // Claims made during a demonstration must not be left behind.
+  it('removes the claims made by demo accounts or on demo reports, reopens a real report, and leaves other claims alone', async () => {
+    // Add the demo data.
+    await seedDemoData({ passwords });
+    // Find the two demo accounts.
+    const [demoOne, demoTwo] = await Promise.all(DEMO_ACCOUNTS.map((account) => User.findOne({ email: account.email })));
+    // Find one of the demo accounts' found reports.
+    const demoFound = await Item.findOne({ reporterId: { $in: [demoOne._id, demoTwo._id] }, reportType: 'FOUND' });
+    // A real person, who finds a real item and claims nothing.
+    const person = await registerViaApi(app, { email: 'real.finder@example.com' });
+    // Their found report.
+    const realFound = await createItem(app, person.token, validFound());
+    // Another real person, who claims the demo account's found report.
+    const claimant = await registerViaApi(app, { email: 'real.claimant@example.com' });
+    // Their account as it is stored (the claim needs its id).
+    const claimantUser = await User.findOne({ email: 'real.claimant@example.com' });
+    // The words every claim needs.
+    const words = { explanation: 'It is mine, I lost it last week.', privateEvidence: 'There is a mark on the back.' };
+    // 1. A real person's claim on a DEMO report (it goes with the report).
+    await Claim.create({ foundItemId: demoFound._id, claimantId: claimantUser._id, ...words });
+    // 2. A DEMO account's claim on a REAL report: the report is waiting on that claim.
+    await Item.updateOne({ _id: realFound.body.data.item.id }, { status: 'UNDER_VERIFICATION' });
+    // The claim itself (it goes with the account, and the real report opens again).
+    await Claim.create({ foundItemId: realFound.body.data.item.id, claimantId: demoTwo._id, ...words });
+    // 3. A real person's claim on a real report (it must stay): a second real found report.
+    const otherFound = await createItem(app, person.token, validFound({ title: 'A second real find' }));
+    // That report is waiting on the claim.
+    await Item.updateOne({ _id: otherFound.body.data.item.id }, { status: 'UNDER_VERIFICATION' });
+    // The claim that must survive.
+    const keepClaim = await Claim.create({ foundItemId: otherFound.body.data.item.id, claimantId: claimantUser._id, ...words });
+    // Remove the demo data.
+    const removed = await removeDemoData();
+    // The two demo-related claims were counted, with the accounts and reports.
+    expect(removed).toMatchObject({ removedUsers: 2, removedItems: 10, removedClaims: 2 });
+    // The real claim is the only one left.
+    expect((await Claim.find()).map((claim) => String(claim._id))).toEqual([String(keepClaim._id)]);
+    // The real report whose only claim was the demo account's is open again.
+    expect((await Item.findById(realFound.body.data.item.id)).status).toBe('OPEN');
+    // The real report with the real claim is still under verification.
+    expect((await Item.findById(otherFound.body.data.item.id)).status).toBe('UNDER_VERIFICATION');
+    // The claimant is still a real, working account.
+    expect((await loginViaApi(app, claimant.body.email)).status).toBe(200);
+  });
+
+  // A real report that was approved for a demo account goes back to open; one approved for a real person stays approved.
+  it('reopens a real report approved for a demo account, but not one approved for a real person', async () => {
+    // Add the demo data.
+    await seedDemoData({ passwords });
+    // Find the second demo account.
+    const demoTwo = await User.findOne({ email: DEMO_ACCOUNTS[1].email });
+    // A real finder.
+    const person = await registerViaApi(app, { email: 'approved.finder@example.com' });
+    // A real claimant.
+    await registerViaApi(app, { email: 'approved.claimant@example.com' });
+    // The claimant as it is stored (the claim needs its id).
+    const claimantUser = await User.findOne({ email: 'approved.claimant@example.com' });
+    // A found report that will be approved for the demo account.
+    const forDemo = await createItem(app, person.token, validFound({ title: 'Approved for a demo account' }));
+    // A found report that will be approved for the real person.
+    const forReal = await createItem(app, person.token, validFound({ title: 'Approved for a real person' }));
+    // The words every claim needs.
+    const words = { explanation: 'It is mine, I lost it last week.', privateEvidence: 'There is a mark on the back.' };
+    // The first report is approved for return...
+    await Item.updateOne({ _id: forDemo.body.data.item.id }, { status: 'APPROVED_FOR_RETURN' });
+    // ...to the demo account.
+    await Claim.create({ foundItemId: forDemo.body.data.item.id, claimantId: demoTwo._id, status: 'APPROVED', ...words });
+    // The second report is approved for return...
+    await Item.updateOne({ _id: forReal.body.data.item.id }, { status: 'APPROVED_FOR_RETURN' });
+    // ...to the real person.
+    await Claim.create({ foundItemId: forReal.body.data.item.id, claimantId: claimantUser._id, status: 'APPROVED', ...words });
+    // The demo account had also claimed that report earlier and was turned down, so that report is touched by the clean-up too.
+    await Claim.create({ foundItemId: forReal.body.data.item.id, claimantId: demoTwo._id, status: 'REJECTED', reviewNote: 'Not matching.', ...words });
+    // Remove the demo data.
+    await removeDemoData();
+    // The report approved for the demo account is open again.
+    expect((await Item.findById(forDemo.body.data.item.id)).status).toBe('OPEN');
+    // The report approved for the real person is untouched.
+    expect((await Item.findById(forReal.body.data.item.id)).status).toBe('APPROVED_FOR_RETURN');
+    // Only the real person's claim is left.
+    expect(await Claim.countDocuments()).toBe(1);
+  });
+
   // Removing twice, and adding again afterwards.
   it('can be removed twice and added again', async () => {
     // Add, then remove, then remove again.
     await seedDemoData({ passwords });
     await removeDemoData();
-    expect(await removeDemoData()).toEqual({ removedUsers: 0, removedItems: 0 });
+    expect(await removeDemoData()).toEqual({ removedUsers: 0, removedItems: 0, removedClaims: 0 });
     // Add again: a fresh start.
     const again = await seedDemoData({ passwords });
     expect([again.createdUsers, again.createdItems]).toEqual([2, 10]);

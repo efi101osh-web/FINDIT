@@ -11,8 +11,10 @@ const crypto = require('crypto');
 const User = require('../models/User');
 // Load the report model.
 const Item = require('../models/Item');
+// Load the claim model.
+const Claim = require('../models/Claim');
 // Load the status names.
-const { ITEM_STATUSES } = require('../config/constants');
+const { ITEM_STATUSES, CLAIM_STATUSES, ACTIVE_CLAIM_STATUSES } = require('../config/constants');
 
 // The two demo accounts. ".test" is a reserved ending that can never be a real email address.
 const DEMO_ACCOUNTS = Object.freeze([
@@ -70,7 +72,9 @@ async function seedDemoData({ passwords, password = makeDemoPassword() }) {
     let user = await User.findOne({ email: account.email });
     // No: create it with the throwaway password.
     if (!user) {
+      // Save the new account.
       user = await User.create({ fullName: account.fullName, email: account.email, passwordHash: await passwords.hash(password) });
+      // Count it.
       createdUsers += 1;
     }
     // Remember it.
@@ -103,18 +107,37 @@ async function seedDemoData({ passwords, password = makeDemoPassword() }) {
   return { createdUsers, createdItems, password: createdUsers > 0 ? password : null };
 }
 
-// Deletes the demo accounts and everything they wrote, and nothing else.
+// Deletes the demo accounts and everything they wrote or claimed, and nothing else.
 async function removeDemoData() {
   // Find the demo accounts by their exact email addresses.
   const users = await User.find({ email: { $in: DEMO_ACCOUNTS.map((account) => account.email) } }).select('_id');
   // Their ids.
   const ids = users.map((user) => user._id);
+  // Find the reports the demo accounts wrote, because claims on them must go too.
+  const demoItems = await Item.find({ reporterId: { $in: ids } }).select('_id');
+  // Their ids.
+  const demoItemIds = demoItems.map((item) => item._id);
+  // Find the claims that will lose their meaning: those made BY a demo account, and those made ON a demo report.
+  const doomedClaims = await Claim.find({ $or: [{ claimantId: { $in: ids } }, { foundItemId: { $in: demoItemIds } }] }).select('foundItemId');
+  // Delete exactly those claims (a real person's claim on a real report is not in this list).
+  const claims = await Claim.deleteMany({ _id: { $in: doomedClaims.map((claim) => claim._id) } });
   // Delete the reports they wrote.
   const items = await Item.deleteMany({ reporterId: { $in: ids } });
   // Delete the accounts.
   const accounts = await User.deleteMany({ _id: { $in: ids } });
+  // A real report may have been waiting on one of the deleted claims, so look at each one that is left.
+  const touched = [...new Set(doomedClaims.map((claim) => String(claim.foundItemId)))];
+  // Go through the reports that had a deleted claim.
+  for (const itemId of touched) {
+    // Is anyone still waiting on, or approved for, this report?
+    const stillClaimed = await Claim.exists({ foundItemId: itemId, status: { $in: [...ACTIVE_CLAIM_STATUSES, CLAIM_STATUSES.APPROVED] } });
+    // Somebody is: leave the report as it is.
+    if (stillClaimed) continue;
+    // Nobody is: a report stuck in "under verification" or "approved for return" goes back to open (a report that was already deleted is simply not found).
+    await Item.updateOne({ _id: itemId, status: { $in: [ITEM_STATUSES.UNDER_VERIFICATION, ITEM_STATUSES.APPROVED_FOR_RETURN] } }, { status: ITEM_STATUSES.OPEN });
+  }
   // Say how many of each were removed.
-  return { removedUsers: accounts.deletedCount, removedItems: items.deletedCount };
+  return { removedUsers: accounts.deletedCount, removedItems: items.deletedCount, removedClaims: claims.deletedCount };
 }
 
 // Make these available to other files.

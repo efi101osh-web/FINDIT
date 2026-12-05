@@ -40,9 +40,11 @@ test('shows a loading message first, then the report', async () => {
 
 // Tests for someone else's found report (the public view).
 describe('someone else\'s found report (the public view)', () => {
+  // The fake navigation, kept so that the tests can see where a tap goes.
+  let navigation;
   // Open the report before each test.
   beforeEach(async () => {
-    await show('s2');
+    navigation = await show('s2');
     await ready('Set of keys on a red lanyard');
   });
 
@@ -68,9 +70,30 @@ describe('someone else\'s found report (the public view)', () => {
     expect(screen.queryByText('Your report')).toBeNull();
   });
 
-  // Check that it says honestly that claiming is not available yet.
-  test('says honestly that claiming is not available yet', () => {
-    expect(screen.getByText('Is this yours? Claiming a found item opens in a later update.')).toBeOnTheScreen();
+  // Check that a found item that is waiting offers a This is mine button, and that it opens the claim form.
+  test('offers a "This is mine" button that opens the claim form for this report', () => {
+    // The explanation is there.
+    expect(screen.getByText(/Is this yours\? Tell us why and give a private proof/)).toBeOnTheScreen();
+    // The old "later update" wording is gone.
+    expect(screen.queryByText(/opens in a later update/)).toBeNull();
+    // Tap the button.
+    fireEvent.press(screen.getByRole('button', { name: 'This is mine' }));
+    // It opens the claim screen with this report's id and name.
+    expect(navigation.navigate).toHaveBeenCalledWith('Claim', { foundItemId: 's2', title: 'Set of keys on a red lanyard' });
+  });
+});
+
+// Tests for a found report that has already been approved for someone.
+describe('a found report that is already claimed', () => {
+  // Check that it can no longer be claimed.
+  test('has no This is mine button and says it was already claimed', async () => {
+    // Open the approved watch.
+    await show('s7');
+    await ready('Silver wrist watch');
+    // The button is gone.
+    expect(screen.queryByRole('button', { name: 'This is mine' })).toBeNull();
+    // The reason is shown.
+    expect(screen.getByText('This item has already been claimed.')).toBeOnTheScreen();
   });
 });
 
@@ -81,7 +104,8 @@ describe('someone else\'s lost report', () => {
     await show('s4');
     await ready('Grey zip-up hoodie');
     expect(screen.queryByText(/authorised office/)).toBeNull();
-    expect(screen.queryByText(/Claiming a found item/)).toBeNull();
+    expect(screen.queryByText(/Is this yours/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'This is mine' })).toBeNull();
     expect(screen.getByLabelText(/Where it was lost: Queen Esther/)).toBeOnTheScreen();
   });
 });
@@ -98,6 +122,22 @@ describe('my own report', () => {
     expect(screen.getByLabelText('Brand: Sony')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Edit report' }));
     expect(navigation.navigate).toHaveBeenCalledWith('EditReport', { id: 's1' });
+  });
+
+  // Check that I cannot claim my own found report.
+  test('my own found report has no This is mine button', async () => {
+    // Make a found report that belongs to me.
+    const mine = await itemsApi.createItem({
+      reportType: 'FOUND', title: 'Umbrella I found', category: 'OTHER', colour: 'BLACK', description: 'A black umbrella found in the lobby.',
+      generalLocation: 'LIBRARY', dateOccurred: new Date().toISOString().slice(0, 10), approximateTime: 'UNKNOWN',
+    });
+    // Open it.
+    await show(mine.id);
+    await ready('Umbrella I found');
+    // There is nothing to claim, and no "already claimed" note either.
+    expect(screen.queryByRole('button', { name: 'This is mine' })).toBeNull();
+    expect(screen.queryByText(/Is this yours/)).toBeNull();
+    expect(screen.queryByText('This item has already been claimed.')).toBeNull();
   });
 
   // Check that a report being handled can be neither edited nor closed, and says why.

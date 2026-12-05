@@ -13,6 +13,19 @@ export const STATUS_LABELS = {
 // The statuses in the order they are listed in menus and charts.
 export const STATUS_ORDER = ['OPEN', 'POTENTIAL_MATCH', 'UNDER_VERIFICATION', 'APPROVED_FOR_RETURN', 'RETURNED', 'CLOSED'];
 
+// The plain name of each claim status.
+export const CLAIM_STATUS_LABELS = {
+  PENDING: 'Waiting',
+  UNDER_REVIEW: 'Being reviewed',
+  NEEDS_MORE_INFORMATION: 'More information needed',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  WITHDRAWN: 'Withdrawn',
+};
+
+// The claim statuses the prototype really uses, in the order they appear in the filter menu.
+export const CLAIM_STATUS_ORDER = ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN'];
+
 // The plain name of each role.
 export const ROLE_LABELS = { user: 'User', admin: 'Administrator', recovery_officer: 'Recovery officer' };
 

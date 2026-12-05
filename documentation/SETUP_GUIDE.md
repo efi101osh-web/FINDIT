@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       238 skipped, 341 passed, 579 total
+Tests:       240 skipped, 341 passed, 581 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 579 passed, 579 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 581 passed, 581 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 238 skipped, 341 passed, 579 total` and **0 failed**.
+**Success looks like:** `Tests: 240 skipped, 341 passed, 581 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -605,7 +605,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 404 passed, 404 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
+**Success looks like:** `Tests: 453 passed, 453 total` (a smaller number on an older checkout) and **0 failed**. The very first `npm test` after `npm ci` can be slow (a couple of minutes on a slower laptop), because Jest builds its memory the first time; later runs take about 20 seconds. (If it prints a warning that "Backend comparison tests are SKIPPED", run `npm ci` once in the `backend` folder, then try again. The numbers are then complete.)
 
 ### 8.2 Start the app
 
@@ -692,7 +692,7 @@ This time a library was added (`expo-constants`), so `npm ci` is needed. Then:
 npm test
 ```
 
-**Success looks like:** `Tests: 404 passed, 404 total` and **0 failed** (the very first run can be slow; later runs take seconds).
+**Success looks like:** `Tests: 453 passed, 453 total` and **0 failed** (the very first run can be slow; later runs take seconds).
 
 ### 9.2 Start the server
 
@@ -770,7 +770,7 @@ $env:FINDIT_LIVE_API="http://localhost:4000/api/v1"
 npm run test:live
 ```
 
-**Success looks like:** `Tests: 22 passed, 22 total`. It creates fake accounts (`@example.com`) and reports in your Atlas database. Each run uses **3 of the 20 sign-ups the server allows per hour**; if you run it more than about 6 times in an hour you will see a `Too many attempts` failure. That is the server's limit working, not a fault: wait, or restart the server (`Ctrl+C`, then `npm start`) to reset it.
+**Success looks like:** `Tests: 23 passed, 23 total`. It creates fake accounts (`@example.com`) and reports in your Atlas database. Each run uses **3 of the 20 sign-ups the server allows per hour**; if you run it more than about 6 times in an hour you will see a `Too many attempts` failure. That is the server's limit working, not a fault: wait, or restart the server (`Ctrl+C`, then `npm start`) to reset it.
 
 ### 9.8 What to tell the assistant
 
@@ -866,7 +866,7 @@ Then, in the app on your phone: **Report** → **I lost something** → under **
 
 ## Part 11. Run the admin dashboard (Stage 12)
 
-> **Verification status:** the dashboard ran in a real browser (headless Chromium) against the real backend and a real throwaway MongoDB in the container, and its 41 tests pass there. **It has not yet been opened on your laptop**: label that as "needs your laptop" until you report it.
+> **Verification status:** the dashboard ran in a real browser (headless Chromium) against the real backend and a real throwaway MongoDB in the container, and its 53 tests pass there (including the Claims page). You reported that it works on your laptop (2026-12-05, no more detail), so **each page, and the new Claims page in particular, still needs a look on your laptop**: label what you have not seen yourself as "needs your laptop".
 
 The dashboard is a small website for administrators. It does **not** use your phone. It runs in a browser on your laptop and talks to the same backend as the app.
 
@@ -903,6 +903,7 @@ npm run dev
 1. **Sign in** with your administrator email and password. **Success looks like:** the Overview opens with four numbers, two charts and the newest reports. (A normal user's login is refused with "This account is not an administrator".)
 2. **Reports:** you see every report, including closed ones. Click a title to see everything about it, including the private details and the reporter's contact details (only administrators see those). Press **Close**, write a reason, confirm. **Success looks like:** the status becomes Closed and the button becomes **Reopen**. On the phone app, that report is now gone from the search; **Reopen** brings it back.
 3. **Users:** you see every account. Press **Suspend** on a test account and confirm. **Success looks like:** that person is signed out on their next action in the app and cannot log in until you press **Reactivate**. Your own row has no buttons.
+4. **Claims:** the page opens on the claims that are **waiting**. Press **Review** on one. **Success looks like:** a side panel with what the claimant wrote and their private proof **next to** what the finder recorded privately, both people's contact details, and a warning if other people are waiting on the same item. Press **Approve claim**, write a note such as `Collect it from the Security Office, 9am to 4pm`, confirm. The item becomes **Approved for return**, and the claimant's phone shows **Approved** with your note (**Reject claim** needs a reason). The Overview has a **Claims waiting** card that counts them.
 
 To run the dashboard's own tests (no database needed):
 
@@ -910,7 +911,7 @@ To run the dashboard's own tests (no database needed):
 npm test
 ```
 
-**Success looks like:** `Tests  41 passed (41)`.
+**Success looks like:** `Tests  53 passed (53)`.
 
 ### 11.4 If something goes wrong
 
@@ -1024,19 +1025,23 @@ npm run dev
 
 Open `http://localhost:5173` on the laptop and sign in with your administrator account (Part 11).
 
-### 12.6 The demonstration (about five minutes)
+### 12.6 The demonstration (about six minutes)
 
-1. **Phone A (the finder):** log in. **I found something**, pick a category and a colour, choose the campus place, **Take photo**, add details only the owner would know, **Submit report**.
-2. **Phone B (the loser):** log in as someone else. Open **Search**, type what you are looking for (for example `keys`), and show that the report appears with its photo and place. Open it: the private details are **not** shown to this person.
-3. **Laptop:** open the dashboard. **Overview** shows the new numbers and charts. **Reports**: open the new report and show that the administrator, and only the administrator, sees the private details and the reporter's contact. **Close** it with a reason. On phone B, search again: it has gone.
-4. **Users:** suspend a test account. On that person's phone, the next action signs them out. **Reactivate** it.
+1. **Phone A (the finder):** log in. **I found something**, pick a category and a colour, choose the campus place, **Take photo**, add details only the owner would know (for example "a sticker inside the lid"), **Submit report**.
+2. **Phone B (the loser):** log in as **someone else**. Open **Search**, type what you are looking for (for example `keys`), and show that the report appears with its photo and place. Open it: the private details are **not** shown to this person.
+3. **Phone B claims it:** tap **This is mine**. Fill **Why is this yours?** and **Private proof** (the sticker inside the lid), then **Send claim**. **Success looks like:** "Claim sent". Tap **See my claims** (or Profile, **My claims**): the claim says **Waiting for review**. Say that the finder never sees this proof; only an administrator does.
+4. **Laptop:** open the dashboard. **Overview** shows **Claims waiting** and the charts. Open **Claims**, press **Review**: the claimant's proof is beside what the finder privately recorded, so the administrator can compare them. Press **Approve claim** and write the pickup note (for example "Collect it from the Security Office, 9am to 4pm").
+5. **Phone B:** open **My claims** and pull down to refresh. **Success looks like:** the claim now says **Approved**, with the note. On the item itself, search shows it is approved for return.
+6. **Laptop, to finish:** **Reports** shows that only the administrator sees private details and the reporter's contact. **Users**: suspend a test account; on that person's phone the next action signs them out; **Reactivate** it.
 
-**Be honest about what is not built yet:** claiming a found item, automatic matching and notifications. The app says "Claiming a found item opens in a later update" on a found report; say that this is the next stage. Do not present it as working.
+**Without two phones:** log in to the phone as `demo.one@demo.findit.test` and claim one of `demo.two`'s found reports (the keys, the calculator, the bottle, the hoodie or the backpack). You cannot claim your own found report: the server refuses it, and that is worth saying out loud.
+
+**Be honest about what is not built yet:** automatic matching, notifications (nothing buzzes when a claim is decided, you pull down to refresh), and the handover step after approval (an administrator marks the item returned later). Claiming is a small first version: one claim at a time per item, an administrator decides, and the claimant can withdraw while it waits. Do not present the unbuilt parts as working.
 
 ### 12.7 Your safety net
 
 - The evening before, **record your phone screen** (the phone's built-in screen recorder) while you do 12.6 once. If the network fails on the day, play the recording and show the dashboard.
-- Take **screenshots** of the Overview, the Reports list and the app's search.
+- Take **screenshots** of the Overview, the Reports list, the Claims page (with a claim open), the app's search and the app's **My claims** screen showing Approved.
 - Charge both phones and the laptop, and bring the charger.
 - If the app shows `The server took too long to answer`, do **not** restart everything: run the Chrome address check from 12.5 on that phone first. It tells you in ten seconds whether the problem is the network, the firewall or the database.
 
@@ -1046,7 +1051,7 @@ Open `http://localhost:5173` on the laptop and sign in with your administrator a
 npm run seed:demo -- --remove
 ```
 
-This deletes the two demo accounts and their ten reports, **and nothing else**. Then remove the firewall rule (12.4), turn Atlas Network Access back to your own address, and delete the `SEED_ADMIN_PASSWORD` line from `backend\.env` if it is still there.
+This deletes the two demo accounts, their ten reports **and any claims made by those accounts or on those reports**. It does not delete anyone else's accounts or reports. (If a real report was waiting only on a demo account's claim, it becomes open again.) Then remove the firewall rule (12.4), turn Atlas Network Access back to your own address, and delete the `SEED_ADMIN_PASSWORD` line from `backend\.env` if it is still there.
 
 ---
 

@@ -4,6 +4,8 @@ export const makeNavigation = () => ({
   navigate: jest.fn(),
   // Record going back.
   goBack: jest.fn(),
+  // Record replacing the screen with another.
+  replace: jest.fn(),
   // Record listeners and return a function that removes them.
   addListener: jest.fn(() => () => {}),
 });

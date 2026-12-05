@@ -22,3 +22,9 @@ export const setItemStatus = (id, status, note) => request(`/admin/items/${id}/s
 export const listUsers = (query) => request('/admin/users', { query }).then((r) => ({ users: r.data, meta: r.meta }));
 // Suspend or reactivate an account (or change its role).
 export const updateUser = (id, changes) => request(`/admin/users/${id}`, { method: 'PATCH', body: changes }).then((r) => r.data.user);
+// One page of claims. Replies with { claims, meta }. The proof is never in a list.
+export const listClaims = (query) => request('/admin/claims', { query }).then((r) => ({ claims: r.data, meta: r.meta }));
+// One claim in full: the claimant's answers and contact details, and the found report with its private details.
+export const getClaim = (id) => request(`/admin/claims/${id}`).then((r) => r.data);
+// Approve or reject a claim. `decision` is 'APPROVE' or 'REJECT'; a rejection needs a note, an approval's note is optional.
+export const reviewClaim = (id, decision, note) => request(`/admin/claims/${id}/review`, { method: 'PATCH', body: note ? { decision, note } : { decision } }).then((r) => r.data);
