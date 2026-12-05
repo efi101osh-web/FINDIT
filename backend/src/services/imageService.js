@@ -88,7 +88,9 @@ function createImageService({ config, fetchImpl = fetch }) {
       // Read the answer (null if it is not JSON).
       result = await response.json().catch(() => null);
     } catch (error) {
-      // No internet, or Cloudinary was too slow.
+      // No internet, or Cloudinary was too slow: say which in the server window (the reason is a short code, never our secret).
+      if (!config.isTest) console.warn('Could not reach Cloudinary:', (error && error.cause && error.cause.code) || (error && error.name) || 'unknown problem');
+      // The app only gets a plain message.
       throw ApiError.uploadFailed();
     }
     // Cloudinary said no, or did not send the address we need.
