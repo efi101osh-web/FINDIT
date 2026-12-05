@@ -19,7 +19,7 @@ What exists and is tested:
 - Security headers and a CORS allow-list are in place.
 - Unknown URLs and malformed requests get clean, standard JSON error replies.
 - Bad settings and database problems stop the server with a plain-English explanation, never showing the password.
-- 535 automated tests pass (211 of them need a real database; see the setup guide).
+- 579 automated tests pass (238 of them need a real database; see the setup guide).
 - The connection to a real **MongoDB Atlas** cluster has been verified from the owner's laptop.
 - **Accounts and login (Stage 4):** sign-up, login, profile and password change; login tokens; roles (nobody can make themselves an administrator); a safe script for the first administrator; password-guessing protection. A Postman collection in `documentation/postman` lets you try it by clicking.
 - **Lost and found reports (Stage 5):** report a lost or found item (the campus place is chosen as a zone plus a detail, such as which hall); see your own reports; edit and close them. Private details are visible only to the reporter and to administrators.

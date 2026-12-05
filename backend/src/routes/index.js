@@ -18,6 +18,8 @@ const createItemRoutes = require('./itemRoutes');
 const createUploadRoutes = require('./uploadRoutes');
 // Load the administrator route group.
 const createAdminRoutes = require('./adminRoutes');
+// Load the claim route group.
+const createClaimRoutes = require('./claimRoutes');
 // Load the handler for the lists of allowed values.
 const { getOptions } = require('../controllers/metaController');
 // Load the sign-up and login handlers.
@@ -30,6 +32,8 @@ const createItemController = require('../controllers/itemController');
 const createUploadController = require('../controllers/uploadController');
 // Load the administrator handlers.
 const createAdminController = require('../controllers/adminController');
+// Load the claim handlers.
+const createClaimController = require('../controllers/claimController');
 
 // Builds the single router that holds every API route.
 function createRoutes({ services, authenticate, limiters }) {
@@ -45,6 +49,8 @@ function createRoutes({ services, authenticate, limiters }) {
   router.use('/items', createItemRoutes({ controller: createItemController(services), authenticate }));
   // /uploads: photo upload (logged-in people only).
   router.use('/uploads', createUploadRoutes({ controller: createUploadController(services), images: services.images, authenticate, limiters }));
+  // /claims: ownership claims on found reports (normal users only).
+  router.use('/claims', createClaimRoutes({ controller: createClaimController(services), authenticate, limiters }));
   // /admin: numbers, every report and accounts (administrators only).
   router.use('/admin', createAdminRoutes({ controller: createAdminController(services), authenticate }));
   // /meta/options: lists of allowed values (public).

@@ -146,5 +146,101 @@ function toAdminItemRow(item, viewerId, reporter) {
   };
 }
 
+// ---- Claims -------------------------------------------------------------------------------------
+//
+// Two levels of what a viewer may see:
+//   summary  (lists)            the claim's status and note, plus the public card of the found report.
+//                               NEVER the explanation or the private proof.
+//   detail   (one claim)        the summary plus the explanation and the private proof. Only the
+//                               claimant who wrote it, and administrators, are ever given this.
+// The claimant's id is never sent to the claimant's own apps or lists; administrators get the name.
+
+// The small version of a claim, used in lists.
+function toClaimSummary(claim, itemCard) {
+  // The allow-list of fields that are safe in a list.
+  return {
+    // The claim's id, as text.
+    id: String(claim._id),
+    // Where the claim is in its life.
+    status: claim.status,
+    // The public card of the found report (or null if it no longer exists).
+    foundItem: itemCard || null,
+    // The note the administrator wrote for the claimant, or null.
+    reviewNote: claim.reviewNote || null,
+    // When it was decided, or null.
+    reviewedAt: iso(claim.reviewedAt),
+    // When it was sent.
+    createdAt: iso(claim.createdAt),
+    // When it last changed.
+    updatedAt: iso(claim.updatedAt),
+  };
+}
+
+// One claim in full, for the claimant who wrote it.
+function toClaimDetail(claim, itemCard) {
+  // Start with the summary, then add what only the claimant and administrators may read.
+  return {
+    // Everything that is in the summary.
+    ...toClaimSummary(claim, itemCard),
+    // Why they believe it is theirs.
+    explanation: claim.explanation,
+    // The private proof (only present when it was loaded on purpose).
+    privateEvidence: claim.privateEvidence || null,
+  };
+}
+
+// One row of the administrator's claim list: the summary plus who made the claim (name only).
+function toAdminClaimRow(claim, itemCard, claimant) {
+  // Hand back the summary with the extra management detail.
+  return {
+    // Everything that is in the summary.
+    ...toClaimSummary(claim, itemCard),
+    // The claimant's id and name, or null if that account no longer exists.
+    claimant: claimant ? { id: String(claimant._id), fullName: claimant.fullName } : null,
+  };
+}
+
+// One claim in full, for an administrator (the claimant's contact details come separately).
+function toAdminClaimDetail(claim) {
+  // The fields an administrator reviews.
+  return {
+    // The claim's id, as text.
+    id: String(claim._id),
+    // Where the claim is in its life.
+    status: claim.status,
+    // Why they believe it is theirs.
+    explanation: claim.explanation,
+    // The private proof, loaded on purpose for this administrator.
+    privateEvidence: claim.privateEvidence || null,
+    // The note written for the claimant, or null.
+    reviewNote: claim.reviewNote || null,
+    // When it was decided, or null.
+    reviewedAt: iso(claim.reviewedAt),
+    // When it was sent.
+    createdAt: iso(claim.createdAt),
+    // When it last changed.
+    updatedAt: iso(claim.updatedAt),
+  };
+}
+
+// The claimant's contact details, for administrators only (null if the account is gone).
+function toClaimantContact(claimant) {
+  // No account any more.
+  if (!claimant) return null;
+  // The allow-list of contact fields.
+  return {
+    // Their account id.
+    id: String(claimant._id),
+    // Their name.
+    fullName: claimant.fullName,
+    // Their email.
+    email: claimant.email,
+    // Their phone number, or null.
+    phoneNumber: claimant.phoneNumber || null,
+    // How they like to be contacted.
+    contactPreference: claimant.contactPreference,
+  };
+}
+
 // Make the shapes available to other files.
-module.exports = { toUserView, toItemCard, toItemDetail, toAdminItemRow };
+module.exports = { toUserView, toItemCard, toItemDetail, toAdminItemRow, toClaimSummary, toClaimDetail, toAdminClaimRow, toAdminClaimDetail, toClaimantContact };

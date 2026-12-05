@@ -108,6 +108,35 @@ const ACTIVE_ITEM_STATUSES = Object.freeze([
 // Browsable reports: the active ones plus returned. Closed is never browsable.
 const BROWSABLE_ITEM_STATUSES = Object.freeze([...ACTIVE_ITEM_STATUSES, ITEM_STATUSES.RETURNED]);
 
+// ---- Ownership claims (Stage 11) ----------------------------------------------------------
+// Where a claim is in its life. In the prototype only PENDING, APPROVED, REJECTED and WITHDRAWN
+// can happen; UNDER_REVIEW and NEEDS_MORE_INFORMATION are reserved for the full design (D-051).
+const CLAIM_STATUSES = Object.freeze({
+  // Just sent; an administrator has not decided yet.
+  PENDING: 'PENDING',
+  // An administrator has started looking at it (not used in the prototype).
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  // The administrator asked the claimant for more information (not used in the prototype).
+  NEEDS_MORE_INFORMATION: 'NEEDS_MORE_INFORMATION',
+  // The administrator accepted that the item is theirs.
+  APPROVED: 'APPROVED',
+  // The administrator did not accept the claim.
+  REJECTED: 'REJECTED',
+  // The claimant took the claim back.
+  WITHDRAWN: 'WITHDRAWN',
+});
+// The claim statuses as a plain list.
+const CLAIM_STATUS_LIST = Object.freeze(Object.values(CLAIM_STATUSES));
+// A claim that is still waiting for a decision. A person may have only one of these per item.
+const ACTIVE_CLAIM_STATUSES = Object.freeze([
+  // Waiting.
+  CLAIM_STATUSES.PENDING,
+  // Being looked at.
+  CLAIM_STATUSES.UNDER_REVIEW,
+  // Waiting for the claimant to answer.
+  CLAIM_STATUSES.NEEDS_MORE_INFORMATION,
+]);
+
 // Make all the lists available to other files.
 // The most photos one report can have.
 const MAX_IMAGES_PER_ITEM = 3;
@@ -127,4 +156,7 @@ module.exports = {
   ACCOUNT_STATUS_LIST,
   CONTACT_PREFERENCES,
   MAX_IMAGES_PER_ITEM,
+  CLAIM_STATUSES,
+  CLAIM_STATUS_LIST,
+  ACTIVE_CLAIM_STATUSES,
 };

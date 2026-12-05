@@ -9,9 +9,11 @@
 const User = require('./User');
 // Load the Item model.
 const Item = require('./Item');
+// Load the Claim model.
+const Claim = require('./Claim');
 
 // Group the models together.
-const models = { User, Item };
+const models = { User, Item, Claim };
 
 // Waits until the database has built every index.
 async function initModels() {

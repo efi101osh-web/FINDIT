@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       211 skipped, 324 passed, 535 total
+Tests:       238 skipped, 341 passed, 579 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 535 passed, 535 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 579 passed, 579 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 211 skipped, 324 passed, 535 total` and **0 failed**.
+**Success looks like:** `Tests: 238 skipped, 341 passed, 579 total` and **0 failed**.
 
 ### 7.2 Start the server
 

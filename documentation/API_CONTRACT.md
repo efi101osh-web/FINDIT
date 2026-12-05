@@ -585,6 +585,8 @@ curl -X PATCH "$API/items/665f2a7e9b1d4a0012ab3501/close" -H "Authorization: Bea
 
 ## 9. Claims
 
+> **Prototype build ([DECISIONS.md](DECISIONS.md) D-051).** Built and tested in the container: 9.1 (without `relatedLostItemId`), 9.2, 9.3 and 9.5. **Not built:** 9.4 (`respond`), the notification each action would send, and the statuses `UNDER_REVIEW` and `NEEDS_MORE_INFORMATION` (they exist in the database but nothing sets them). Only the plain `user` role can use these routes; administrators and officers get `403`. At most 10 claims per person per day (`429 RATE_LIMITED` after that). Creating a claim on a found report that is `OPEN` or `POTENTIAL_MATCH` moves it to `UNDER_VERIFICATION`.
+
 ### 9.1 `POST /claims`
 
 - **Purpose:** Claim a found item as mine, with private evidence.
@@ -695,6 +697,8 @@ curl -X POST "$API/claims/665f3d1e9b1d4a0012ab3650/respond" -H "Authorization: B
 
 All `/admin/*` routes need a logged-in **staff** account. Each route states which roles. Using one with the wrong role returns `403 FORBIDDEN`.
 
+> **Claims in the administrator area ([DECISIONS.md](DECISIONS.md) D-051).** 11.4, 11.5 and 11.6 are built in a small form: the queue and the detail are as written (without `relatedLostItem`, `evidenceOverlap` and `recoveryRecordId`, which are `null` or absent), and 11.6 accepts only `APPROVE` (allowed straight from `PENDING`) and `REJECT` (`START_REVIEW` and `REQUEST_INFO` are not built); the reply is `{ "claim": <ClaimSummary>, "itemStatus": "..." }`. The overview (11.1) adds `claims: { waiting, total }`. No audit record or notification is written.
+>
 > **Prototype build ([DECISIONS.md](DECISIONS.md) D-047).** Only 11.1, 11.2, 11.3, 11.7 and 11.8 are built, in this reduced form: the overview has users and reports (no claims or recovery) plus `items.byStatus`, a count for every status; the report list (11.2) takes `q`, `reportType`, `status`, `page` and `limit` only (no `reporterId`, no sort); the status change (11.3) accepts only `CLOSED` (note required) and `OPEN`, and `APPROVED_FOR_RETURN` to `OPEN` also needs a note; 11.7 and 11.8 are as written. **No audit record is written** (D-045). Claims, recovery records, analytics and audit records (11.4 to 11.6, 11.9 to 11.13) are not built.
 
 ### 11.1 `GET /admin/overview`

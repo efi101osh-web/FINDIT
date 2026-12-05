@@ -3,7 +3,7 @@
 
 // What an administrator can do: see the numbers, manage every report, and manage accounts.
 //
-// This is the small version agreed for the prototype (documentation/DECISIONS.md D-047):
+// This is the small version agreed for the prototype (documentation/DECISIONS.md D-047, claims added by D-051):
 //   * the overview counts users and reports (claims and recovery do not exist yet)
 //   * an administrator can close a report or open a closed one again
 //   * an administrator can suspend or reactivate another account, or change its role
@@ -19,12 +19,14 @@
 const Item = require('../models/Item');
 // Load the User model.
 const User = require('../models/User');
+// Load the Claim model.
+const Claim = require('../models/Claim');
 // Load the error type used to refuse a request.
 const ApiError = require('../utils/ApiError');
 // Load the helpers that build safe replies.
 const { toUserView, toAdminItemRow } = require('../utils/serializers');
 // Load the status names, the lists of them, and the account states.
-const { ITEM_STATUSES, ITEM_STATUS_LIST, ACTIVE_ITEM_STATUSES, ACCOUNT_STATUSES } = require('../config/constants');
+const { ITEM_STATUSES, ITEM_STATUS_LIST, ACTIVE_ITEM_STATUSES, ACCOUNT_STATUSES, ACTIVE_CLAIM_STATUSES } = require('../config/constants');
 // Load the status-change rules.
 const { ACTOR, assertItemTransition } = require('./statusRules');
 // Load the helpers that build the report filter and sort order, and make typed text safe.
@@ -53,7 +55,7 @@ function createAdminService({ items }) {
     // The headline numbers, all counted from the database.
     async overview(admin) {
       // Run every count at the same time.
-      const [totalUsers, activeUsers, lostTotal, lostActive, foundTotal, foundActive, perStatus, recent] = await Promise.all([
+      const [totalUsers, activeUsers, lostTotal, lostActive, foundTotal, foundActive, perStatus, recent, claimsTotal, claimsWaiting] = await Promise.all([
         // Every account.
         User.countDocuments(),
         // Accounts that are not suspended.
@@ -70,6 +72,10 @@ function createAdminService({ items }) {
         Item.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
         // The newest few reports.
         Item.find().sort(sortFor('newest')).limit(RECENT_COUNT),
+        // Every claim.
+        Claim.countDocuments(),
+        // Claims still waiting for an administrator.
+        Claim.countDocuments({ status: { $in: ACTIVE_CLAIM_STATUSES } }),
       ]);
 
       // Start every status at zero, so a status with no reports still appears in the chart.
@@ -85,6 +91,8 @@ function createAdminService({ items }) {
         users: { total: totalUsers, active: activeUsers, suspended: totalUsers - activeUsers },
         // Report counts.
         items: { lost: { total: lostTotal, active: lostActive }, found: { total: foundTotal, active: foundActive }, byStatus },
+        // Claim counts: how many are waiting for a decision, and how many exist in total.
+        claims: { waiting: claimsWaiting, total: claimsTotal },
         // The newest reports, as management rows.
         recentItems: recent.map((item) => toAdminItemRow(item, admin._id, reporters.get(String(item.reporterId)))),
       };

@@ -28,6 +28,9 @@ const DEFAULTS = {
   // How long the sign-up counter lasts: one hour.
   registerWindowMs: 60 * 60 * 1000,
   uploadMax: 20, // photo uploads per person per hour
+  claimMax: 10, // claims per person per day
+  // How long the claim counter lasts: one day.
+  claimWindowMs: 24 * 60 * 60 * 1000,
 };
 
 /** The email typed into a login form, cleaned the same way the login itself cleans it. */
@@ -75,6 +78,13 @@ function createRateLimiters(overrides = {}) {
       ...common,
       windowMs: options.registerWindowMs,
       limit: options.uploadMax,
+      keyGenerator: (req) => (req.user ? String(req.user._id) : ipKeyGenerator(req.ip)),
+    }),
+    // Claims: counted per logged-in person (the route runs after the login check), per day.
+    claim: rateLimit({
+      ...common,
+      windowMs: options.claimWindowMs,
+      limit: options.claimMax,
       keyGenerator: (req) => (req.user ? String(req.user._id) : ipKeyGenerator(req.ip)),
     }),
   };

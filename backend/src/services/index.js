@@ -15,6 +15,8 @@ const createUserService = require('./userService');
 const createItemService = require('./itemService');
 // Load the administrator service.
 const createAdminService = require('./adminService');
+// Load the claim service.
+const createClaimService = require('./claimService');
 const { createImageService } = require('./imageService');
 
 // Builds every service in one place.
@@ -43,6 +45,8 @@ function createServices(config, { fetchImpl } = {}) {
     items,
     // Administrator actions: numbers, every report, and accounts.
     admin: createAdminService({ items }),
+    // Ownership claims on found reports (the claimant's side and the administrator's review).
+    claims: createClaimService({ items }),
   };
 }
 

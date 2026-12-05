@@ -11,6 +11,8 @@ const authorize = require('../middleware/authorize');
 const { idParams } = require('../validators/itemValidators');
 // Load the rules for what each administrator request must contain.
 const { adminListItemsQuery, adminItemStatusSchema, adminListUsersQuery, adminUpdateUserSchema } = require('../validators/adminValidators');
+// Load the rules for the claim review requests.
+const { adminListClaimsQuery, adminReviewClaimSchema } = require('../validators/claimValidators');
 
 // Builds the /admin routes.
 function createAdminRoutes({ controller, authenticate }) {
@@ -29,6 +31,12 @@ function createAdminRoutes({ controller, authenticate }) {
   router.get('/users', validate({ query: adminListUsersQuery }), controller.listUsers);
   // PATCH /admin/users/:id: suspend, reactivate or change the role of an account.
   router.patch('/users/:id', validate({ params: idParams, body: adminUpdateUserSchema }), controller.updateUser);
+  // GET /admin/claims: the claim review queue.
+  router.get('/claims', validate({ query: adminListClaimsQuery }), controller.listClaims);
+  // GET /admin/claims/:id: one claim next to the found report's private details.
+  router.get('/claims/:id', validate({ params: idParams }), controller.getClaim);
+  // PATCH /admin/claims/:id/review: approve or reject a claim.
+  router.patch('/claims/:id/review', validate({ params: idParams, body: adminReviewClaimSchema }), controller.reviewClaim);
   // Hand the finished router back.
   return router;
 }

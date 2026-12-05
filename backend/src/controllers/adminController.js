@@ -4,9 +4,9 @@
 // Helper that sends the standard success reply.
 const { sendSuccess } = require('../utils/respond');
 
-// Builds the administrator handlers; `admin` is the administrator service.
-function createAdminController({ admin }) {
-  // Hand back the five request handlers.
+// Builds the administrator handlers; `admin` is the administrator service and `claims` the claim service.
+function createAdminController({ admin, claims }) {
+  // Hand back the request handlers.
   return {
     // GET /admin/overview: the headline numbers.
     async overview(req, res) {
@@ -36,6 +36,23 @@ function createAdminController({ admin }) {
     async updateUser(req, res) {
       // Make the change, then reply with the updated account.
       sendSuccess(res, { user: await admin.updateUser(req.user, req.valid.params.id, req.valid.body) });
+    },
+    // GET /admin/claims: the claim review queue.
+    async listClaims(req, res) {
+      // Fetch one page of claim rows and the paging details.
+      const { claims: rows, meta } = await claims.listForAdmin(req.user, req.valid.query);
+      // Reply with the rows and the paging details.
+      sendSuccess(res, rows, { meta });
+    },
+    // GET /admin/claims/:id: one claim in full, next to the found report.
+    async getClaim(req, res) {
+      // Reply with the claim, the claimant, the found report and the count of other waiting claims.
+      sendSuccess(res, await claims.getForAdmin(req.user, req.valid.params.id));
+    },
+    // PATCH /admin/claims/:id/review: approve or reject a claim.
+    async reviewClaim(req, res) {
+      // Make the decision, then reply with the claim and the report's new status.
+      sendSuccess(res, await claims.review(req.user, req.valid.params.id, req.valid.body));
     },
   };
 }
