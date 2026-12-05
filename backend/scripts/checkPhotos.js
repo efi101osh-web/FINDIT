@@ -11,9 +11,44 @@
 const { loadConfigFromProcess } = require('../src/config/env');
 // Load the photo service, so the test upload travels exactly the way a real photo does.
 const { createImageService } = require('../src/services/imageService');
+// Load Node's tool for making the signature Cloudinary asks for.
+const crypto = require('crypto');
 
 // A real, valid 1 pixel PNG picture (69 bytes), used for the test upload.
 const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+
+// A second, simpler test upload with NO folder. It is only used when the normal upload was refused,
+// to find out whether Cloudinary refuses the key itself or only the folder the server puts photos in.
+// Returns { stored: true, publicId } or { stored: false, reason } (the reason is Cloudinary's own words).
+async function tryUploadWithoutFolder({ config, fetchImpl }) {
+  // Cloudinary wants the time in seconds.
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  // Sign the only value we send besides the picture (the secret is mixed in but never sent).
+  const signature = crypto.createHash('sha1').update(`timestamp=${timestamp}${config.cloudinaryApiSecret}`).digest('hex');
+  // Build the form: the picture, who we are, when, and the proof.
+  const form = new FormData();
+  // The tiny test picture.
+  form.append('file', new Blob([TINY_PNG], { type: 'image/png' }), 'photo');
+  // The key (public; the secret is not sent).
+  form.append('api_key', config.cloudinaryApiKey);
+  // When we are sending it.
+  form.append('timestamp', timestamp);
+  // The proof that this is really us.
+  form.append('signature', signature);
+  try {
+    // Send it, but not wait forever.
+    const response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(20000) });
+    // Read the answer (null if it is not JSON).
+    const result = await response.json().catch(() => null);
+    // Stored: Cloudinary sent back the picture's id.
+    if (response.ok && result && typeof result.public_id === 'string') return { stored: true, publicId: result.public_id };
+    // Refused: keep Cloudinary's own reason (it never contains our secret).
+    return { stored: false, reason: result && result.error ? result.error.message : `answer ${response.status}` };
+  } catch (err) {
+    // No internet or too slow.
+    return { stored: false, reason: 'could not reach Cloudinary' };
+  }
+}
 
 // Do the check and return the exit code (0 = fine, 1 = a problem).
 // `config` and `fetchImpl` can be swapped by tests; `say` and `complain` are where the messages go.
@@ -73,7 +108,24 @@ async function checkPhotos({ config, fetchImpl = fetch, say = console.log, compl
     // Cloudinary took the key but would not store the picture.
     complain('Cloudinary would NOT store a picture with these settings, so photo upload is NOT ready.');
     complain('Look for the line "Cloudinary refused the upload:" above: it is Cloudinary\'s own reason.');
-    complain('If it says "missing permissions", this key may not be allowed to upload: on the Cloudinary dashboard (Settings, API Keys) use a key with upload permission, then update CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in backend/.env.');
+    // Find out whether the folder or the key is the problem, by trying once with no folder.
+    say('Trying once more with NO folder, to find out whether the key or the folder is refused...');
+    // Send the folder-less test picture.
+    const plain = await tryUploadWithoutFolder({ config, fetchImpl });
+    // It worked without a folder: the key is allowed to upload, only the folder is refused.
+    if (plain.stored) {
+      // Explain what that means.
+      complain(`A picture WITHOUT a folder was stored (${plain.publicId}). So this key CAN upload, and the problem is the folder findit/items.`);
+      // Say what to do next.
+      complain('The server always puts photos in that folder, so photos still fail. Report this result: the fix is in how the server names the folder.');
+      // Tell the person about the leftover.
+      complain('That 1 pixel picture is now in your Media Library (not in a folder). You can delete it.');
+      return 1;
+    }
+    // Refused again: the key (or the account) is the problem.
+    complain(`Refused without a folder too (${plain.reason}). So the folder is not the problem: Cloudinary does not let this key upload at all.`);
+    // Say what to look at.
+    complain('If it says "missing permissions", this key is not allowed to create pictures. On the Cloudinary dashboard (Settings, API Keys) check the key and use one that may upload, or contact Cloudinary support with that exact message.');
     return 1;
   }
 }
