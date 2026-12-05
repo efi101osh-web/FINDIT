@@ -105,7 +105,7 @@ npm test
 [tests] Database tests are SKIPPED. Run "npm run test:db" to include them (first run downloads MongoDB once; see the setup guide).
 
 Test Suites: 9 skipped, 13 passed, 13 of 22 total
-Tests:       211 skipped, 315 passed, 526 total
+Tests:       211 skipped, 316 passed, 527 total
 ```
 
 *(The numbers grow as the project grows. They are correct for the Stage 6 code; an older checkout shows smaller numbers.)*
@@ -284,7 +284,7 @@ If it is none of these, copy the **whole** terminal text and send it. (The tool 
 npm run test:db
 ```
 
-On success you will see `Tests: 526 passed, 526 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
+On success you will see `Tests: 527 passed, 527 total` (a smaller number on an older checkout). This test database is created in memory and thrown away afterwards. **It never touches your Atlas database.**
 
 ---
 
@@ -514,7 +514,7 @@ npm ci
 npm test
 ```
 
-**Success looks like:** `Tests: 211 skipped, 315 passed, 526 total` and **0 failed**.
+**Success looks like:** `Tests: 211 skipped, 316 passed, 527 total` and **0 failed**.
 
 ### 7.2 Start the server
 
@@ -858,7 +858,7 @@ Then, in the app on your phone: **Report** → **I lost something** → under **
 
 **If the app says `Could not reach the server` only when you add a photo** (login and search work), and the backend window shows **no** `uploads/images` line, the phone never sent the photo. That was a real bug in the first version of Stage 9 (Expo SDK 58 refuses the old way of attaching a phone file; see [DECISIONS.md](DECISIONS.md) D-050). It is fixed in the code from 2026-12-05: run `git pull`, then `npm ci` in `mobile-app` (it adds `expo-file-system`), then `npx expo start --clear`.
 
-**If something goes wrong:** `Photo upload is not set up on this server` in the app means the server was started without the three lines (restart it after saving the file). `The photo could not be saved` means Cloudinary refused the upload (run `npm run check:photos`).
+**If something goes wrong:** `Photo upload is not set up on this server` in the app means the server was started without the three lines (restart it after saving the file). `The photo could not be saved` means the photo reached the server but could not be stored: **read the backend window**. A line `Cloudinary refused the upload: ...` gives Cloudinary's own reason (for example `Invalid Signature` or `Invalid api_key` means a wrong key or secret in `.env`; run `npm run check:photos`). A line `Could not reach Cloudinary: ...` means the laptop could not get to Cloudinary (`ENOTFOUND` or `EAI_AGAIN` = no internet or DNS, `ETIMEDOUT` or `TimeoutError` = too slow, `ECONNREFUSED` or `ECONNRESET` = something blocked it).
 
 ---
 

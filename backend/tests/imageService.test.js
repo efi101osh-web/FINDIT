@@ -68,6 +68,30 @@ describe('upload', () => {
     await expect(service.upload(jpegBytes(), 'image/jpeg')).rejects.toMatchObject({ status: 502, code: 'UPLOAD_FAILED', message: 'The photo could not be saved. Please try again.' });
   });
 
+  // The server window says why a photo could not reach Cloudinary (found when the owner's upload failed with no explanation).
+  test('writes the reason in the server window when Cloudinary cannot be reached, and when it refuses', async () => {
+    // Watch what is written to the server window.
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    // The same settings but not in test mode (the key and secret are hidden properties, so a plain copy would lose them).
+    const outsideTests = () => Object.create(makeTestConfig(CLOUDINARY_ENV), { isTest: { value: false } });
+    try {
+      // A service that is not in test mode, so it writes messages.
+      const noInternet = Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } });
+      const service = createImageService({ config: outsideTests(), fetchImpl: async () => { throw noInternet; } });
+      await expect(service.upload(jpegBytes(), 'image/jpeg')).rejects.toMatchObject({ code: 'UPLOAD_FAILED' });
+      // The short reason is there, and the secret is not.
+      expect(warn).toHaveBeenCalledWith('Could not reach Cloudinary:', 'ENOTFOUND');
+      expect(JSON.stringify(warn.mock.calls)).not.toContain(CLOUDINARY_ENV.CLOUDINARY_API_SECRET);
+      // A refusal writes Cloudinary's own reason.
+      warn.mockClear();
+      const refusing = createImageService({ config: outsideTests(), fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Invalid Signature' } }) }) });
+      await expect(refusing.upload(jpegBytes(), 'image/jpeg')).rejects.toMatchObject({ code: 'UPLOAD_FAILED' });
+      expect(warn).toHaveBeenCalledWith('Cloudinary refused the upload:', 'Invalid Signature');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   // Without the three settings, photos are off.
   test('says photos are unavailable when Cloudinary is not set up', async () => {
     const service = createImageService({ config: makeTestConfig() });
